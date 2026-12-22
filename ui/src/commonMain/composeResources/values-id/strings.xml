@@ -999,6 +999,9 @@
     <string name="about_source_code">Kode Sumber (Source Code)</string>
     <string name="about_source_code_summary">Jelajahi proyek ini di repositori GitHub</string>
     <string name="about_tagline">Cloud drive pribadimu, tersimpan aman di channel private Telegram.</string>
+    <string name="about_developer">Dikembangkan oleh Rafaza</string>
+    <string name="about_original_project">Proyek asli: TeleDrive</string>
+    <string name="about_original_project_summary">Dikembangkan dari TeleDrive karya Mahmud0808</string>
     <string name="about_telegram">Channel Telegram</string>
     <string name="about_telegram_summary">Info perilisan versi baru dan diskusi</string>
     <string name="about_update_download">Unduh</string>
