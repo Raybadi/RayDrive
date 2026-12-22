@@ -245,8 +245,13 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v5
 
-      - name: Desktop tests
-        run: ./gradlew :desktop:test
+      - name: Desktop tests (retry transient Maven errors)
+        run: |
+          for attempt in 1 2 3 4 5; do
+            ./gradlew :desktop:test && exit 0
+            if [ "$attempt" -eq 5 ]; then exit 1; fi
+            sleep $((attempt * 20))
+          done
 
       - name: Package .dmg (retry transient Maven errors)
         run: |
