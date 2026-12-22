@@ -186,12 +186,17 @@ fun HomeScreen(
         topBar = {
             LargeFlexibleTopAppBar(
                 title = {
-                    Image(
-                        painter = painterResource(Res.drawable.raydrive_wordmark),
-                        contentDescription = stringResource(Res.string.app_name),
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier.width(300.dp).height(64.dp)
-                    )
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.CenterStart
+                    ) {
+                        Image(
+                            painter = painterResource(Res.drawable.raydrive_wordmark),
+                            contentDescription = stringResource(Res.string.app_name),
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.width(300.dp).height(64.dp)
+                        )
+                    }
                 },
                 subtitle = {
                     AnimatedVisibility(
