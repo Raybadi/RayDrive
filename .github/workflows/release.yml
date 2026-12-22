@@ -93,8 +93,21 @@ jobs:
           path: desktop/build/vlc
           key: vlc-natives-${{ hashFiles('desktop/build.gradle.kts') }}
 
-      - name: Package installer
-        run: ./gradlew :desktop:packageMsi
+      - name: Package installer (retry transient Maven errors)
+        shell: pwsh
+        run: |
+          $maxAttempts = 3
+          for ($attempt = 1; $attempt -le $maxAttempts; $attempt++) {
+            ./gradlew :desktop:packageMsi
+            if ($LASTEXITCODE -eq 0) {
+              break
+            }
+            if ($attempt -eq $maxAttempts) {
+              exit $LASTEXITCODE
+            }
+            Write-Host "Build failed (attempt $attempt/$maxAttempts). Retrying in $($attempt * 20) seconds..."
+            Start-Sleep -Seconds ($attempt * 20)
+          }
 
       - uses: actions/upload-artifact@v7
         with:
