@@ -110,9 +110,6 @@ jobs:
           path: desktop/build/compose/binaries/main/msi/*.msi
           if-no-files-found: error
 
-      - name: Package .exe
-        run: ./gradlew :desktop:packageExe
-
       - uses: actions/upload-artifact@v7
         with:
           name: windows-exe-release
