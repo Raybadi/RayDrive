@@ -5,6 +5,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
@@ -47,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -90,6 +92,7 @@ import com.drdisagree.teledrive.presentation.platform.LocalPlatformCapabilities
 import com.drdisagree.teledrive.presentation.preview.PreviewSequence
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.app_name
+import com.drdisagree.teledrive.resources.raydrive_wordmark
 import com.drdisagree.teledrive.resources.files_add_files
 import com.drdisagree.teledrive.resources.files_back_import_appear
 import com.drdisagree.teledrive.resources.files_nothing_here_yet
@@ -102,6 +105,7 @@ import com.drdisagree.teledrive.resources.home_section_favorites
 import com.drdisagree.teledrive.resources.home_section_recent
 import com.drdisagree.teledrive.resources.home_section_storage
 import com.drdisagree.teledrive.resources.home_see_all
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -181,7 +185,14 @@ fun HomeScreen(
         snackbarHost = { BottomBarSnackbarHost(snackbarHostState) },
         topBar = {
             LargeFlexibleTopAppBar(
-                title = { Text(stringResource(Res.string.app_name)) },
+                title = {
+                    Image(
+                        painter = painterResource(Res.drawable.raydrive_wordmark),
+                        contentDescription = stringResource(Res.string.app_name),
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.size(width = 180.dp, height = 56.dp)
+                    )
+                },
                 subtitle = {
                     AnimatedVisibility(
                         visible = status != null,
