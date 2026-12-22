@@ -34,6 +34,9 @@ import com.drdisagree.teledrive.resources.about_check_updates_summary
 import com.drdisagree.teledrive.resources.about_checking
 import com.drdisagree.teledrive.resources.about_donate
 import com.drdisagree.teledrive.resources.about_donate_summary
+import com.drdisagree.teledrive.resources.about_developer
+import com.drdisagree.teledrive.resources.about_original_project
+import com.drdisagree.teledrive.resources.about_original_project_summary
 import com.drdisagree.teledrive.resources.about_section_project
 import com.drdisagree.teledrive.resources.about_section_updates
 import com.drdisagree.teledrive.resources.about_source_code
@@ -86,6 +89,12 @@ fun AboutSection(state: SettingsUiState, viewModel: SettingsViewModel) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
+        Text(
+            text = stringResource(Res.string.about_developer),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
     }
 
     SettingsSectionTitle(stringResource(Res.string.about_section_updates))
@@ -124,6 +133,14 @@ fun AboutSection(state: SettingsUiState, viewModel: SettingsViewModel) {
 
     SettingsSectionTitle(stringResource(Res.string.about_section_project))
     SettingsGroup {
+        add {
+            SettingsClickRow(
+                title = stringResource(Res.string.about_original_project),
+                icon = Icons.Filled.Code,
+                subtitle = stringResource(Res.string.about_original_project_summary),
+                onClick = { urlOpener.open(AppLinks.ORIGINAL_REPOSITORY) }
+            )
+        }
         add {
             SettingsClickRow(
                 title = stringResource(Res.string.about_source_code),
