@@ -13,7 +13,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.drdisagree.teledrive"
+        applicationId = "com.raybadi.raydrive"
         minSdk = 26
         targetSdk = 37
         versionCode = libs.versions.appVersionCode.get().toInt()
@@ -101,7 +101,7 @@ androidComponents {
             val extension = output.outputFileName.get().substringAfterLast('.')
             output.outputFileName.set(
                 output.versionName.map { version ->
-                    "${rootProject.name}-$version-$abi-${variant.buildType}.$extension"
+                    "${rootProject.name}-${version}-${abi}-${variant.buildType}.${extension}"
                 }
             )
         }
