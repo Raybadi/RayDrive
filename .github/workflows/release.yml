@@ -93,19 +93,14 @@ jobs:
           path: desktop/build/vlc
           key: vlc-natives-${{ hashFiles('desktop/build.gradle.kts') }}
 
-      - name: Package installer (retry transient Maven errors)
+      - name: Package installers (retry transient Maven errors)
         shell: pwsh
         run: |
-          $maxAttempts = 3
-          for ($attempt = 1; $attempt -le $maxAttempts; $attempt++) {
-            ./gradlew :desktop:packageMsi
-            if ($LASTEXITCODE -eq 0) {
-              break
-            }
-            if ($attempt -eq $maxAttempts) {
-              exit $LASTEXITCODE
-            }
-            Write-Host "Build failed (attempt $attempt/$maxAttempts). Retrying in $($attempt * 20) seconds..."
+          for ($attempt = 1; $attempt -le 5; $attempt++) {
+            ./gradlew :desktop:packageMsi :desktop:packageExe
+            if ($LASTEXITCODE -eq 0) { exit 0 }
+            if ($attempt -eq 5) { exit $LASTEXITCODE }
+            Write-Host "Build failed (attempt $attempt/5). Retrying in $($attempt * 20) seconds..."
             Start-Sleep -Seconds ($attempt * 20)
           }
 
@@ -141,8 +136,13 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v5
 
-      - name: Package .deb
-        run: ./gradlew :desktop:packageDebUser
+      - name: Package .deb (retry transient Maven errors)
+        run: |
+          for attempt in 1 2 3 4 5; do
+            ./gradlew :desktop:packageDebUser && exit 0
+            if [ "$attempt" -eq 5 ]; then exit 1; fi
+            sleep $((attempt * 20))
+          done
 
       - uses: actions/upload-artifact@v7
         with:
@@ -153,7 +153,11 @@ jobs:
       - name: Package .rpm
         run: |
           sudo apt-get install -y rpm
-          ./gradlew :desktop:packageRpmUser
+          for attempt in 1 2 3 4 5; do
+            ./gradlew :desktop:packageRpmUser && break
+            if [ "$attempt" -eq 5 ]; then exit 1; fi
+            sleep $((attempt * 20))
+          done
 
       - uses: actions/upload-artifact@v7
         with:
@@ -193,9 +197,13 @@ jobs:
         env:
           APPIMAGE_EXTRACT_AND_RUN: 1
         run: >-
-          ./gradlew :desktop:packageAppImage
-          -Pappimagetool="$RUNNER_TEMP/appimagetool"
-          -Plinuxdeploy="$RUNNER_TEMP/linuxdeploy"
+          for attempt in 1 2 3 4 5; do
+            ./gradlew :desktop:packageAppImage
+            -Pappimagetool="$RUNNER_TEMP/appimagetool"
+            -Plinuxdeploy="$RUNNER_TEMP/linuxdeploy" && exit 0
+            if [ "$attempt" -eq 5 ]; then exit 1; fi
+            sleep $((attempt * 20))
+          done
 
       - uses: actions/upload-artifact@v7
         with:
@@ -220,8 +228,13 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v5
 
-      - name: Package .dmg
-        run: ./gradlew :desktop:packageDmg
+      - name: Package .dmg (retry transient Maven errors)
+        run: |
+          for attempt in 1 2 3 4 5; do
+            ./gradlew :desktop:packageDmg && exit 0
+            if [ "$attempt" -eq 5 ]; then exit 1; fi
+            sleep $((attempt * 20))
+          done
 
       - uses: actions/upload-artifact@v7
         with:
