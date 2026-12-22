@@ -31,6 +31,7 @@ import com.drdisagree.teledrive.resources.about_section_project
 import com.drdisagree.teledrive.resources.about_source_code
 import com.drdisagree.teledrive.resources.about_source_code_summary
 import com.drdisagree.teledrive.resources.about_tagline
+import com.drdisagree.teledrive.resources.about_version
 import com.drdisagree.teledrive.resources.app_name
 import com.drdisagree.teledrive.core.update.AppLinks
 import com.drdisagree.teledrive.presentation.platform.LocalAppIcon
