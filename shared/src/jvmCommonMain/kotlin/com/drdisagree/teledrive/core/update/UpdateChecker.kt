@@ -17,26 +17,9 @@ class UpdateChecker(
 
     private val json = Json { ignoreUnknownKeys = true }
 
-    suspend fun newerRelease(): Result<AppRelease?> = withContext(Dispatchers.IO) {
-        val release = runCatching {
-            json.decodeFromString(GitHubRelease.serializer(), fetchLatest())
-        }.getOrElse {
-            SafeLog.w(TAG, "Update check failed", it)
-            return@withContext Result.failure(it)
-        }
-
-        if (release.draft || release.preRelease) return@withContext Result.success(null)
-        val latest = release.tag.removePrefix("v").trim()
-        if (!isNewer(latest, currentVersion)) return@withContext Result.success(null)
-
-        Result.success(
-            AppRelease(
-                version = latest,
-                notes = release.body.orEmpty().trim(),
-                pageUrl = release.pageUrl
-            )
-        )
-    }
+    // RayDrive uses a private repository. Do not query upstream TeleDrive releases.
+    // A dedicated update endpoint can be added when one is configured.
+    suspend fun newerRelease(): Result<AppRelease?> = Result.success(null)
 
     private fun fetchLatest(): String {
         val connection = (URL(RELEASES_URL).openConnection() as HttpURLConnection).apply {
