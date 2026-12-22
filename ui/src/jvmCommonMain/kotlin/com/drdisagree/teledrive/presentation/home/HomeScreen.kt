@@ -190,7 +190,7 @@ fun HomeScreen(
                         painter = painterResource(Res.drawable.raydrive_wordmark),
                         contentDescription = stringResource(Res.string.app_name),
                         contentScale = ContentScale.Fit,
-                        modifier = Modifier.size(width = 180.dp, height = 56.dp)
+                        modifier = Modifier.width(240.dp).height(40.dp)
                     )
                 },
                 subtitle = {
