@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.presentation.settings
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -22,11 +23,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.drdisagree.teledrive.resources.Res
+import com.drdisagree.teledrive.resources.drawable.raydrive_wordmark
 import com.drdisagree.teledrive.resources.about_auto_check
 import com.drdisagree.teledrive.resources.about_auto_check_summary
 import com.drdisagree.teledrive.resources.about_check_updates
@@ -73,10 +77,11 @@ fun AboutSection(state: SettingsUiState, viewModel: SettingsViewModel) {
                 .clip(MaterialTheme.shapes.extraLarge)
         )
         Spacer(Modifier.height(4.dp))
-        Text(
-            text = stringResource(Res.string.app_name),
-            style = MaterialTheme.typography.headlineSmall,
-            color = MaterialTheme.colorScheme.onSurface
+        Image(
+            painter = painterResource(Res.drawable.raydrive_wordmark),
+            contentDescription = stringResource(Res.string.app_name),
+            contentScale = ContentScale.Fit,
+            modifier = Modifier.size(width = 180.dp, height = 58.dp)
         )
         Text(
             text = stringResource(Res.string.about_version, LocalAppVersion.current),
