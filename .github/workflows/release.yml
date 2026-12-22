@@ -196,11 +196,11 @@ jobs:
       - name: Package AppImage
         env:
           APPIMAGE_EXTRACT_AND_RUN: 1
-        run: >-
+        run: |
           for attempt in 1 2 3 4 5; do
-            ./gradlew :desktop:packageAppImage
-            -Pappimagetool="$RUNNER_TEMP/appimagetool"
-            -Plinuxdeploy="$RUNNER_TEMP/linuxdeploy" && exit 0
+            ./gradlew :desktop:packageAppImage \
+              -Pappimagetool="$RUNNER_TEMP/appimagetool" \
+              -Plinuxdeploy="$RUNNER_TEMP/linuxdeploy" && exit 0
             if [ "$attempt" -eq 5 ]; then exit 1; fi
             sleep $((attempt * 20))
           done
