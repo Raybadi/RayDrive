@@ -82,8 +82,15 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v5
 
-      - name: Desktop tests
-        run: ./gradlew :desktop:test
+      - name: Desktop tests (retry transient Maven errors)
+        shell: bash
+        run: |
+          for attempt in 1 2 3 4 5; do
+            ./gradlew :desktop:test && exit 0
+            if [ "$attempt" -eq 5 ]; then exit 1; fi
+            echo "Desktop tests failed (attempt $attempt/5); retrying after $((attempt * 20)) seconds"
+            sleep $((attempt * 20))
+          done
 
       - name: Cache VLC natives
         uses: actions/cache@v6
@@ -91,8 +98,15 @@ jobs:
           path: desktop/build/vlc
           key: vlc-natives-${{ hashFiles('desktop/build.gradle.kts') }}
 
-      - name: Package installers
-        run: ./gradlew :desktop:packageMsi :desktop:packageExe -PciBuild
+      - name: Package installers (retry transient Maven errors)
+        shell: pwsh
+        run: |
+          for ($attempt = 1; $attempt -le 5; $attempt++) {
+            ./gradlew :desktop:packageMsi :desktop:packageExe -PciBuild
+            if ($LASTEXITCODE -eq 0) { exit 0 }
+            if ($attempt -eq 5) { exit $LASTEXITCODE }
+            Start-Sleep -Seconds ($attempt * 20)
+          }
 
       - uses: actions/upload-artifact@v7
         with:
@@ -122,8 +136,13 @@ jobs:
       - name: Desktop tests
         run: ./gradlew :desktop:test
 
-      - name: Package .deb
-        run: ./gradlew :desktop:packageDebUser
+      - name: Package .deb (retry transient Maven errors)
+        run: |
+          for attempt in 1 2 3 4 5; do
+            ./gradlew :desktop:packageDebUser && exit 0
+            if [ "$attempt" -eq 5 ]; then exit 1; fi
+            sleep $((attempt * 20))
+          done
 
       - name: Verify the declared dependencies resolve
         run: |
@@ -133,7 +152,11 @@ jobs:
       - name: Package .rpm
         run: |
           sudo apt-get install -y rpm
-          ./gradlew :desktop:packageRpmUser
+          for attempt in 1 2 3 4 5; do
+            ./gradlew :desktop:packageRpmUser && break
+            if [ "$attempt" -eq 5 ]; then exit 1; fi
+            sleep $((attempt * 20))
+          done
 
       - name: Verify the .rpm installs on Fedora
         run: |
@@ -180,9 +203,13 @@ jobs:
         env:
           APPIMAGE_EXTRACT_AND_RUN: 1
         run: >-
-          ./gradlew :desktop:packageAppImage
-          -Pappimagetool="$RUNNER_TEMP/appimagetool"
-          -Plinuxdeploy="$RUNNER_TEMP/linuxdeploy"
+          for attempt in 1 2 3 4 5; do
+            ./gradlew :desktop:packageAppImage
+            -Pappimagetool="$RUNNER_TEMP/appimagetool"
+            -Plinuxdeploy="$RUNNER_TEMP/linuxdeploy" && exit 0
+            if [ "$attempt" -eq 5 ]; then exit 1; fi
+            sleep $((attempt * 20))
+          done
 
       - name: Verify the AppImage carries its launcher and libVLC
         run: |
@@ -216,8 +243,13 @@ jobs:
       - name: Desktop tests
         run: ./gradlew :desktop:test
 
-      - name: Package .dmg
-        run: ./gradlew :desktop:packageDmg
+      - name: Package .dmg (retry transient Maven errors)
+        run: |
+          for attempt in 1 2 3 4 5; do
+            ./gradlew :desktop:packageDmg && exit 0
+            if [ "$attempt" -eq 5 ]; then exit 1; fi
+            sleep $((attempt * 20))
+          done
 
       - uses: actions/upload-artifact@v7
         with:
