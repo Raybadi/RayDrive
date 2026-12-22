@@ -56,7 +56,7 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: TeleDrive-android
+          name: RayDrive-android
           path: android/build/outputs/apk/debug/*-universal-debug.apk
           if-no-files-found: error
 
