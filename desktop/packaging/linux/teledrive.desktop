@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=TeleDrive
+Name=RayDrive
 Comment=Cloud storage backed by your Telegram account
-Exec=TeleDrive
-Icon=teledrive
+Exec=RayDrive
+Icon=raydrive
 Categories=Network;FileTransfer;
 Terminal=false
