@@ -110,13 +110,13 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: TeleDrive-windows-msi
+          name: RayDrive-windows-msi
           path: desktop/build/compose/binaries/main/msi/*.msi
           if-no-files-found: error
 
       - uses: actions/upload-artifact@v7
         with:
-          name: TeleDrive-windows-exe
+          name: RayDrive-windows-exe
           path: desktop/build/compose/binaries/main/exe/*.exe
           if-no-files-found: error
 
@@ -170,13 +170,13 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: TeleDrive-linux-deb
+          name: RayDrive-linux-deb
           path: desktop/build/deb/*.deb
           if-no-files-found: error
 
       - uses: actions/upload-artifact@v7
         with:
-          name: TeleDrive-linux-rpm
+          name: RayDrive-linux-rpm
           path: desktop/build/rpm/*.rpm
           if-no-files-found: error
 
@@ -221,14 +221,14 @@ jobs:
           cd "$RUNNER_TEMP"
           "$GITHUB_WORKSPACE"/desktop/build/appimage/*.AppImage --appimage-extract > /dev/null
           test -x squashfs-root/AppRun
-          test -x squashfs-root/bin/TeleDrive
-          test -f squashfs-root/lib/app/TeleDrive.cfg
+          test -x squashfs-root/bin/RayDrive
+          test -f squashfs-root/lib/app/RayDrive.cfg
           test -f squashfs-root/usr/lib/libvlc.so.5
           test -f squashfs-root/usr/lib/vlc/plugins/video_output/libvmem_plugin.so
 
       - uses: actions/upload-artifact@v7
         with:
-          name: TeleDrive-linux-appimage
+          name: RayDrive-linux-appimage
           path: desktop/build/appimage/*.AppImage
           if-no-files-found: error
 
@@ -263,6 +263,6 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: TeleDrive-macos
+          name: RayDrive-macos
           path: desktop/build/compose/binaries/main/dmg/*.dmg
           if-no-files-found: error
