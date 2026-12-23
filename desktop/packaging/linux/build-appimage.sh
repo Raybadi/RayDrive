@@ -75,7 +75,7 @@ mkdir -p "$LIBS/openssl3"
 cp -L "$SSL_LIB_DIR/libssl.so.3" "$SSL_LIB_DIR/libcrypto.so.3" "$LIBS/openssl3/"
 
 install -m 755 "$HERE/AppRun" "$APPDIR/AppRun"
-install -m 644 "$HERE/teledrive.desktop" "$APPDIR/raydrive.desktop"
+install -m 644 "$HERE/raydrive.desktop" "$APPDIR/raydrive.desktop"
 install -m 644 "$ICON" "$APPDIR/raydrive.png"
 install -m 644 "$ICON" "$APPDIR/.DirIcon"
 
