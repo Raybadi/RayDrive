@@ -298,7 +298,7 @@ compose.desktop {
                 "jdk.httpserver",
                 "jdk.unsupported"
             )
-            vendor = "DrDisagree"
+            vendor = "Rafaza"
             licenseFile.set(rootProject.file("LICENSE"))
 
             windows {
@@ -462,7 +462,7 @@ case "${'$'}1" in
             :
         else
             mkdir -p /usr/share/applications
-            cp "${'$'}desktop" /usr/share/applications/teledrive.desktop
+            cp "${'$'}desktop" /usr/share/applications/raydrive.desktop
         fi
         ;;
     abort-upgrade|abort-remove|abort-deconfigure)
