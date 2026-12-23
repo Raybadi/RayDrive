@@ -20,10 +20,10 @@ val generateBuildInfo = tasks.register("generateBuildInfo") {
     inputs.property("version", version)
     outputs.dir(outDir)
     doLast {
-        val file = outDir.get().file("com/drdisagree/teledrive/desktop/BuildInfo.kt").asFile
+        val file = outDir.get().file("com/drdisagree/raydrive/desktop/BuildInfo.kt").asFile
         file.parentFile.mkdirs()
         val content = listOf(
-            "package com.drdisagree.teledrive.desktop",
+            "package com.drdisagree.raydrive.desktop",
             "",
             "object BuildInfo {",
             "    const val VERSION = \"$version\"",
@@ -39,7 +39,7 @@ kotlin.sourceSets.named("main") {
 }
 
 compose.resources {
-    packageOfResClass = "com.drdisagree.teledrive.desktop.resources"
+    packageOfResClass = "com.drdisagree.raydrive.desktop.resources"
 }
 
 dependencies {
@@ -277,7 +277,7 @@ val ciBuild = providers.gradleProperty("ciBuild").isPresent
 
 compose.desktop {
     application {
-        mainClass = "com.drdisagree.teledrive.desktop.MainKt"
+        mainClass = "com.drdisagree.raydrive.desktop.MainKt"
         providers.gradleProperty("desktopJavaHome").orNull?.let { javaHome = it }
 
         nativeDistributions {
@@ -476,11 +476,11 @@ exit 0
 """
 
 val ROBUST_POSTRM = """#!/bin/sh
-# postrm script for teledrive
+# postrm script for raydrive
 set -e
 case "${'$'}1" in
     remove|purge)
-        rm -f /usr/share/applications/teledrive.desktop
+        rm -f /usr/share/applications/raydrive.desktop
         xdg-desktop-menu uninstall /opt/raydrive/lib/raydrive-RayDrive.desktop 2>/dev/null || true
         ;;
     upgrade|failed-upgrade|abort-install|abort-upgrade|disappear)
