@@ -503,8 +503,8 @@ val packageAppImage = tasks.register("packageAppImage") {
     val appImage = layout.buildDirectory.dir("compose/binaries/main/app/RayDrive").map { it.asFile }
     val packaging = layout.projectDirectory.dir("packaging/linux")
     val script = packaging.file("build-appimage.sh").asFile
-    val icon = layout.projectDirectory.file("icons/TeleDrive.png").asFile
-    val output = layout.buildDirectory.file("appimage/TeleDrive-${debVersion}-x86_64.AppImage").map { it.asFile }
+    val icon = layout.buildDirectory.file("generated/icons/RayDrive.png").get().asFile
+    val output = layout.buildDirectory.file("appimage/RayDrive-${debVersion}-x86_64.AppImage").map { it.asFile }
     val tools = mapOf("APPIMAGETOOL" to appImageTool, "LINUXDEPLOY" to linuxDeployTool)
     inputs.dir(appImage)
     inputs.dir(packaging)
