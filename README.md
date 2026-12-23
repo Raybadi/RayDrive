@@ -1,9 +1,8 @@
 <div align="center">
 
-  <!-- Ganti path di bawah ini sesuai lokasi file logo transparan di repo kamu -->
-  <img src="assets/raydrive-logo.png" alt="RayDrive Logo" width="120" />
+  <img src="assets/branding/raydrive-icon.webp" alt="RayDrive Logo" width="120" />
   <br />
-  <img src="assets/raydrive-wordmark.png" alt="RayDrive" width="240" />
+  <img src="assets/branding/raydrive-wordmark.webp" alt="RayDrive" width="240" />
 
   <p>
     <strong>Cloud Storage pribadi tanpa batas berbasis Telegram API</strong>
@@ -22,28 +21,34 @@
 
 ## Tentang RayDrive
 
-**RayDrive** adalah proyek pengembangan kustom (hasil *fork* dari **Teledrive**) yang memanfaatkan Telegram sebagai media penyimpanan *cloud* pribadi. Proyek ini berfokus pada penyederhanaan antarmuka, identitas visual baru, serta kemudahan manajemen file langsung dari perangkatmu.
+**RayDrive** adalah proyek pengembangan kustom (hasil *fork* dari **Teledrive**) yang memanfaatkan Telegram sebagai media penyimpanan *cloud* pribadi. Proyek ini berfokus pada penyederhanaan antarmuka, identitas visual baru, serta kemudahan manajemen file lintas perangkat.
 
 ---
 
 ## Fitur Utama
 
-* **Penyimpanan Berbasis Telegram:** Unggah, simpan, dan kelola berbagai jenis file langsung ke *Saved Messages* atau *Channel* pribadi Telegram.
+* **Penyimpanan Berbasis Telegram:** Unggah, simpan, dan kelola berbagai jenis file langsung ke penyimpanan pribadi Telegram.
 * **Manajemen File & Folder:** Organisasi file layaknya layanan *cloud drive* modern.
 * **Streaming & Pratinjau:** Akses cepat untuk melihat gambar, dokumen, atau memutar media tanpa harus mengunduh seluruh file.
 * **Branding Kustom:** Identitas visual dan antarmuka yang telah disesuaikan untuk ekosistem **RayDrive**.
 
 ---
 
-## Aset & Struktur Repositori
-
-Jika kamu ingin menempatkan aset logo yang sudah dibuat, disarankan menyimpannya di dalam folder `assets/`:
+## Struktur Repositori
 
 ```text
 RayDrive/
+├── android/                # Modul aplikasi Android
 ├── assets/
-│   ├── raydrive-logo.png         # Logo ikon transparan
-│   ├── raydrive-logo-solid.png   # Logo dengan background gelap
-│   └── raydrive-wordmark.png     # Teks "RayDrive" transparan
-├── ...
+│   └── branding/           # Aset logo ikon & wordmark RayDrive
+│       ├── raydrive-icon.webp
+│       ├── raydrive-wordmark.webp
+│       └── README.txt
+├── desktop/                # Modul aplikasi Desktop
+├── docs/                   # Dokumentasi proyek
+├── gradle/                 # Konfigurasi Gradle
+├── shared/                 # Kode/logika bersama (shared module)
+├── ui/                     # Komponen antarmuka (UI)
+├── website/                # Modul halaman web
+├── LICENSE
 └── README.md
