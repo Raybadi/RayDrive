@@ -1,17 +1,31 @@
+<a id="readme-top"></a>
+
 <div align="center">
 
   <img src="assets/branding/raydrive-icon.webp" alt="RayDrive Logo" height="64" align="absmiddle" />
   <img src="assets/branding/raydrive-wordmark.webp" alt="RayDrive" width="210" align="absmiddle" />
 
+  <h3>Cloud Storage Pribadi Berbasis Telegram API</h3>
+
   <p>
-    <strong>Cloud Storage pribadi tanpa batas berbasis Telegram API</strong>
+    Simpan, kelola, dan akses file pribadimu lintas perangkat dengan antarmuka bersih,<br />
+    cepat, dan identitas visual khas <b>RayDrive</b>.
   </p>
 
   <p>
-    <a href="https://github.com/Raybadi/RayDrive">
-      <img src="https://img.shields.io/badge/Repo-RayDrive-0F101A?style=for-the-badge&logo=github" alt="GitHub Repo" />
-    </a>
-    <img src="https://img.shields.io/badge/Status-Active%20Development-2DD4BF?style=for-the-badge" alt="Status" />
+    <img src="https://img.shields.io/badge/Platform-Android%20%7C%20Desktop%20%7C%20Web-0EA5E9?style=for-the-badge" alt="Platform" />
+    <img src="https://img.shields.io/badge/Build-Gradle%20Kotlin%20DSL-0F101A?style=for-the-badge&logo=gradle&logoColor=white" alt="Build" />
+    <img src="https://img.shields.io/badge/Storage-Telegram%20API-26A5E4?style=for-the-badge&logo=telegram&logoColor=white" alt="Storage" />
+    <img src="https://img.shields.io/badge/Status-Active%20Development-F59E0B?style=for-the-badge" alt="Status" />
+  </p>
+
+  <p>
+    <a href="#tentang-raydrive">Tentang</a> •
+    <a href="#fitur-utama">Fitur</a> •
+    <a href="#arsitektur">Arsitektur</a> •
+    <a href="#mulai-cepat">Mulai Cepat</a> •
+    <a href="#roadmap">Roadmap</a> •
+    <a href="#kredit-dan-lisensi">Lisensi</a>
   </p>
 
 </div>
@@ -20,34 +34,187 @@
 
 ## Tentang RayDrive
 
-**RayDrive** adalah proyek pengembangan kustom (hasil *fork* dari **Teledrive**) yang memanfaatkan Telegram sebagai media penyimpanan *cloud* pribadi. Proyek ini berfokus pada penyederhanaan antarmuka, identitas visual baru, serta kemudahan manajemen file lintas perangkat.
+**RayDrive** adalah pengembangan kustom (hasil *fork* dari **Teledrive**) yang memanfaatkan Telegram sebagai media penyimpanan *cloud* pribadi. Repositori ini dirancang dengan struktur modular untuk mendukung pengalaman manajemen file lintas perangkat yang lebih ringan, konsisten, dan mudah dikembangkan.
+
+> **Fokus utama:** menyederhanakan antarmuka *cloud drive*, merapikan arsitektur kode antar-platform, serta menghadirkan identitas visual baru untuk ekosistem **RayDrive**.
 
 ---
 
 ## Fitur Utama
 
-* **Penyimpanan Berbasis Telegram:** Unggah, simpan, dan kelola berbagai jenis file langsung ke penyimpanan pribadi Telegram.
-* **Manajemen File & Folder:** Organisasi file layaknya layanan *cloud drive* modern.
-* **Streaming & Pratinjau:** Akses cepat untuk melihat gambar, dokumen, atau memutar media tanpa harus mengunduh seluruh file.
-* **Branding Kustom:** Identitas visual dan antarmuka yang telah disesuaikan untuk ekosistem **RayDrive**.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <b>☁️ Penyimpanan Berbasis Telegram</b><br /><br />
+      Unggah, simpan, dan kelola berbagai jenis file langsung ke penyimpanan pribadi Telegram tanpa batas kapasitas lokal.
+    </td>
+    <td width="50%" valign="top">
+      <b>🗂️ Manajemen File & Folder</b><br /><br />
+      Atur koleksi dokumen, foto, dan arsip dalam struktur folder yang rapi layaknya layanan <i>cloud drive</i> modern.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>⚡ Streaming & Pratinjau Cepat</b><br /><br />
+      Lihat dokumen atau putar file media secara langsung tanpa perlu menunggu seluruh file selesai diunduh.
+    </td>
+    <td width="50%" valign="top">
+      <b>📱 Lintas Perangkat</b><br /><br />
+      Arsitektur disiapkan untuk menjangkau Android, Desktop, dan tampilan web dalam satu repositori terpadu.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>🎨 Branding Kustom RayDrive</b><br /><br />
+      Mengusung ikon simbol dan <i>wordmark</i> khusus dengan palet biru langit dan aksen kuning keemasan yang bersih.
+    </td>
+    <td width="50%" valign="top">
+      <b>🧩 Struktur Kode Modular</b><br /><br />
+      Logika inti dan antarmuka dipisahkan ke dalam modul <code>shared</code> dan <code>ui</code> agar lebih mudah dirawat.
+    </td>
+  </tr>
+</table>
+
+---
+
+## Arsitektur
+
+Gambaran hubungan antar-modul di dalam repositori **RayDrive**:
+
+```mermaid
+flowchart LR
+  subgraph Clients["Platform & Klien"]
+    A["Android<br/>(android/)"]
+    D["Desktop<br/>(desktop/)"]
+    W["Website<br/>(website/)"]
+  end
+
+  subgraph Core["Modul Inti"]
+    UI["Komponen UI<br/>(ui/)"]
+    SH["Logika Bersama<br/>(shared/)"]
+  end
+
+  TG["Telegram API<br/>(Cloud Storage)"]
+
+  A --> UI
+  D --> UI
+  A --> SH
+  D --> SH
+  UI --> SH
+  W -.-> SH
+  SH --> TG
+```
+
+| Modul | Peran | Status |
+| :--- | :--- | :--- |
+| `android/` | Aplikasi klien untuk perangkat Android | Dalam Pengembangan |
+| `desktop/` | Aplikasi klien untuk perangkat Desktop | Dalam Pengembangan |
+| `website/` | Halaman/antarmuka web proyek | Dalam Pengembangan |
+| `shared/` | Logika bisnis dan integrasi bersama | Modul Inti |
+| `ui/` | Komponen antarmuka yang dapat dipakai ulang | Modul Inti |
+| `docs/` | Dokumentasi teknis dan catatan proyek | Tersedia |
 
 ---
 
 ## Struktur Repositori
 
+<details>
+<summary><b>📂 Klik untuk melihat daftar folder dan file utama</b></summary>
+
 ```text
 RayDrive/
-├── android/                # Modul aplikasi Android
+├── .github/                  # Konfigurasi & workflow GitHub
+├── android/                  # Modul aplikasi Android
 ├── assets/
-│   └── branding/           # Aset logo ikon & wordmark RayDrive
+│   └── branding/             # Paket aset visual resmi RayDrive
 │       ├── raydrive-icon.webp
 │       ├── raydrive-wordmark.webp
 │       └── README.txt
-├── desktop/                # Modul aplikasi Desktop
-├── docs/                   # Dokumentasi proyek
-├── gradle/                 # Konfigurasi Gradle
-├── shared/                 # Kode/logika bersama (shared module)
-├── ui/                     # Komponen antarmuka (UI)
-├── website/                # Modul halaman web
+├── desktop/                  # Modul aplikasi Desktop
+├── docs/                     # Dokumentasi proyek
+├── gradle/                   # Konfigurasi & wrapper Gradle
+├── shared/                   # Kode dan logika bersama
+├── ui/                       # Komponen antarmuka (UI)
+├── website/                  # Modul halaman web
+├── .gitignore
 ├── LICENSE
-└── README.md
+├── README.md
+├── build.gradle.kts
+├── gradle.properties
+├── gradlew
+├── gradlew.bat
+└── settings.gradle.kts
+```
+
+</details>
+
+---
+
+## Mulai Cepat
+
+Pastikan kamu sudah memasang **Android Studio** atau **IntelliJ IDEA** beserta JDK yang kompatibel dengan konfigurasi Gradle proyek ini.
+
+1. **Clone repositori**
+   ```bash
+   git clone [https://github.com/Raybadi/RayDrive.git](https://github.com/Raybadi/RayDrive.git)
+   cd RayDrive
+   ```
+
+2. **Buka & sinkronkan proyek**
+   Buka folder `RayDrive` melalui **Android Studio** atau **IntelliJ IDEA**, lalu tunggu proses *Gradle Sync* selesai.
+
+3. **Verifikasi Gradle Wrapper (opsional)**
+   * **Windows:**
+```powershell
+.\gradlew.bat --version
+```
+   * **macOS / Linux:**
+```bash
+./gradlew --version
+```
+
+4. **Jalankan modul target**
+   * Pilih konfigurasi run untuk modul `android` guna menjalankan di emulator atau perangkat Android.
+   * Gunakan task Gradle pada modul `desktop` untuk menjalankan versi Desktop.
+   * Cek folder [`docs/`](./docs) untuk catatan tambahan konfigurasi proyek.
+
+---
+
+## Roadmap
+
+- [x] Penerapan aset branding baru (**RayDrive** icon & wordmark)
+- [x] Struktur proyek modular berbasis Gradle (Kotlin DSL)
+- [x] Pembaruan tampilan halaman utama `README.md`
+- [ ] Penyempurnaan tampilan antarmuka lintas platform
+- [ ] Penambahan tangkapan layar aplikasi (*preview*) ke `README.md`
+- [ ] Dokumentasi build & panduan penggunaan lengkap di `docs/`
+- [ ] Rilis versi perdana untuk Android dan Desktop
+
+---
+
+## Aset Branding
+
+<details>
+<summary><b>🎨 Detail paket branding di <code>assets/branding/</code></b></summary>
+
+| File | Kegunaan |
+| :--- | :--- |
+| `raydrive-icon.webp` | Logo simbol utama untuk ikon aplikasi dan header |
+| `raydrive-wordmark.webp` | Logo teks **RayDrive** untuk halaman *Tentang* dan materi visual |
+| `README.txt` | Catatan penggunaan dan penerapan aset branding |
+
+</details>
+
+---
+
+## Kredit dan Lisensi
+
+* Proyek ini merupakan *fork* dan pengembangan kustom dari [Teledrive](https://github.com/mgilangjanuar/teledrive).
+* Dikelola dan dikustomisasi oleh **[Raybadi](https://github.com/Raybadi)**.
+* Didistribusikan di bawah lisensi yang tercantum dalam file [LICENSE](./LICENSE).
+
+<br />
+
+<div align="center">
+  <sub>Dibangun dengan ☕ dan kode modular oleh <b>Raybadi</b> • <a href="#readme-top">⬆️ Kembali ke atas</a></sub>
+</div>
