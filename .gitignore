@@ -9,3 +9,13 @@ build/
 .cxx
 local.properties
 .kotlin
+
+# Private credentials and signing material
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p12
+*.pfx
+KEYSTORE_BASE64.txt
