@@ -189,10 +189,11 @@ fun HomeScreen(
                     Image(
                         painter = painterResource(Res.drawable.raydrive_wordmark),
                         contentDescription = stringResource(Res.string.app_name),
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier.width(300.dp).height(64.dp)
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxWidth().height(80.dp)
                     )
                 },
+                titleHorizontalAlignment = Alignment.Start,
                 subtitle = {
                     AnimatedVisibility(
                         visible = status != null,
