@@ -23,7 +23,7 @@ val generateBuildInfo = tasks.register("generateBuildInfo") {
         val file = outDir.get().file("com/drdisagree/raydrive/desktop/BuildInfo.kt").asFile
         file.parentFile.mkdirs()
         val content = listOf(
-            "package com.drdisagree.raydrive.desktop",
+            "package com.drdisagree.teledrive.desktop",
             "",
             "object BuildInfo {",
             "    const val VERSION = \"$version\"",
@@ -39,7 +39,7 @@ kotlin.sourceSets.named("main") {
 }
 
 compose.resources {
-    packageOfResClass = "com.drdisagree.raydrive.desktop.resources"
+    packageOfResClass = "com.drdisagree.teledrive.desktop.resources"
 }
 
 dependencies {
@@ -277,7 +277,7 @@ val ciBuild = providers.gradleProperty("ciBuild").isPresent
 
 compose.desktop {
     application {
-        mainClass = "com.drdisagree.raydrive.desktop.MainKt"
+        mainClass = "com.drdisagree.teledrive.desktop.MainKt"
         providers.gradleProperty("desktopJavaHome").orNull?.let { javaHome = it }
 
         nativeDistributions {
