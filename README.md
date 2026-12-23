@@ -1,8 +1,7 @@
 <div align="center">
 
   <img src="assets/branding/raydrive-icon.webp" alt="RayDrive Logo" height="64" align="absmiddle" />
-    
-  <img src="assets/branding/raydrive-wordmark.webp" alt="RayDrive" height="48" align="absmiddle" />
+  <img src="assets/branding/raydrive-wordmark.webp" alt="RayDrive" width="210" align="absmiddle" />
 
   <p>
     <strong>Cloud Storage pribadi tanpa batas berbasis Telegram API</strong>
