@@ -283,7 +283,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Msi, TargetFormat.Exe, TargetFormat.Deb, TargetFormat.Dmg)
             appResourcesRootDir.set(layout.buildDirectory.dir("appResources"))
-            packageName = if (ciBuild) "TeleDrive CI" else "TeleDrive"
+            packageName = "RayDrive"
             packageVersion = libs.versions.appVersion.get()
                 .split(".")
                 .let { parts -> (parts + List(3) { "0" }).take(3) }
@@ -302,9 +302,9 @@ compose.desktop {
             licenseFile.set(rootProject.file("LICENSE"))
 
             windows {
-                iconFile.set(project.file("icons/TeleDrive.ico"))
+                iconFile.set(layout.buildDirectory.file("generated/icons/RayDrive.ico").get().asFile)
                 perUserInstall = true
-                menuGroup = "TeleDrive"
+                menuGroup = "RayDrive"
                 shortcut = true
                 dirChooser = true
                 upgradeUuid = if (ciBuild) {
@@ -315,17 +315,17 @@ compose.desktop {
             }
 
             linux {
-                iconFile.set(project.file("icons/TeleDrive.png"))
+                iconFile.set(layout.buildDirectory.file("generated/icons/RayDrive.png").get().asFile)
                 shortcut = true
-                packageName = "teledrive"
+                packageName = "raydrive"
                 appCategory = "Network"
                 menuGroup = "Network"
                 debMaintainer = debMaintainerValue.get()
             }
 
             macOS {
-                iconFile.set(project.file("icons/TeleDrive.icns"))
-                bundleID = "com.drdisagree.teledrive"
+                iconFile.set(layout.buildDirectory.file("generated/icons/RayDrive.icns").get().asFile)
+                bundleID = "com.raybadi.raydrive.desktop"
             }
         }
     }
@@ -354,13 +354,13 @@ val packageDebUser = tasks.register("packageDebUser") {
     group = "distribution"
     dependsOn("createDistributable")
     notCompatibleWithConfigurationCache("runs jpackage and dpkg-deb from a doLast closure")
-    val appImage = layout.buildDirectory.dir("compose/binaries/main/app/TeleDrive")
+    val appImage = layout.buildDirectory.dir("compose/binaries/main/app/RayDrive")
     val destDir = layout.buildDirectory.dir("deb")
     val workDir = layout.buildDirectory.dir("debwork")
     val javaHome = providers.gradleProperty("desktopJavaHome").orNull
     val jpackage = javaHome?.let { File(it, "bin/jpackage") }
         ?: File(System.getProperty("java.home"), "bin/jpackage")
-    val debFile = destDir.map { it.file("teledrive_${debVersion}_amd64.deb") }
+    val debFile = destDir.map { it.file("raydrive_${debVersion}_amd64.deb") }
     inputs.dir(appImage)
     outputs.file(debFile)
     doLast {
@@ -369,10 +369,10 @@ val packageDebUser = tasks.register("packageDebUser") {
                 jpackage.absolutePath,
                 "--type", "deb",
                 "--app-image", appImage.get().asFile.absolutePath,
-                "--name", "TeleDrive",
+                "--name", "RayDrive",
                 "--app-version", debVersion,
-                "--vendor", "DrDisagree",
-                "--linux-package-name", "teledrive",
+                "--vendor", "Rafaza",
+                "--linux-package-name", "raydrive",
                 "--linux-package-deps", DEB_DEPENDS,
                 "--linux-shortcut",
                 "--linux-app-category", "Network",
@@ -418,7 +418,7 @@ val packageRpmUser = tasks.register("packageRpmUser") {
     group = "distribution"
     dependsOn("createDistributable")
     notCompatibleWithConfigurationCache("runs jpackage from a doLast closure")
-    val appImage = layout.buildDirectory.dir("compose/binaries/main/app/TeleDrive")
+    val appImage = layout.buildDirectory.dir("compose/binaries/main/app/RayDrive")
     val destDir = layout.buildDirectory.dir("rpm")
     val javaHome = providers.gradleProperty("desktopJavaHome").orNull
     val jpackage = javaHome?.let { File(it, "bin/jpackage") }
@@ -432,10 +432,10 @@ val packageRpmUser = tasks.register("packageRpmUser") {
                 jpackage.absolutePath,
                 "--type", "rpm",
                 "--app-image", appImage.get().asFile.absolutePath,
-                "--name", "TeleDrive",
+                "--name", "RayDrive",
                 "--app-version", debVersion,
-                "--vendor", "DrDisagree",
-                "--linux-package-name", "teledrive",
+                "--vendor", "Rafaza",
+                "--linux-package-name", "raydrive",
                 "--linux-package-deps", RPM_DEPENDS,
                 "--linux-rpm-license-type", "Apache-2.0",
                 "--linux-shortcut",
@@ -444,19 +444,19 @@ val packageRpmUser = tasks.register("packageRpmUser") {
                 "--dest", destDir.get().asFile.absolutePath
             )
         }.result.get()
-        val built = File(destDir.get().asFile, "teledrive-$debVersion-1.x86_64.rpm")
-        check(built.renameTo(File(destDir.get().asFile, "teledrive-$debVersion.x86_64.rpm"))) {
+        val built = File(destDir.get().asFile, "raydrive-$debVersion-1.x86_64.rpm")
+        check(built.renameTo(File(destDir.get().asFile, "raydrive-$debVersion.x86_64.rpm"))) {
             "Could not rename ${built.name}"
         }
     }
 }
 
 val ROBUST_POSTINST = """#!/bin/sh
-# postinst script for teledrive
+# postinst script for raydrive
 set -e
 case "${'$'}1" in
     configure)
-        desktop=/opt/teledrive/lib/teledrive-TeleDrive.desktop
+        desktop=/opt/raydrive/lib/raydrive-RayDrive.desktop
         if [ ! -f "${'$'}desktop" ]; then exit 0; fi
         if xdg-desktop-menu install "${'$'}desktop" 2>/dev/null; then
             :
@@ -481,7 +481,7 @@ set -e
 case "${'$'}1" in
     remove|purge)
         rm -f /usr/share/applications/teledrive.desktop
-        xdg-desktop-menu uninstall /opt/teledrive/lib/teledrive-TeleDrive.desktop 2>/dev/null || true
+        xdg-desktop-menu uninstall /opt/raydrive/lib/raydrive-RayDrive.desktop 2>/dev/null || true
         ;;
     upgrade|failed-upgrade|abort-install|abort-upgrade|disappear)
         ;;
@@ -500,7 +500,7 @@ val packageAppImage = tasks.register("packageAppImage") {
     description = "Builds a portable x86_64 AppImage with libVLC bundled, using linuxdeploy and appimagetool"
     group = "distribution"
     dependsOn("createDistributable")
-    val appImage = layout.buildDirectory.dir("compose/binaries/main/app/TeleDrive").map { it.asFile }
+    val appImage = layout.buildDirectory.dir("compose/binaries/main/app/RayDrive").map { it.asFile }
     val packaging = layout.projectDirectory.dir("packaging/linux")
     val script = packaging.file("build-appimage.sh").asFile
     val icon = layout.projectDirectory.file("icons/TeleDrive.png").asFile
