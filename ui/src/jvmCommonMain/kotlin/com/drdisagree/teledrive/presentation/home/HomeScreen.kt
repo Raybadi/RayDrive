@@ -34,6 +34,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeFlexibleTopAppBar
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -47,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
@@ -92,7 +94,9 @@ import com.drdisagree.teledrive.presentation.platform.LocalPlatformCapabilities
 import com.drdisagree.teledrive.presentation.preview.PreviewSequence
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.app_name
+import com.drdisagree.teledrive.resources.raydrive_logo
 import com.drdisagree.teledrive.resources.raydrive_wordmark
+import com.drdisagree.teledrive.resources.raydrive_wordmark_light
 import com.drdisagree.teledrive.resources.files_add_files
 import com.drdisagree.teledrive.resources.files_back_import_appear
 import com.drdisagree.teledrive.resources.files_nothing_here_yet
@@ -108,6 +112,37 @@ import com.drdisagree.teledrive.resources.home_see_all
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+
+/**
+ * Logo and wordmark for the top bar. The bar composes its title once expanded and once
+ * collapsed, each with its own text style, so the style tells which size to draw.
+ */
+@Composable
+private fun HomeBrandTitle() {
+    val expanded =
+        LocalTextStyle.current.fontSize > MaterialTheme.typography.titleLarge.fontSize
+    val wordmark = if (MaterialTheme.colorScheme.background.luminance() > 0.5f) {
+        Res.drawable.raydrive_wordmark_light
+    } else {
+        Res.drawable.raydrive_wordmark
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Image(
+            painter = painterResource(Res.drawable.raydrive_logo),
+            contentDescription = null,
+            modifier = Modifier
+                .size(if (expanded) 36.dp else 28.dp)
+                .clip(MaterialTheme.shapes.small)
+        )
+        Spacer(Modifier.width(if (expanded) 10.dp else 8.dp))
+        Image(
+            painter = painterResource(wordmark),
+            contentDescription = stringResource(Res.string.app_name),
+            contentScale = ContentScale.Fit,
+            modifier = Modifier.height(if (expanded) 30.dp else 20.dp)
+        )
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -186,12 +221,7 @@ fun HomeScreen(
         topBar = {
             LargeFlexibleTopAppBar(
                 title = {
-                    Image(
-                        painter = painterResource(Res.drawable.raydrive_wordmark),
-                        contentDescription = stringResource(Res.string.app_name),
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxWidth().height(80.dp)
-                    )
+                    HomeBrandTitle()
                 },
                 titleHorizontalAlignment = Alignment.Start,
                 subtitle = {
