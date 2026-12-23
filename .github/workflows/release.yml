@@ -3,10 +3,6 @@ name: Release
 on:
   workflow_dispatch:
     inputs:
-      ref:
-        description: Branch, tag or commit to build
-        required: true
-        default: master
       attach_to_release:
         description: Attach the builds to a draft release for this version
         type: boolean
@@ -26,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.ref }}
+          ref: master
 
       - name: Read version
         id: read
