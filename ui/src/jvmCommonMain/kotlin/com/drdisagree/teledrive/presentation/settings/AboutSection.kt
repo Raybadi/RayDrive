@@ -58,9 +58,9 @@ fun AboutSection(state: SettingsUiState, viewModel: SettingsViewModel) {
         Image(
             painter = painterResource(Res.drawable.raydrive_wordmark),
             contentDescription = stringResource(Res.string.app_name),
-            contentScale = ContentScale.Crop,
+            contentScale = ContentScale.Fit,
             modifier = Modifier
-                .size(width = 180.dp, height = 56.dp)
+                .size(width = 240.dp, height = 72.dp)
         )
         Text(
             text = stringResource(Res.string.about_version, LocalAppVersion.current),
