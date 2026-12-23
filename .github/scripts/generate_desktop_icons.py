@@ -13,6 +13,7 @@ with Image.open(SOURCE) as source:
     image = source.convert("RGBA")
     image.save(OUT / "RayDrive.png", format="PNG")
     shutil.copy2(OUT / "RayDrive.png", ROOT / "desktop" / "src" / "main" / "composeResources" / "drawable" / "app_icon.png")
+    shutil.copy2(SOURCE, ROOT / "ui" / "src" / "commonMain" / "composeResources" / "drawable" / "ic_launcher.webp")
     image.save(
         OUT / "RayDrive.ico",
         format="ICO",
