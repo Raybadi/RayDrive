@@ -1,30 +1,49 @@
-# RayDrive
+<div align="center">
 
-RayDrive is an open-source cloud drive application that stores files in a private Telegram channel on your own Telegram account.
+  <!-- Ganti path di bawah ini sesuai lokasi file logo transparan di repo kamu -->
+  <img src="assets/raydrive-logo.png" alt="RayDrive Logo" width="120" />
+  <br />
+  <img src="assets/raydrive-wordmark.png" alt="RayDrive" width="240" />
 
-## Downloads
+  <p>
+    <strong>Cloud Storage pribadi tanpa batas berbasis Telegram API</strong>
+  </p>
 
-Download the latest RayDrive builds from the [RayDrive Actions artifacts](https://github.com/Raybadi/RayDrive/actions) or the releases published in this repository.
+  <p>
+    <a href="https://github.com/Raybadi/RayDrive">
+      <img src="https://img.shields.io/badge/Repo-RayDrive-0F101A?style=for-the-badge&logo=github" alt="GitHub Repo" />
+    </a>
+    <img src="https://img.shields.io/badge/Status-Active%20Development-2DD4BF?style=for-the-badge" alt="Status" />
+  </p>
 
-## Features
+</div>
 
-- Store and browse files using your own private Telegram channel.
-- Organize files into folders and collections.
-- Optional file encryption and protected local credentials.
-- Stream supported media and manage transfers.
-- Android and desktop support.
+---
 
-## Requirements
+## Tentang RayDrive
 
-- A Telegram account.
-- Your own Telegram API credentials from [my.telegram.org](https://my.telegram.org).
+**RayDrive** adalah proyek pengembangan kustom (hasil *fork* dari **Teledrive**) yang memanfaatkan Telegram sebagai media penyimpanan *cloud* pribadi. Proyek ini berfokus pada penyederhanaan antarmuka, identitas visual baru, serta kemudahan manajemen file langsung dari perangkatmu.
 
-## Build
+---
 
-This repository contains the complete RayDrive source code. Build instructions and workflows are maintained in this repository.
+## Fitur Utama
 
-## Credits and license
+* **Penyimpanan Berbasis Telegram:** Unggah, simpan, dan kelola berbagai jenis file langsung ke *Saved Messages* atau *Channel* pribadi Telegram.
+* **Manajemen File & Folder:** Organisasi file layaknya layanan *cloud drive* modern.
+* **Streaming & Pratinjau:** Akses cepat untuk melihat gambar, dokumen, atau memutar media tanpa harus mengunduh seluruh file.
+* **Branding Kustom:** Identitas visual dan antarmuka yang telah disesuaikan untuk ekosistem **RayDrive**.
 
-RayDrive is based on the original TeleDrive project by Mahmud0808. The original project is credited here in accordance with its license and upstream attribution requirements.
+---
 
-This project is distributed under the Apache License 2.0. See [LICENSE](LICENSE).
+## Aset & Struktur Repositori
+
+Jika kamu ingin menempatkan aset logo yang sudah dibuat, disarankan menyimpannya di dalam folder `assets/`:
+
+```text
+RayDrive/
+├── assets/
+│   ├── raydrive-logo.png         # Logo ikon transparan
+│   ├── raydrive-logo-solid.png   # Logo dengan background gelap
+│   └── raydrive-wordmark.png     # Teks "RayDrive" transparan
+├── ...
+└── README.md
