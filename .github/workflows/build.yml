@@ -5,18 +5,19 @@ on:
     branches: [master]
     paths-ignore:
       - "**.md"
-      - "**.yml"
       - LICENSE
       - .github/screenshots/**
       - website/**
   pull_request:
     paths-ignore:
       - "**.md"
-      - "**.yml"
       - LICENSE
       - .github/screenshots/**
       - website/**
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: build-${{ github.ref }}
@@ -50,7 +51,9 @@ jobs:
 
       - name: Decode keystore
         if: ${{ github.event_name != 'pull_request' }}
-        run: echo "${{ secrets.KEYSTORE }}" | base64 -d > "$RUNNER_TEMP/keystore.jks"
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE }}
+        run: printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/keystore.jks"
 
       - name: Assemble debug APKs
         env:
