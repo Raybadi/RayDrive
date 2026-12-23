@@ -28,14 +28,14 @@ jobs:
     name: Android
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
           java-version: 21
 
-      - uses: gradle/actions/setup-gradle@v5
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
       - name: Generate RayDrive desktop icons
         run: |
           python -m pip install --disable-pip-version-check pillow
@@ -52,7 +52,7 @@ jobs:
       - name: Assemble debug APKs
         run: ./gradlew :android:assembleDebug -PwithFfmpegDecoder -PsplitAbis=false
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: RayDrive-android
           path: android/build/outputs/apk/debug/*-universal-debug.apk
@@ -61,7 +61,7 @@ jobs:
       - name: Archive source
         run: git archive --format=zip --output RayDrive-source.zip HEAD
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: RayDrive-source
           path: RayDrive-source.zip
@@ -71,14 +71,14 @@ jobs:
     name: Windows
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
           java-version: 21
 
-      - uses: gradle/actions/setup-gradle@v5
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
       - name: Generate RayDrive desktop icons
         run: |
           python -m pip install --disable-pip-version-check pillow
@@ -97,7 +97,7 @@ jobs:
           done
 
       - name: Cache VLC natives
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: desktop/build/vlc
           key: vlc-natives-${{ hashFiles('desktop/build.gradle.kts') }}
@@ -112,13 +112,13 @@ jobs:
             Start-Sleep -Seconds ($attempt * 20)
           }
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: RayDrive-windows-msi
           path: desktop/build/compose/binaries/main/msi/*.msi
           if-no-files-found: error
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: RayDrive-windows-exe
           path: desktop/build/compose/binaries/main/exe/*.exe
@@ -128,14 +128,14 @@ jobs:
     name: Linux
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
           java-version: 21
 
-      - uses: gradle/actions/setup-gradle@v5
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
       - name: Generate RayDrive desktop icons
         run: |
           python -m pip install --disable-pip-version-check pillow
@@ -178,13 +178,13 @@ jobs:
           docker run --rm -v "$PWD/desktop/build/rpm:/rpm" fedora:latest \
             sh -c 'dnf install -y /rpm/*.rpm'
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: RayDrive-linux-deb
           path: desktop/build/deb/*.deb
           if-no-files-found: error
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: RayDrive-linux-rpm
           path: desktop/build/rpm/*.rpm
@@ -194,14 +194,14 @@ jobs:
     name: Linux AppImage
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
           java-version: 21
 
-      - uses: gradle/actions/setup-gradle@v5
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
       - name: Generate RayDrive desktop icons
         run: |
           python -m pip install --disable-pip-version-check pillow
@@ -242,7 +242,7 @@ jobs:
           test -f squashfs-root/usr/lib/libvlc.so.5
           test -f squashfs-root/usr/lib/vlc/plugins/video_output/libvmem_plugin.so
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: RayDrive-linux-appimage
           path: desktop/build/appimage/*.AppImage
@@ -252,14 +252,14 @@ jobs:
     name: macOS
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
           java-version: 21
 
-      - uses: gradle/actions/setup-gradle@v5
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
       - name: Generate RayDrive desktop icons
         run: |
           python -m pip install --disable-pip-version-check pillow
@@ -283,7 +283,7 @@ jobs:
             sleep $((attempt * 20))
           done
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: RayDrive-macos
           path: desktop/build/compose/binaries/main/dmg/*.dmg
