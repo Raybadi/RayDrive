@@ -1489,4 +1489,5 @@
     <string name="playlists_only_media">Hanya file audio dan video yang bisa masuk daftar putar</string>
     <string name="playlists_track_menu">Opsi lagu</string>
     <string name="search_ideas_title">Cari dengan kata-katamu sendiri</string>
+    <string name="scan_name">Pindaian %1$s</string>
 </resources>

@@ -7,23 +7,27 @@ import coil3.SingletonImageLoader
 import com.drdisagree.teledrive.core.cloud.CloudWorkScheduler
 import com.drdisagree.teledrive.core.common.AppNotifications
 import com.drdisagree.teledrive.core.common.SafeLog
+import com.drdisagree.teledrive.core.files.DriveDocumentsProvider
 import com.drdisagree.teledrive.core.logging.DebugLogController
 import com.drdisagree.teledrive.core.proxy.ProxyFailover
+import com.drdisagree.teledrive.core.publish.PublishScheduler
 import com.drdisagree.teledrive.core.telegram.ForegroundReconnector
 import com.drdisagree.teledrive.core.telegram.TelegramClient
-import com.drdisagree.teledrive.core.publish.PublishScheduler
 import com.drdisagree.teledrive.core.transfer.MaintenanceScheduler
 import com.drdisagree.teledrive.core.transfer.MediaStoreWatcher
-import com.drdisagree.teledrive.di.appModules
 import com.drdisagree.teledrive.data.repository.FolderOwnershipRepair
+import com.drdisagree.teledrive.di.appModules
 import com.drdisagree.teledrive.domain.repository.FileRepository
 import com.drdisagree.teledrive.domain.repository.SettingsRepository
 import com.drdisagree.teledrive.domain.repository.TransferRepository
 import com.drdisagree.teledrive.domain.repository.TrashRepository
+import com.drdisagree.teledrive.presentation.quick.AppShortcuts
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import org.koin.android.ext.koin.androidContext
@@ -98,6 +102,12 @@ class TeleDriveApplication : Application(), SingletonImageLoader.Factory {
                 instantBackup = prefs.instantBackupEnabled,
                 updateChecks = prefs.updateCheckEnabled
             )
+            maintenanceScheduler.schedulePhotoText(prefs.readPhotoText)
+            AppShortcuts.publish(this@TeleDriveApplication)
+            settingsRepository.preferences
+                .map { it.appLockEnabled to it.storageChatId }
+                .distinctUntilChanged()
+                .collect { DriveDocumentsProvider.refresh(this@TeleDriveApplication) }
         }
     }
 }

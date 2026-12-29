@@ -122,6 +122,7 @@ import com.drdisagree.teledrive.presentation.navigation.FabScaffoldInset
 import com.drdisagree.teledrive.presentation.navigation.LocalBottomBarInset
 import com.drdisagree.teledrive.presentation.platform.FileDropArea
 import com.drdisagree.teledrive.presentation.platform.LocalDeleteConsentLauncher
+import com.drdisagree.teledrive.presentation.platform.LocalDocumentScanner
 import com.drdisagree.teledrive.presentation.platform.LocalFileRevealer
 import com.drdisagree.teledrive.presentation.platform.LocalFileSharer
 import com.drdisagree.teledrive.presentation.platform.LocalFolderPicker
@@ -533,6 +534,7 @@ fun FilesScreen(
     val density = LocalDensity.current
     var snackbarHeight by remember { mutableStateOf(0.dp) }
     val fabBinding = remember { FilesFabBinding() }
+    val scanner = LocalDocumentScanner.current
     val filesFab = LocalFilesFab.current
     val barLift by rememberUpdatedState(
         (LocalBottomBarInset.current - FabScaffoldInset).coerceAtLeast(0.dp)
@@ -550,6 +552,7 @@ fun FilesScreen(
         fabBinding.onAddFiles = onPickUploads
         fabBinding.onAddFolder = onPickUploadFolder
         fabBinding.onNewNote = { onNewNote(state.folderId) }
+        fabBinding.onScan = scanner?.let { { it.scan(viewModel::importAndUpload) } }
     }
     DisposableEffect(filesFab, fabBinding) {
         filesFab.claim(fabBinding)

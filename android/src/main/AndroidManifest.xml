@@ -249,6 +249,51 @@
         </activity-alias>
 
         <receiver
+            android:name=".presentation.quick.QuickWidget"
+            android:exported="false"
+            android:label="@string/quick_widget">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_quick" />
+        </receiver>
+
+        <service
+            android:name=".presentation.quick.UploadTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_quick_upload"
+            android:label="@string/quick_upload_tile"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name=".presentation.quick.ScanTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_quick_scan"
+            android:label="@string/quick_scan"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <provider
+            android:name=".core.files.DriveDocumentsProvider"
+            android:authorities="${applicationId}.documents"
+            android:exported="true"
+            android:grantUriPermissions="true"
+            android:permission="android.permission.MANAGE_DOCUMENTS">
+            <intent-filter>
+                <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
+            </intent-filter>
+        </provider>
+
+        <receiver
             android:name=".core.common.BootCompletedReceiver"
             android:exported="false">
             <intent-filter>

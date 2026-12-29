@@ -4,6 +4,9 @@ interface MaintenanceScheduler {
 
     fun scheduleUpdateCheck(enabled: Boolean)
 
+    /** Reading words in photos; only Android can. */
+    fun schedulePhotoText(enabled: Boolean) = Unit
+
     fun scheduleAll(
         backupEnabled: Boolean,
         backupIntervalHours: Int,

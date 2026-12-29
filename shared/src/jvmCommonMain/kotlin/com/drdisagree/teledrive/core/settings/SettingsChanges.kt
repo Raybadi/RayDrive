@@ -47,6 +47,9 @@ class SettingsChanges(
         if (current.updateCheckEnabled != previous.updateCheckEnabled) {
             maintenanceScheduler.scheduleUpdateCheck(current.updateCheckEnabled)
         }
+        if (current.readPhotoText != previous.readPhotoText) {
+            maintenanceScheduler.schedulePhotoText(current.readPhotoText)
+        }
         backupRepository.syncActiveSessionWithSelection()
         if (current.scheduleKey() != previous.scheduleKey()) reschedule()
     }

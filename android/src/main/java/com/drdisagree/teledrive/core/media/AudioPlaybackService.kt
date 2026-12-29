@@ -2,6 +2,7 @@ package com.drdisagree.teledrive.core.media
 
 import android.content.Intent
 import androidx.annotation.OptIn
+import androidx.compose.runtime.State
 import androidx.media3.common.ForwardingSimpleBasePlayer
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
@@ -64,7 +65,7 @@ class AudioPlaybackService : MediaSessionService() {
                 Player.COMMAND_SEEK_TO_PREVIOUS, Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM -> queue.previous()
                 else -> return super.handleSeek(mediaItemIndex, positionMs, seekCommand)
             }
-            return Futures.immediateVoidFuture<Void>()
+            return Futures.immediateVoidFuture()
         }
     }
 

@@ -43,6 +43,8 @@ import com.drdisagree.teledrive.presentation.theme.TeleDriveTheme
 import java.io.File
 import kotlin.concurrent.thread
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
 
@@ -218,6 +220,8 @@ fun ProvidePlatformActions(content: @Composable () -> Unit) {
         Environment.getExternalStorageDirectory().absolutePath
     }
 
+    val documentScanner = rememberDocumentScanner().takeUnless { capabilities.usesRemoteControl }
+
     CompositionLocalProvider(
         LocalAppIcon provides appIcon,
         LocalStandardFolders provides standardFolders,
@@ -227,6 +231,7 @@ fun ProvidePlatformActions(content: @Composable () -> Unit) {
         LocalFilePicker provides filePicker,
         LocalImagePicker provides imagePicker,
         LocalMultiFilePicker provides multiFilePicker,
+        LocalDocumentScanner provides documentScanner,
         LocalFileSharer provides fileSharer,
         LocalImageClipboard provides imageClipboard,
         LocalDeleteConsentLauncher provides deleteConsentLauncher,

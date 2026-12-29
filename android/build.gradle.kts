@@ -146,6 +146,8 @@ dependencies {
     implementation(libs.androidx.paging.runtime)
 
     implementation(libs.androidx.media3.exoplayer)
+    implementation(libs.mlkit.document.scanner)
+    implementation(libs.mlkit.text.recognition)
     implementation(libs.androidx.media3.exoplayer.hls)
     implementation(libs.androidx.media3.ui)
     implementation(libs.androidx.media3.session)

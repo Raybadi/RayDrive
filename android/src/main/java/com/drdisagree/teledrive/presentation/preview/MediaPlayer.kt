@@ -1,8 +1,11 @@
 package com.drdisagree.teledrive.presentation.preview
 
+import android.content.Context
 import android.graphics.Color
 import android.net.Uri
+import android.os.Handler
 import android.util.Rational
+import android.view.LayoutInflater
 import android.view.WindowManager
 import androidx.activity.compose.LocalActivity
 import androidx.annotation.OptIn
@@ -32,6 +35,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -73,28 +77,26 @@ import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import coil3.compose.AsyncImage
+import com.drdisagree.teledrive.R
 import com.drdisagree.teledrive.core.common.SafeLog
 import com.drdisagree.teledrive.core.media.PipController
 import com.drdisagree.teledrive.core.media.TelegramDataSourceFactory
 import com.drdisagree.teledrive.core.media.ThumbnailModel
+import com.drdisagree.teledrive.core.media.queue.SleepTimer
+import com.drdisagree.teledrive.presentation.components.IconTooltip
+import com.drdisagree.teledrive.presentation.components.glass.LocalLiquidGlass
 import com.drdisagree.teledrive.presentation.platform.rememberIsTv
+import com.drdisagree.teledrive.presentation.preview.player.AudioStage
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.common_retry
 import com.drdisagree.teledrive.resources.player_codec_unsupported
 import com.drdisagree.teledrive.resources.player_playback_failed
 import com.drdisagree.teledrive.resources.player_unlock_controls
-import android.content.Context
-import android.view.LayoutInflater
-import androidx.compose.runtime.key
-import com.drdisagree.teledrive.R
-import com.drdisagree.teledrive.presentation.components.IconTooltip
-import com.drdisagree.teledrive.presentation.components.glass.LocalLiquidGlass
 import java.io.File
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
-import com.drdisagree.teledrive.presentation.preview.player.AudioStage
 
 /**
  * PlayerView renders only the video; controls are Compose so they follow the theme and window
@@ -194,6 +196,13 @@ fun MediaPlayer(
                 current.release()
             }
         }
+    }
+
+    val sleepTimer = koinInject<SleepTimer>()
+    DisposableEffect(player, sleepTimer) {
+        val current = player ?: return@DisposableEffect onDispose { }
+        val registration = sleepTimer.onEnd { Handler(current.applicationLooper).post(current::pause) }
+        onDispose { registration.close() }
     }
 
     DisposableEffect(player, isActivePage) {

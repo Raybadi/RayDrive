@@ -1,15 +1,5 @@
 package com.drdisagree.teledrive.presentation.preview
 
-import com.drdisagree.teledrive.presentation.components.glass.rememberGlassBackdrop
-import com.drdisagree.teledrive.presentation.components.glass.glassSource
-import com.drdisagree.teledrive.presentation.components.glass.LocalLiquidGlass
-import com.drdisagree.teledrive.presentation.components.glass.LocalGlassMenuBackdrop
-import com.drdisagree.teledrive.presentation.components.glass.LocalGlassBackdrop
-import com.drdisagree.teledrive.presentation.components.glass.GlassToolbarTitle
-import com.drdisagree.teledrive.presentation.components.glass.GlassToolbarItem
-import com.drdisagree.teledrive.presentation.components.glass.GlassDropdownMenu
-import androidx.compose.ui.graphics.Color
-import androidx.compose.runtime.CompositionLocalProvider
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ActivityNotFoundException
@@ -55,6 +45,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -69,6 +60,7 @@ import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -90,15 +82,27 @@ import com.drdisagree.teledrive.domain.model.DriveFile
 import com.drdisagree.teledrive.domain.model.FileCategory
 import com.drdisagree.teledrive.presentation.common.CollectSnackbarMessages
 import com.drdisagree.teledrive.presentation.common.openWith
-import com.drdisagree.teledrive.presentation.preview.document.DocumentFormat
 import com.drdisagree.teledrive.presentation.components.ConfirmDialog
 import com.drdisagree.teledrive.presentation.components.FileInfoSheet
 import com.drdisagree.teledrive.presentation.components.FocusRingHost
 import com.drdisagree.teledrive.presentation.components.IconTooltip
 import com.drdisagree.teledrive.presentation.components.LoadingState
 import com.drdisagree.teledrive.presentation.components.RenameDialog
+import com.drdisagree.teledrive.presentation.components.glass.GlassDropdownMenu
+import com.drdisagree.teledrive.presentation.components.glass.GlassToolbarItem
+import com.drdisagree.teledrive.presentation.components.glass.GlassToolbarTitle
+import com.drdisagree.teledrive.presentation.components.glass.LocalGlassBackdrop
+import com.drdisagree.teledrive.presentation.components.glass.LocalGlassMenuBackdrop
+import com.drdisagree.teledrive.presentation.components.glass.LocalLiquidGlass
+import com.drdisagree.teledrive.presentation.components.glass.glassSource
+import com.drdisagree.teledrive.presentation.components.glass.rememberGlassBackdrop
 import com.drdisagree.teledrive.presentation.platform.LocalImageClipboard
 import com.drdisagree.teledrive.presentation.platform.rememberIsTv
+import com.drdisagree.teledrive.presentation.preview.document.DocumentFormat
+import com.drdisagree.teledrive.presentation.preview.page.PreviewPage
+import com.drdisagree.teledrive.presentation.tools.FileToolRequest
+import com.drdisagree.teledrive.presentation.tools.LocalFileTools
+import com.drdisagree.teledrive.presentation.tools.sleepTimerLabel
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.common_actions
 import com.drdisagree.teledrive.resources.common_back
@@ -114,16 +118,16 @@ import com.drdisagree.teledrive.resources.note_edit_action
 import com.drdisagree.teledrive.resources.preview_add_favorites
 import com.drdisagree.teledrive.resources.preview_archive
 import com.drdisagree.teledrive.resources.preview_confirm_trash_file_message
+import com.drdisagree.teledrive.resources.preview_copy_image
+import com.drdisagree.teledrive.resources.preview_copy_image_failed
 import com.drdisagree.teledrive.resources.preview_file_info
+import com.drdisagree.teledrive.resources.preview_image_copied
 import com.drdisagree.teledrive.resources.preview_move_to_trash
 import com.drdisagree.teledrive.resources.preview_no_player_app
+import com.drdisagree.teledrive.resources.preview_open_with
 import com.drdisagree.teledrive.resources.preview_play_in_another_app
 import com.drdisagree.teledrive.resources.preview_remove_favorites
 import com.drdisagree.teledrive.resources.preview_share_chooser_title
-import com.drdisagree.teledrive.resources.preview_copy_image
-import com.drdisagree.teledrive.resources.preview_copy_image_failed
-import com.drdisagree.teledrive.resources.preview_image_copied
-import com.drdisagree.teledrive.resources.preview_open_with
 import com.drdisagree.teledrive.resources.preview_share_copy
 import com.drdisagree.teledrive.resources.preview_stream_failed
 import com.drdisagree.teledrive.resources.preview_unarchive
@@ -132,7 +136,6 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
-import com.drdisagree.teledrive.presentation.preview.page.PreviewPage
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @androidx.annotation.OptIn(UnstableApi::class)
@@ -441,6 +444,14 @@ fun PreviewScreen(
                                                 if (currentFile.category == FileCategory.VIDEO ||
                                                     currentFile.category == FileCategory.AUDIO
                                                 ) {
+                                                    val tools = LocalFileTools.current
+                                                    DropdownMenuItem(
+                                                        text = { Text(sleepTimerLabel(viewModel.sleepTimer)) },
+                                                        onClick = {
+                                                            showOverflow = false
+                                                            tools.open(FileToolRequest.PickSleepTimer)
+                                                        }
+                                                    )
                                                     DropdownMenuItem(
                                                         text = {
                                                             Text(stringResource(Res.string.preview_play_in_another_app))

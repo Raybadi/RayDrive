@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="window_background">@android:color/background_dark</color>
+    <color name="quick_surface">#FF14202B</color>
+    <color name="quick_button">#FF1F3447</color>
+    <color name="quick_icon">#FF8CCBF5</color>
+    <color name="quick_text">#FFC3CDD6</color>
 </resources>

@@ -13,4 +13,5 @@ class FilesFabBinding {
     var onAddFiles: () -> Unit = {}
     var onAddFolder: () -> Unit = {}
     var onNewNote: () -> Unit = {}
+    var onScan: (() -> Unit)? = null
 }

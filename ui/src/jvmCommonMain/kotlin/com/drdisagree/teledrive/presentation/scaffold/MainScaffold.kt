@@ -77,6 +77,8 @@ import com.drdisagree.teledrive.presentation.navigation.LocalBottomBarHeight
 import com.drdisagree.teledrive.presentation.navigation.Route
 import com.drdisagree.teledrive.presentation.navigation.TabSwitch
 import com.drdisagree.teledrive.presentation.navigation.TopLevelDestination
+import com.drdisagree.teledrive.presentation.platform.LocalDocumentScanner
+import com.drdisagree.teledrive.presentation.platform.LocalMultiFilePicker
 import com.drdisagree.teledrive.presentation.playlist.LocalMiniPlayerHeight
 import com.drdisagree.teledrive.presentation.playlist.MiniPlayer
 import com.drdisagree.teledrive.presentation.playlist.MiniPlayerHeight
@@ -163,6 +165,8 @@ internal fun MainScaffold(
         navController.navigate(Route.Onboarding) { popUpTo(0) { inclusive = true } }
     }
 
+    val uploadPicker = LocalMultiFilePicker.current
+    val scanner = LocalDocumentScanner.current
     LaunchedEffect(notificationDestination, onboardingComplete) {
         val target = notificationDestination ?: return@LaunchedEffect
         if (!onboardingComplete) return@LaunchedEffect
@@ -184,6 +188,16 @@ internal fun MainScaffold(
             NotificationDestinations.PLAYLISTS -> navController.navigate(Route.Playlists)
             NotificationDestinations.ASSISTANT -> navController.navigate(Route.Assistant())
             NotificationDestinations.SEARCH -> navController.navigate(Route.Search())
+            // The files screen asks where whatever was picked should go.
+            NotificationDestinations.UPLOAD -> {
+                navController.navigate(Route.Files())
+                uploadPicker.pick(pendingShare::offer)
+            }
+
+            NotificationDestinations.SCAN -> {
+                navController.navigate(Route.Files())
+                scanner?.scan(pendingShare::offer)
+            }
 
             else -> Unit
         }

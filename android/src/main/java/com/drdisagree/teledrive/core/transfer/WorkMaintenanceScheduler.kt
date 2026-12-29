@@ -3,11 +3,15 @@ package com.drdisagree.teledrive.core.transfer
 import android.content.Context
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
-import java.util.concurrent.TimeUnit
+import com.drdisagree.teledrive.core.search.PhotoTextWorker
 import com.drdisagree.teledrive.core.update.UpdateCheckWorker
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.cancel
 
 class WorkMaintenanceScheduler(
     private val context: Context,
@@ -29,6 +33,29 @@ class WorkMaintenanceScheduler(
                         .setRequiredNetworkType(NetworkType.CONNECTED)
                         .build()
                 )
+                .build()
+        )
+    }
+
+    override fun schedulePhotoText(enabled: Boolean) {
+        val workManager = WorkManager.getInstance(context)
+        if (!enabled) {
+            workManager.cancelUniqueWork(PhotoTextWorker.UNIQUE_NAME)
+            workManager.cancelUniqueWork(PhotoTextWorker.UNIQUE_NAME_NOW)
+            return
+        }
+        val gentle = Constraints.Builder().setRequiresBatteryNotLow(true).build()
+        workManager.enqueueUniqueWork(
+            PhotoTextWorker.UNIQUE_NAME_NOW,
+            ExistingWorkPolicy.KEEP,
+            OneTimeWorkRequestBuilder<PhotoTextWorker>().setConstraints(gentle).build()
+        )
+        workManager.enqueueUniquePeriodicWork(
+            PhotoTextWorker.UNIQUE_NAME,
+            ExistingPeriodicWorkPolicy.KEEP,
+            PeriodicWorkRequestBuilder<PhotoTextWorker>(PHOTO_TEXT_INTERVAL_HOURS, TimeUnit.HOURS)
+                .setInitialDelay(PHOTO_TEXT_INTERVAL_HOURS, TimeUnit.HOURS)
+                .setConstraints(gentle)
                 .build()
         )
     }
@@ -100,5 +127,6 @@ class WorkMaintenanceScheduler(
     private companion object {
         /** Fast path is the media trigger; this is the floor under it. */
         const val SWEEP_INTERVAL_MINUTES = 60L
+        const val PHOTO_TEXT_INTERVAL_HOURS = 3L
     }
 }

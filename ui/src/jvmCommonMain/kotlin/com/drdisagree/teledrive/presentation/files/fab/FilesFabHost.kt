@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.DocumentScanner
 import androidx.compose.material.icons.filled.DriveFolderUpload
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Upload
@@ -47,6 +48,7 @@ import com.drdisagree.teledrive.resources.common_add
 import com.drdisagree.teledrive.resources.files_add_files
 import com.drdisagree.teledrive.resources.files_add_folder
 import com.drdisagree.teledrive.resources.note_new
+import com.drdisagree.teledrive.resources.scan_document
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -137,6 +139,16 @@ internal fun FilesFabHost(
                     icon = { Icon(Icons.Filled.EditNote, contentDescription = null) },
                     text = { Text(stringResource(Res.string.note_new)) }
                 )
+                last?.onScan?.let { scan ->
+                    FloatingActionButtonMenuItem(
+                        onClick = {
+                            state.expanded = false
+                            scan()
+                        },
+                        icon = { Icon(Icons.Filled.DocumentScanner, contentDescription = null) },
+                        text = { Text(stringResource(Res.string.scan_document)) }
+                    )
+                }
             }
         }
     }
