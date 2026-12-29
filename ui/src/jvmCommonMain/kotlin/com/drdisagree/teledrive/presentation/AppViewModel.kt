@@ -93,6 +93,9 @@ class AppViewModel(
             themeStyle = prefs.themeStyle,
             pureBlack = prefs.pureBlack,
             liquidGlass = prefs.liquidGlass && !paused,
+            colorfulDesign = prefs.colorfulDesign,
+            entranceAnimations = prefs.entranceAnimations,
+            startPage = prefs.startPage,
             compactLayout = prefs.layoutDensity == LayoutDensity.COMPACT,
             locked = locked
         )

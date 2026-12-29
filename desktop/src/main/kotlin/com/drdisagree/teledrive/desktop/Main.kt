@@ -25,6 +25,7 @@ import coil3.compose.setSingletonImageLoaderFactory
 import coil3.key.Keyer
 import coil3.request.Options
 import coil3.request.crossfade
+import com.drdisagree.teledrive.core.cloud.CloudWorkScheduler
 import com.drdisagree.teledrive.core.files.AppStoragePaths
 import com.drdisagree.teledrive.core.files.PendingShare
 import com.drdisagree.teledrive.core.logging.DebugLogController
@@ -119,6 +120,7 @@ fun main(args: Array<String>) {
         runCatching { getKoin().get<FileRepository>().sweepImportOrphans() }
         runCatching { getKoin().get<FolderOwnershipRepair>().refileStrayFiles() }
         getKoin().get<PublishScheduler>().kick()
+        getKoin().get<CloudWorkScheduler>().kick()
         runCatching { getKoin().get<TrashRepository>().repairTrashTree() }
         val prefs = settingsRepository.preferences.first()
         getKoin().get<MaintenanceScheduler>().scheduleAll(

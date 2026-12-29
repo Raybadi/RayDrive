@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.core.transfer
 
+import com.drdisagree.teledrive.core.cloud.CloudWorkScheduler
 import com.drdisagree.teledrive.core.common.SafeLog
 import com.drdisagree.teledrive.core.network.NetworkMonitor
 import com.drdisagree.teledrive.core.network.NetworkStatus
@@ -36,7 +37,8 @@ class TransferQueueDrainer(
     private val powerMonitor: PowerMonitor,
     private val backupResumeScheduler: BackupResumeScheduler,
     private val damagedUploadNotifier: DamagedUploadNotifier,
-    private val missingSourceCleaner: MissingSourceCleaner
+    private val missingSourceCleaner: MissingSourceCleaner,
+    private val cloudWork: CloudWorkScheduler? = null
 ) {
 
     private val claimLock = Mutex()
@@ -108,6 +110,7 @@ class TransferQueueDrainer(
             }
             return TransferDrainResult.INTERRUPTED
         }
+        cloudWork?.kick()
         return TransferDrainResult.COMPLETED
     }
 

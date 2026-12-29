@@ -118,6 +118,12 @@ class SettingsRepositoryImpl(
                 ?: ThemeColor.BLUE.takeIf { this[PreferenceKeys.DYNAMIC_COLOR] == false },
             themeStyle = enumOrDefault(this[PreferenceKeys.THEME_STYLE], defaults.themeStyle),
             pureBlack = this[PreferenceKeys.PURE_BLACK] ?: defaults.pureBlack,
+            colorfulDesign = this[PreferenceKeys.COLORFUL_DESIGN] ?: defaults.colorfulDesign,
+            entranceAnimations = this[PreferenceKeys.ENTRANCE_ANIMATIONS]
+                ?: defaults.entranceAnimations,
+            startPage = enumOrDefault(this[PreferenceKeys.START_PAGE], defaults.startPage),
+            cloudMirrorProviders = this[PreferenceKeys.CLOUD_MIRROR_PROVIDERS]
+                ?: defaults.cloudMirrorProviders,
             liquidGlass = this[PreferenceKeys.LIQUID_GLASS] ?: defaults.liquidGlass,
             liquidGlassBatterySaver = this[PreferenceKeys.LIQUID_GLASS_BATTERY_SAVER]
                 ?: defaults.liquidGlassBatterySaver,
@@ -243,6 +249,10 @@ class SettingsRepositoryImpl(
         remove(PreferenceKeys.DYNAMIC_COLOR)
         this[PreferenceKeys.THEME_STYLE] = prefs.themeStyle.name
         this[PreferenceKeys.PURE_BLACK] = prefs.pureBlack
+        this[PreferenceKeys.COLORFUL_DESIGN] = prefs.colorfulDesign
+        this[PreferenceKeys.ENTRANCE_ANIMATIONS] = prefs.entranceAnimations
+        this[PreferenceKeys.START_PAGE] = prefs.startPage.name
+        this[PreferenceKeys.CLOUD_MIRROR_PROVIDERS] = prefs.cloudMirrorProviders
         this[PreferenceKeys.LIQUID_GLASS] = prefs.liquidGlass
         this[PreferenceKeys.LIQUID_GLASS_BATTERY_SAVER] = prefs.liquidGlassBatterySaver
         this[PreferenceKeys.VIEW_MODE] = prefs.viewMode.name

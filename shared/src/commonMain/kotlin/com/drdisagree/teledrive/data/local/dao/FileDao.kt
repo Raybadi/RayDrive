@@ -574,4 +574,39 @@ interface FileDao {
            WHERE folderId IS :folderId AND trashedAt IS NULL AND id != :excludeId"""
     )
     suspend fun namesInFolderExcluding(folderId: String?, excludeId: String): List<String>
+
+    @Query(
+        """WITH RECURSIVE $HIDDEN_TREE, $ARCHIVED_TREE
+           SELECT * FROM files
+           WHERE trashedAt IS NULL AND chatId IS :chatId AND isHidden = 0 AND isArchived = 0
+             AND (folderId IS NULL OR folderId NOT IN (SELECT id FROM hidden_folders))
+             AND (folderId IS NULL OR folderId NOT IN (SELECT id FROM archived_folders))
+           ORDER BY sizeBytes DESC, id ASC LIMIT :limit"""
+    )
+    fun observeLargest(limit: Int, chatId: Long?): Flow<List<FileEntity>>
+
+    @Query(
+        """WITH RECURSIVE $HIDDEN_TREE, $ARCHIVED_TREE
+           SELECT folderId, COUNT(*) AS fileCount, SUM(sizeBytes) AS totalBytes FROM files
+           WHERE folderId IS NOT NULL AND trashedAt IS NULL AND chatId IS :chatId AND isHidden = 0 AND isArchived = 0
+             AND (folderId IS NULL OR folderId NOT IN (SELECT id FROM hidden_folders))
+             AND (folderId IS NULL OR folderId NOT IN (SELECT id FROM archived_folders))
+           GROUP BY folderId"""
+    )
+    fun observeFolderBytes(chatId: Long?): Flow<List<FolderBytes>>
+
+    /** Only files sharing their size with another one, the first condition any duplicate meets. */
+    @Query(
+        """WITH RECURSIVE $HIDDEN_TREE, $ARCHIVED_TREE,
+           visible(id, sizeBytes) AS (
+               SELECT id, sizeBytes FROM files WHERE sizeBytes > 0 AND trashedAt IS NULL AND chatId IS :chatId AND isHidden = 0 AND isArchived = 0
+             AND (folderId IS NULL OR folderId NOT IN (SELECT id FROM hidden_folders))
+             AND (folderId IS NULL OR folderId NOT IN (SELECT id FROM archived_folders))
+           )
+           SELECT * FROM files
+           WHERE id IN (SELECT id FROM visible)
+             AND sizeBytes IN (SELECT sizeBytes FROM visible GROUP BY sizeBytes HAVING COUNT(*) > 1)
+           ORDER BY sizeBytes DESC, addedAt ASC, id ASC"""
+    )
+    fun observeSameSizeFiles(chatId: Long?): Flow<List<FileEntity>>
 }

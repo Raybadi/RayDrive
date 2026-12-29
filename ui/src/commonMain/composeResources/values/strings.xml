@@ -1169,4 +1169,120 @@
         <item>Rainbow</item>
         <item>Fruit salad</item>
     </string-array>
+    <string name="settings_start_page">Start page</string>
+    <string name="settings_colorful_design">Colorful design</string>
+    <string name="settings_colorful_design_summary">Gradient cards and a color for every folder</string>
+    <string name="settings_entrance_animations">Entrance animations</string>
+    <string name="settings_entrance_animations_summary">Plays when the app opens and cards appear</string>
+    <string name="home_stat_backed_up">Backed up</string>
+    <string name="home_stat_waiting">Waiting</string>
+    <string name="home_stat_failed">Failed</string>
+    <string name="settings_group_settings_file">Settings file</string>
+    <string name="settings_export">Export settings</string>
+    <string name="settings_export_subtitle">Saves a file to Downloads, without accounts, keys or passwords</string>
+    <string name="settings_import">Import settings</string>
+    <string name="settings_import_subtitle">Uses a settings file from another device</string>
+    <string name="settings_exported">Settings saved to Downloads</string>
+    <string name="settings_export_failed">Could not save the settings file</string>
+    <string name="settings_imported">Settings imported</string>
+    <string name="settings_import_invalid">This is not a RayDrive settings file</string>
+    <string name="storage_analysis_title">Storage analysis</string>
+    <string name="storage_analysis_open">Largest files and duplicates</string>
+    <string name="storage_analysis_tab_largest">Largest</string>
+    <string name="storage_analysis_tab_folders">Folders</string>
+    <string name="storage_analysis_tab_duplicates">Duplicates</string>
+    <string name="storage_analysis_empty">No files yet</string>
+    <string name="storage_analysis_no_folders">No folders with files yet</string>
+    <string name="storage_analysis_no_duplicates">No duplicates found</string>
+    <string name="storage_analysis_no_duplicates_hint">Every file in this drive is different</string>
+    <string name="storage_analysis_note">Hidden and archived files are not counted</string>
+    <string name="duplicates_exact">Identical contents</string>
+    <string name="duplicates_possible">Same name and size</string>
+    <string name="duplicates_possible_hint">The contents could not be compared. Open the files before removing one.</string>
+    <string name="duplicates_keep">Kept</string>
+    <string name="duplicates_select_all">Select all identical copies</string>
+    <string name="duplicates_trash_action">Move to trash · %1$s</string>
+    <string name="duplicates_trash_message">You can restore them from Trash until it is emptied. One copy of each file stays.</string>
+    <string name="cloud_home_subtitle">Browse, import and keep a second copy</string>
+    <string name="cloud_google">Google Drive</string>
+    <string name="cloud_onedrive">OneDrive</string>
+    <string name="cloud_not_connected">Not connected</string>
+    <string name="cloud_connected">Connected</string>
+    <string name="cloud_expired">Sign in again to continue</string>
+    <string name="cloud_connect">Connect</string>
+    <string name="cloud_reconnect">Sign in again</string>
+    <string name="cloud_disconnect">Disconnect</string>
+    <string name="cloud_disconnect_title">Disconnect %1$s?</string>
+    <string name="cloud_disconnect_message">The saved sign-in is removed from this device and waiting copies are cancelled. Files that were already copied stay.</string>
+    <string name="cloud_browse">Browse files</string>
+    <string name="cloud_quota">%1$s of %2$s used</string>
+    <string name="cloud_quota_unlimited">%1$s used</string>
+    <string name="cloud_mirror">Second backup</string>
+    <string name="cloud_mirror_summary">Copies backed up files into a RayDrive folder. Encrypted and hidden files are left out.</string>
+    <string name="cloud_mirror_progress">%1$d of %2$d files copied</string>
+    <string name="cloud_mirror_enable_title">Turn on second backup?</string>
+    <string name="cloud_mirror_enable_message">Files that are only in Telegram are downloaded first, which uses data. In %1$s they are stored without RayDrive encryption.</string>
+    <string name="cloud_mirror_enable">Turn on</string>
+    <string name="cloud_setup_title">Connect %1$s</string>
+    <string name="cloud_setup_google">Paste the client ID and secret of your own Google Cloud app, type Desktop app.</string>
+    <string name="cloud_setup_onedrive">Paste the application ID of your own Microsoft app. Add http://localhost as a Mobile and desktop redirect.</string>
+    <string name="cloud_setup_guide">Open the setup guide</string>
+    <string name="cloud_client_id">Client ID</string>
+    <string name="cloud_client_secret">Client secret</string>
+    <string name="cloud_sign_in">Continue in browser</string>
+    <string name="cloud_waiting_browser">Finish signing in, in your browser</string>
+    <string name="cloud_connected_message">%1$s is connected</string>
+    <string name="cloud_error_sign_in">Sign-in did not finish. Check the client ID and try again.</string>
+    <string name="cloud_error_expired">The sign-in is no longer valid. Sign in again.</string>
+    <string name="cloud_error_storage_full">%1$s is full</string>
+    <string name="cloud_error_rate">%1$s asks to slow down. The app tries again by itself.</string>
+    <string name="cloud_error_network">The connection failed. Check your internet and try again.</string>
+    <string name="cloud_error_not_found">The file or folder is no longer there</string>
+    <string name="cloud_error_api_disabled">The Google Drive API is not turned on for this client ID</string>
+    <string name="cloud_error_other">%1$s could not finish this</string>
+    <string name="cloud_empty">This folder is empty</string>
+    <string name="cloud_import">Import to RayDrive</string>
+    <string name="cloud_import_here">Import here</string>
+    <string name="cloud_upload">Upload files</string>
+    <string name="cloud_load_more">Load more</string>
+    <string name="cloud_not_downloadable">This file only opens in Google Drive</string>
+    <string name="cloud_nothing_to_copy">Nothing here can be copied</string>
+    <string name="cloud_preparing">Reading the folders</string>
+    <string name="settings_section_cloud_title">Google Drive and OneDrive</string>
+    <string name="settings_section_cloud_subtitle">Connected drives and second backup</string>
+    <string name="cloud_title">Google Drive and OneDrive</string>
+    <plurals name="duplicates_trash_title">
+        <item quantity="one">Move %1$d copy to trash?</item>
+        <item quantity="other">Move %1$d copies to trash?</item>
+    </plurals>
+    <plurals name="duplicates_trashed">
+        <item quantity="one">Moved %1$d copy to trash</item>
+        <item quantity="other">Moved %1$d copies to trash</item>
+    </plurals>
+    <plurals name="cloud_import_started">
+        <item quantity="one">Importing %1$d file</item>
+        <item quantity="other">Importing %1$d files</item>
+    </plurals>
+    <plurals name="cloud_download_started">
+        <item quantity="one">Downloading %1$d file</item>
+        <item quantity="other">Downloading %1$d files</item>
+    </plurals>
+    <plurals name="cloud_upload_started">
+        <item quantity="one">Uploading %1$d file</item>
+        <item quantity="other">Uploading %1$d files</item>
+    </plurals>
+    <plurals name="cloud_jobs_waiting">
+        <item quantity="one">%1$d file waiting</item>
+        <item quantity="other">%1$d files waiting</item>
+    </plurals>
+    <plurals name="cloud_jobs_failed">
+        <item quantity="one">%1$d file failed</item>
+        <item quantity="other">%1$d files failed</item>
+    </plurals>
+    <string name="cloud_send_to">Send to %1$s</string>
+    <string name="cloud_send_here">Send here</string>
+    <plurals name="cloud_transfer_started">
+        <item quantity="one">Sending %1$d file</item>
+        <item quantity="other">Sending %1$d files</item>
+    </plurals>
 </resources>

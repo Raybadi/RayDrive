@@ -4,6 +4,7 @@ import android.app.Application
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
+import com.drdisagree.teledrive.core.cloud.CloudWorkScheduler
 import com.drdisagree.teledrive.core.common.AppNotifications
 import com.drdisagree.teledrive.core.common.SafeLog
 import com.drdisagree.teledrive.core.logging.DebugLogController
@@ -51,6 +52,8 @@ class TeleDriveApplication : Application(), SingletonImageLoader.Factory {
 
     private val publishScheduler: PublishScheduler by inject()
 
+    private val cloudWorkScheduler: CloudWorkScheduler by inject()
+
     private val proxyFailover: ProxyFailover by inject()
 
     private val debugLogController: DebugLogController by inject()
@@ -84,6 +87,7 @@ class TeleDriveApplication : Application(), SingletonImageLoader.Factory {
             folderOwnershipRepair.runOnce()
             folderOwnershipRepair.refileStrayFiles()
             publishScheduler.kick()
+            cloudWorkScheduler.kick()
             trashRepository.repairTrashTree()
             val prefs = settingsRepository.preferences.first()
             maintenanceScheduler.scheduleAll(

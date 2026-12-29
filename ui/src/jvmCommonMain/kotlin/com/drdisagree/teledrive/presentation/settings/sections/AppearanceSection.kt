@@ -1,13 +1,16 @@
 package com.drdisagree.teledrive.presentation.settings.sections
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Animation
 import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.BatterySaver
 import androidx.compose.material.icons.filled.BlurOn
 import androidx.compose.material.icons.filled.Brightness6
 import androidx.compose.material.icons.filled.Contrast
+import androidx.compose.material.icons.filled.Gradient
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Palette
@@ -25,6 +28,7 @@ import com.drdisagree.teledrive.domain.model.AppLanguage
 import com.drdisagree.teledrive.domain.model.AppTheme
 import com.drdisagree.teledrive.domain.model.LauncherIcon
 import com.drdisagree.teledrive.domain.model.LayoutDensity
+import com.drdisagree.teledrive.domain.model.StartPage
 import com.drdisagree.teledrive.domain.model.ThemeColor
 import com.drdisagree.teledrive.domain.model.ThemeStyle
 import com.drdisagree.teledrive.domain.model.ViewMode
@@ -43,11 +47,18 @@ import com.drdisagree.teledrive.presentation.settings.ThemeColorPicker
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.language_labels
 import com.drdisagree.teledrive.resources.launcher_icon_labels
+import com.drdisagree.teledrive.resources.nav_files
+import com.drdisagree.teledrive.resources.nav_gallery
+import com.drdisagree.teledrive.resources.nav_home
 import com.drdisagree.teledrive.resources.settings_app_icon
 import com.drdisagree.teledrive.resources.settings_archived_shortcut
 import com.drdisagree.teledrive.resources.settings_color_style
 import com.drdisagree.teledrive.resources.settings_color_style_system
+import com.drdisagree.teledrive.resources.settings_colorful_design
+import com.drdisagree.teledrive.resources.settings_colorful_design_summary
 import com.drdisagree.teledrive.resources.settings_compact_layout
+import com.drdisagree.teledrive.resources.settings_entrance_animations
+import com.drdisagree.teledrive.resources.settings_entrance_animations_summary
 import com.drdisagree.teledrive.resources.settings_gallery_grid_columns
 import com.drdisagree.teledrive.resources.settings_gallery_grid_view
 import com.drdisagree.teledrive.resources.settings_grid_columns
@@ -70,6 +81,7 @@ import com.drdisagree.teledrive.resources.settings_recent_files
 import com.drdisagree.teledrive.resources.settings_recent_files_subtitle
 import com.drdisagree.teledrive.resources.settings_shows_archived_collection_home
 import com.drdisagree.teledrive.resources.settings_shows_hidden_collection_home
+import com.drdisagree.teledrive.resources.settings_start_page
 import com.drdisagree.teledrive.resources.settings_theme
 import com.drdisagree.teledrive.resources.settings_tighter_list_rows_without
 import com.drdisagree.teledrive.resources.theme_color_labels
@@ -92,6 +104,12 @@ internal fun AppearanceSection(state: SettingsUiState, viewModel: SettingsViewMo
     val iconOptions = LocalLauncherIconOptions.current
     val iconLabels = LauncherIcon.entries.zip(stringArrayResource(Res.array.launcher_icon_labels)).toMap()
     var showStyleDialog by remember { mutableStateOf(false) }
+    var showStartPageDialog by remember { mutableStateOf(false) }
+    val startPageLabels = listOf(
+        StartPage.HOME to stringResource(Res.string.nav_home),
+        StartPage.FILES to stringResource(Res.string.nav_files),
+        StartPage.GALLERY to stringResource(Res.string.nav_gallery)
+    )
     val colorLabels = ThemeColor.entries.zip(stringArrayResource(Res.array.theme_color_labels)).toMap()
     val styleLabels = ThemeStyle.entries.zip(stringArrayResource(Res.array.theme_style_labels))
     val languageLabels = stringArrayResource(Res.array.language_labels)
@@ -114,6 +132,19 @@ internal fun AppearanceSection(state: SettingsUiState, viewModel: SettingsViewMo
                 viewModel.update { it.copy(theme = choice) }
             },
             onDismiss = { showThemeDialog = false }
+        )
+    }
+
+    if (showStartPageDialog) {
+        ChoiceDialog(
+            title = stringResource(Res.string.settings_start_page),
+            options = startPageLabels,
+            selected = prefs.startPage,
+            onSelect = { choice ->
+                showStartPageDialog = false
+                viewModel.update { it.copy(startPage = choice) }
+            },
+            onDismiss = { showStartPageDialog = false }
         )
     }
 
@@ -150,6 +181,14 @@ internal fun AppearanceSection(state: SettingsUiState, viewModel: SettingsViewMo
                 title = stringResource(Res.string.settings_language),
                 subtitle = languageLabels.getOrNull(prefs.language.ordinal).orEmpty(),
                 onClick = { showLanguageDialog = true }
+            )
+        }
+        add {
+            SettingsClickRow(
+                icon = Icons.Filled.Home,
+                title = stringResource(Res.string.settings_start_page),
+                subtitle = startPageLabels.first { it.first == prefs.startPage }.second,
+                onClick = { showStartPageDialog = true }
             )
         }
     }
@@ -210,6 +249,24 @@ internal fun AppearanceSection(state: SettingsUiState, viewModel: SettingsViewMo
                 checked = prefs.pureBlack,
                 enabled = prefs.theme != AppTheme.LIGHT,
                 onChange = { value -> viewModel.update { it.copy(pureBlack = value) } }
+            )
+        }
+        add {
+            SettingsSwitchRow(
+                icon = Icons.Filled.Gradient,
+                title = stringResource(Res.string.settings_colorful_design),
+                subtitle = stringResource(Res.string.settings_colorful_design_summary),
+                checked = prefs.colorfulDesign,
+                onChange = { value -> viewModel.update { it.copy(colorfulDesign = value) } }
+            )
+        }
+        add {
+            SettingsSwitchRow(
+                icon = Icons.Filled.Animation,
+                title = stringResource(Res.string.settings_entrance_animations),
+                subtitle = stringResource(Res.string.settings_entrance_animations_summary),
+                checked = prefs.entranceAnimations,
+                onChange = { value -> viewModel.update { it.copy(entranceAnimations = value) } }
             )
         }
         add(visible = liquidGlassSupported) {

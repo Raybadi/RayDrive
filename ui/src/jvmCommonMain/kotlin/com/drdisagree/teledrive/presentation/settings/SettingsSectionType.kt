@@ -1,5 +1,8 @@
 package com.drdisagree.teledrive.presentation.settings
 
+import androidx.compose.material.icons.filled.CloudQueue
+import com.drdisagree.teledrive.resources.settings_section_cloud_subtitle
+import com.drdisagree.teledrive.resources.settings_section_cloud_title
 import org.jetbrains.compose.resources.StringResource
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
@@ -49,6 +52,11 @@ enum class SettingsSectionType(
         Res.string.settings_section_backup_title,
         Res.string.settings_section_backup_subtitle,
         Icons.Filled.CloudUpload
+    ),
+    CLOUD(
+        Res.string.settings_section_cloud_title,
+        Res.string.settings_section_cloud_subtitle,
+        Icons.Filled.CloudQueue
     ),
     STORAGE(
         Res.string.settings_section_storage_title,

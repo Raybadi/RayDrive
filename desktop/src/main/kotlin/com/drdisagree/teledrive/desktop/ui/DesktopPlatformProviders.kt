@@ -47,6 +47,7 @@ import com.drdisagree.teledrive.resources.backup_folder_downloads
 import com.drdisagree.teledrive.resources.backup_folder_pictures
 import com.drdisagree.teledrive.resources.common_category_videos
 import com.drdisagree.teledrive.resources.ic_launcher
+import com.sun.jna.Platform
 import java.awt.Desktop
 import java.awt.FileDialog
 import java.awt.Frame
@@ -75,7 +76,10 @@ fun ProvideDesktopPlatformActions(content: @Composable () -> Unit) {
     }
     val urlOpener = remember {
         UrlOpener { url ->
-            runCatching { Desktop.getDesktop().browse(URI(url)) }
+            runCatching { Desktop.getDesktop().browse(URI(url)) }.onFailure {
+                /* Java only knows GNOME here, while xdg-open follows any Linux desktop. */
+                if (Platform.isLinux()) runCatching { ProcessBuilder("xdg-open", url).start() }
+            }
         }
     }
     val folderPicker = remember {

@@ -22,10 +22,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.drdisagree.teledrive.presentation.settings.SettingsSectionType
+import com.drdisagree.teledrive.presentation.theme.LocalBrandColors
+import com.drdisagree.teledrive.presentation.theme.accentTint
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun SectionRow(section: SettingsSectionType, onClick: () -> Unit) {
+    val accent = if (LocalBrandColors.current != null) accentTint(section.ordinal) else null
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -37,7 +40,7 @@ internal fun SectionRow(section: SettingsSectionType, onClick: () -> Unit) {
             modifier = Modifier
                 .size(40.dp)
                 .background(
-                    color = MaterialTheme.colorScheme.primaryContainer,
+                    color = accent?.copy(alpha = 0.20f) ?: MaterialTheme.colorScheme.primaryContainer,
                     shape = CircleShape
                 ),
             contentAlignment = Alignment.Center
@@ -46,7 +49,7 @@ internal fun SectionRow(section: SettingsSectionType, onClick: () -> Unit) {
                 imageVector = section.icon,
                 contentDescription = null,
                 modifier = Modifier.size(22.dp),
-                tint = MaterialTheme.colorScheme.onPrimaryContainer
+                tint = accent ?: MaterialTheme.colorScheme.onPrimaryContainer
             )
         }
         Spacer(Modifier.width(16.dp))

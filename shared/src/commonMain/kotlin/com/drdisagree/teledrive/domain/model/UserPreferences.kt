@@ -35,6 +35,9 @@ data class UserPreferences(
     val themeColor: ThemeColor? = null,
     val themeStyle: ThemeStyle = ThemeStyle.VIBRANT,
     val pureBlack: Boolean = false,
+    val colorfulDesign: Boolean = true,
+    val entranceAnimations: Boolean = true,
+    val startPage: StartPage = StartPage.HOME,
     val liquidGlass: Boolean = false,
     val liquidGlassBatterySaver: Boolean = true,
     val viewMode: ViewMode = ViewMode.GRID,
@@ -78,5 +81,7 @@ data class UserPreferences(
     val skippedUpdateVersion: String = "",
 
     val proxyEnabled: Boolean = false,
-    val activeProxyId: String = ""
+    val activeProxyId: String = "",
+
+    val cloudMirrorProviders: Set<String> = emptySet()
 )

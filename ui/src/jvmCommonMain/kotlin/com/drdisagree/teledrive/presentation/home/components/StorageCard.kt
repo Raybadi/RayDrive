@@ -10,6 +10,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -21,14 +22,17 @@ import com.drdisagree.teledrive.domain.model.StorageSlice
 import com.drdisagree.teledrive.presentation.common.Formatters
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.file_count
+import com.drdisagree.teledrive.resources.storage_analysis_open
 import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun StorageCard(
     slices: List<StorageSlice>,
     onOpenAllFiles: () -> Unit,
     onOpenCategory: (FileCategory) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onOpenAnalysis: () -> Unit = {}
 ) {
     val totalBytes = remember(slices) { slices.sumOf { it.totalBytes } }
     val totalFiles = remember(slices) { slices.sumOf { it.fileCount } }
@@ -68,6 +72,10 @@ internal fun StorageCard(
             )
             Spacer(Modifier.height(12.dp))
             StorageLegend(slices = slices, onOpenCategory = onOpenCategory)
+            TextButton(
+                onClick = onOpenAnalysis,
+                modifier = Modifier.padding(horizontal = 8.dp)
+            ) { Text(stringResource(Res.string.storage_analysis_open)) }
         }
     }
 }

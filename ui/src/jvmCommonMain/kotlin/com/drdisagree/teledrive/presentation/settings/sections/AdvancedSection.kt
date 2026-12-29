@@ -3,6 +3,8 @@ package com.drdisagree.teledrive.presentation.settings.sections
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Dns
+import androidx.compose.material.icons.filled.FileDownload
+import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.NetworkWifi
 import androidx.compose.material.icons.filled.Replay
@@ -10,6 +12,7 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.runtime.Composable
 import com.drdisagree.teledrive.presentation.platform.LocalFileRevealer
+import com.drdisagree.teledrive.presentation.platform.LocalMultiFilePicker
 import com.drdisagree.teledrive.presentation.platform.LocalPlatformCapabilities
 import com.drdisagree.teledrive.presentation.settings.SettingsClickRow
 import com.drdisagree.teledrive.presentation.settings.SettingsGroup
@@ -19,9 +22,14 @@ import com.drdisagree.teledrive.presentation.settings.SettingsUiState
 import com.drdisagree.teledrive.presentation.settings.SettingsViewModel
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.settings_debug_logging
+import com.drdisagree.teledrive.resources.settings_export
+import com.drdisagree.teledrive.resources.settings_export_subtitle
 import com.drdisagree.teledrive.resources.settings_group_debugging
 import com.drdisagree.teledrive.resources.settings_group_network
+import com.drdisagree.teledrive.resources.settings_group_settings_file
 import com.drdisagree.teledrive.resources.settings_group_transfers
+import com.drdisagree.teledrive.resources.settings_import
+import com.drdisagree.teledrive.resources.settings_import_subtitle
 import com.drdisagree.teledrive.resources.settings_parallel_transfers
 import com.drdisagree.teledrive.resources.settings_proxy
 import com.drdisagree.teledrive.resources.settings_proxy_subtitle
@@ -84,6 +92,27 @@ internal fun AdvancedSection(
                 range = 0..10,
                 onChange = { value ->
                     viewModel.update { it.copy(transferRetryCount = value) }
+                }
+            )
+        }
+    }
+    val filePicker = LocalMultiFilePicker.current
+    SettingsGroup(stringResource(Res.string.settings_group_settings_file)) {
+        add {
+            SettingsClickRow(
+                icon = Icons.Filled.FileUpload,
+                title = stringResource(Res.string.settings_export),
+                subtitle = stringResource(Res.string.settings_export_subtitle),
+                onClick = viewModel::exportSettings
+            )
+        }
+        add {
+            SettingsClickRow(
+                icon = Icons.Filled.FileDownload,
+                title = stringResource(Res.string.settings_import),
+                subtitle = stringResource(Res.string.settings_import_subtitle),
+                onClick = {
+                    filePicker.pick { picked -> picked.firstOrNull()?.let(viewModel::importSettings) }
                 }
             )
         }

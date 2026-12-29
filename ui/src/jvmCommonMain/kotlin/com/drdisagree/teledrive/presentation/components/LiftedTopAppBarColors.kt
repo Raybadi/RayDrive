@@ -7,6 +7,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import com.drdisagree.teledrive.presentation.components.glass.LocalGlassBackdrop
+import com.drdisagree.teledrive.presentation.theme.LocalBrandColors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -19,6 +20,8 @@ fun liftedTopAppBarColors(lifted: Boolean): TopAppBarColors = when {
     else -> TopAppBarDefaults.topAppBarColors(
         containerColor = if (lifted) {
             MaterialTheme.colorScheme.surfaceContainer
+        } else if (LocalBrandColors.current != null) {
+            Color.Transparent
         } else {
             MaterialTheme.colorScheme.surface
         }

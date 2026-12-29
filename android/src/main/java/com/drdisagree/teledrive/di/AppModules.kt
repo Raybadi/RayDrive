@@ -1,5 +1,7 @@
 package com.drdisagree.teledrive.di
 
+import com.drdisagree.teledrive.core.cloud.androidCloudModule
+import com.drdisagree.teledrive.core.cloud.cloudModule
 import com.drdisagree.teledrive.core.common.commonModule
 import com.drdisagree.teledrive.core.crypto.cryptoModule
 import com.drdisagree.teledrive.core.dispatchers.dispatchersModule
@@ -48,6 +50,8 @@ val appModules = listOf(
     sharedFilesModule,
     debugLogModule,
     transferEngineModule,
+    cloudModule,
+    androidCloudModule,
     useCaseModule,
     presentationModule
 )

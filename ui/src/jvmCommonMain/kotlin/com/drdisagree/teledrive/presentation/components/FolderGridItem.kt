@@ -23,11 +23,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.drdisagree.teledrive.domain.model.DriveFolder
+import com.drdisagree.teledrive.presentation.theme.LocalBrandColors
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.common_content_description_available_offline
 import com.drdisagree.teledrive.resources.common_content_description_favorite
@@ -62,10 +64,26 @@ fun FolderGridItem(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .aspectRatio(1f),
+                .aspectRatio(1f)
+                .then(
+                    if (LocalBrandColors.current == null || selected) {
+                        Modifier
+                    } else {
+                        val tint = folderTint(folder.icon, folder.id)
+                        Modifier.background(
+                            Brush.linearGradient(
+                                listOf(tint.copy(alpha = 0.30f), tint.copy(alpha = 0.08f))
+                            )
+                        )
+                    }
+                ),
             contentAlignment = Alignment.Center
         ) {
-            FolderGlyph(icon = folder.icon, modifier = Modifier.size(48.dp))
+            FolderGlyph(
+                icon = folder.icon,
+                modifier = Modifier.size(if (LocalBrandColors.current == null) 48.dp else 56.dp),
+                seed = folder.id
+            )
             if (checked) {
                 Icon(
                     imageVector = Icons.Filled.CheckCircle,

@@ -77,6 +77,12 @@ sealed interface Route {
     data class SettingsSection(val section: String) : Route
 
     @Serializable
+    data object StorageAnalysis : Route
+
+    @Serializable
+    data class CloudBrowser(val provider: String) : Route
+
+    @Serializable
     data object Exclusions : Route
 
     @Serializable

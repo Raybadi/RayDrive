@@ -1171,4 +1171,112 @@
         <item>Pelangi</item>
         <item>Salad buah</item>
     </string-array>
+    <string name="settings_start_page">Halaman awal</string>
+    <string name="settings_colorful_design">Desain berwarna</string>
+    <string name="settings_colorful_design_summary">Kartu bergradasi dan warna untuk tiap folder</string>
+    <string name="settings_entrance_animations">Animasi masuk</string>
+    <string name="settings_entrance_animations_summary">Diputar saat aplikasi dibuka dan kartu muncul</string>
+    <string name="home_stat_backed_up">Tercadang</string>
+    <string name="home_stat_waiting">Menunggu</string>
+    <string name="home_stat_failed">Gagal</string>
+    <string name="settings_group_settings_file">File pengaturan</string>
+    <string name="settings_export">Ekspor pengaturan</string>
+    <string name="settings_export_subtitle">Menyimpan file ke Unduhan, tanpa akun, kunci, atau kata sandi</string>
+    <string name="settings_import">Impor pengaturan</string>
+    <string name="settings_import_subtitle">Memakai file pengaturan dari perangkat lain</string>
+    <string name="settings_exported">Pengaturan disimpan ke Unduhan</string>
+    <string name="settings_export_failed">File pengaturan tidak bisa disimpan</string>
+    <string name="settings_imported">Pengaturan berhasil diimpor</string>
+    <string name="settings_import_invalid">Ini bukan file pengaturan RayDrive</string>
+    <string name="storage_analysis_title">Analisis penyimpanan</string>
+    <string name="storage_analysis_open">File terbesar dan duplikat</string>
+    <string name="storage_analysis_tab_largest">Terbesar</string>
+    <string name="storage_analysis_tab_folders">Folder</string>
+    <string name="storage_analysis_tab_duplicates">Duplikat</string>
+    <string name="storage_analysis_empty">Belum ada file</string>
+    <string name="storage_analysis_no_folders">Belum ada folder yang berisi file</string>
+    <string name="storage_analysis_no_duplicates">Tidak ada file duplikat</string>
+    <string name="storage_analysis_no_duplicates_hint">Semua file di drive ini berbeda</string>
+    <string name="storage_analysis_note">File tersembunyi dan arsip tidak dihitung</string>
+    <string name="duplicates_exact">Isi sama persis</string>
+    <string name="duplicates_possible">Nama dan ukuran sama</string>
+    <string name="duplicates_possible_hint">Isinya belum bisa dibandingkan. Buka filenya sebelum menghapus salah satu.</string>
+    <string name="duplicates_keep">Disimpan</string>
+    <string name="duplicates_select_all">Pilih semua salinan yang sama persis</string>
+    <string name="duplicates_trash_action">Pindahkan ke sampah · %1$s</string>
+    <string name="duplicates_trash_message">Bisa dipulihkan dari Sampah sebelum dikosongkan. Satu salinan tiap file tetap ada.</string>
+    <string name="cloud_home_subtitle">Jelajahi, impor, dan simpan cadangan kedua</string>
+    <string name="cloud_google">Google Drive</string>
+    <string name="cloud_onedrive">OneDrive</string>
+    <string name="cloud_not_connected">Belum terhubung</string>
+    <string name="cloud_connected">Terhubung</string>
+    <string name="cloud_expired">Login lagi untuk melanjutkan</string>
+    <string name="cloud_connect">Hubungkan</string>
+    <string name="cloud_reconnect">Login lagi</string>
+    <string name="cloud_disconnect">Putuskan</string>
+    <string name="cloud_disconnect_title">Putuskan %1$s?</string>
+    <string name="cloud_disconnect_message">Data login dihapus dari perangkat ini dan salinan yang menunggu dibatalkan. File yang sudah disalin tetap ada.</string>
+    <string name="cloud_browse">Jelajahi file</string>
+    <string name="cloud_quota">%1$s dari %2$s terpakai</string>
+    <string name="cloud_quota_unlimited">%1$s terpakai</string>
+    <string name="cloud_mirror">Cadangan kedua</string>
+    <string name="cloud_mirror_summary">Menyalin file yang sudah tercadang ke folder RayDrive. File terenkripsi dan tersembunyi tidak ikut.</string>
+    <string name="cloud_mirror_progress">%1$d dari %2$d file tersalin</string>
+    <string name="cloud_mirror_enable_title">Aktifkan cadangan kedua?</string>
+    <string name="cloud_mirror_enable_message">File yang hanya ada di Telegram akan diunduh dulu dan memakai kuota. Di %1$s, file disimpan tanpa enkripsi RayDrive.</string>
+    <string name="cloud_mirror_enable">Aktifkan</string>
+    <string name="cloud_setup_title">Hubungkan %1$s</string>
+    <string name="cloud_setup_google">Tempel client ID dan secret dari aplikasi Google Cloud milikmu, jenis Desktop app.</string>
+    <string name="cloud_setup_onedrive">Tempel application ID dari aplikasi Microsoft milikmu. Tambahkan http://localhost sebagai redirect Mobile and desktop.</string>
+    <string name="cloud_setup_guide">Buka panduan</string>
+    <string name="cloud_client_id">Client ID</string>
+    <string name="cloud_client_secret">Client secret</string>
+    <string name="cloud_sign_in">Lanjut di browser</string>
+    <string name="cloud_waiting_browser">Selesaikan login di browser</string>
+    <string name="cloud_connected_message">%1$s sudah terhubung</string>
+    <string name="cloud_error_sign_in">Login belum berhasil. Periksa client ID lalu coba lagi.</string>
+    <string name="cloud_error_expired">Login sudah tidak berlaku. Login lagi.</string>
+    <string name="cloud_error_storage_full">%1$s sudah penuh</string>
+    <string name="cloud_error_rate">%1$s membatasi permintaan. Aplikasi akan mencoba lagi sendiri.</string>
+    <string name="cloud_error_network">Koneksi gagal. Periksa internet lalu coba lagi.</string>
+    <string name="cloud_error_not_found">File atau folder itu sudah tidak ada</string>
+    <string name="cloud_error_api_disabled">Google Drive API belum diaktifkan untuk client ID ini</string>
+    <string name="cloud_error_other">%1$s tidak bisa menyelesaikan ini</string>
+    <string name="cloud_empty">Folder ini kosong</string>
+    <string name="cloud_import">Impor ke RayDrive</string>
+    <string name="cloud_import_here">Impor ke sini</string>
+    <string name="cloud_upload">Unggah file</string>
+    <string name="cloud_load_more">Muat lagi</string>
+    <string name="cloud_not_downloadable">File ini hanya bisa dibuka di Google Drive</string>
+    <string name="cloud_nothing_to_copy">Tidak ada yang bisa disalin</string>
+    <string name="cloud_preparing">Membaca isi folder</string>
+    <string name="settings_section_cloud_title">Google Drive dan OneDrive</string>
+    <string name="settings_section_cloud_subtitle">Drive yang terhubung dan cadangan kedua</string>
+    <string name="cloud_title">Google Drive dan OneDrive</string>
+    <plurals name="duplicates_trash_title">
+        <item quantity="other">Pindahkan %1$d salinan ke sampah?</item>
+    </plurals>
+    <plurals name="duplicates_trashed">
+        <item quantity="other">%1$d salinan dipindahkan ke sampah</item>
+    </plurals>
+    <plurals name="cloud_import_started">
+        <item quantity="other">Mengimpor %1$d file</item>
+    </plurals>
+    <plurals name="cloud_download_started">
+        <item quantity="other">Mengunduh %1$d file</item>
+    </plurals>
+    <plurals name="cloud_upload_started">
+        <item quantity="other">Mengunggah %1$d file</item>
+    </plurals>
+    <plurals name="cloud_jobs_waiting">
+        <item quantity="other">%1$d file menunggu</item>
+    </plurals>
+    <plurals name="cloud_jobs_failed">
+        <item quantity="other">%1$d file gagal</item>
+    </plurals>
+    <string name="cloud_send_to">Kirim ke %1$s</string>
+    <string name="cloud_send_here">Kirim ke sini</string>
+    <plurals name="cloud_transfer_started">
+        <item quantity="other">Mengirim %1$d file</item>
+    </plurals>
 </resources>

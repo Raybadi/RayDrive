@@ -7,6 +7,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
+import com.drdisagree.teledrive.presentation.analysis.StorageAnalysisScreen
+import com.drdisagree.teledrive.presentation.cloud.CloudBrowserScreen
 import org.jetbrains.compose.resources.stringResource
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -122,6 +124,12 @@ fun AppNavHost(
                     onOpenSecuritySettings = {
                         navController.navigateOnce(
                             Route.SettingsSection(SettingsSectionType.SECURITY.name)
+                        )
+                    },
+                    onOpenStorageAnalysis = { navController.navigateOnce(Route.StorageAnalysis) },
+                    onOpenCloud = {
+                        navController.navigateOnce(
+                            Route.SettingsSection(SettingsSectionType.CLOUD.name)
                         )
                     }
                 )
@@ -265,12 +273,23 @@ fun AppNavHost(
                 onBack = { navController.popBackStackOnce() },
                 onOpenExclusions = { navController.navigateOnce(Route.Exclusions) },
                 onOpenProxy = { navController.navigateOnce(Route.Proxy) },
+                onOpenCloudDrive = { navController.navigateOnce(Route.CloudBrowser(it.name)) },
                 onLoggedOut = {
                     navController.navigateOnce(Route.Onboarding) {
                         popUpTo(0) { inclusive = true }
                     }
                 }
             )
+        }
+        composable<Route.StorageAnalysis> {
+            StorageAnalysisScreen(
+                onBack = { navController.popBackStackOnce() },
+                onOpenFile = { id, sequence -> navController.navigateOnce(sequence.routeFor(id)) },
+                onOpenFolder = { navController.navigateOnce(Route.Files(it)) }
+            )
+        }
+        composable<Route.CloudBrowser> {
+            CloudBrowserScreen(onBack = { navController.popBackStackOnce() })
         }
         composable<Route.Exclusions> {
             ExclusionsScreen(onBack = { navController.popBackStackOnce() })

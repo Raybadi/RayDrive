@@ -50,6 +50,10 @@ import com.drdisagree.teledrive.domain.model.BackupSessionStatus
 import com.drdisagree.teledrive.presentation.common.AgeBucket
 import com.drdisagree.teledrive.presentation.common.Formatters
 import com.drdisagree.teledrive.presentation.home.HomeUiState
+import com.drdisagree.teledrive.presentation.theme.BrandColors
+import com.drdisagree.teledrive.presentation.theme.LocalBrandColors
+import com.drdisagree.teledrive.presentation.theme.OnBrandTheme
+import com.drdisagree.teledrive.presentation.theme.brandHero
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.app_backed_up
 import com.drdisagree.teledrive.resources.backup_age_days
@@ -99,6 +103,40 @@ internal fun BackupCard(
     onOpenTransfers: () -> Unit,
     onRetryFailedTransfers: () -> Unit
 ) {
+    val brand = LocalBrandColors.current
+    val card = @Composable {
+        BackupCardBody(
+            state = state,
+            brand = brand,
+            scanning = scanning,
+            onChooseFolders = onChooseFolders,
+            onScanNow = onScanNow,
+            onBackUpPending = onBackUpPending,
+            onPause = onPause,
+            onResume = onResume,
+            onCancel = onCancel,
+            onOpenTransfers = onOpenTransfers,
+            onRetryFailedTransfers = onRetryFailedTransfers
+        )
+    }
+    if (brand == null) card() else OnBrandTheme(brand, card)
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun BackupCardBody(
+    state: HomeUiState,
+    brand: BrandColors?,
+    scanning: Boolean,
+    onChooseFolders: () -> Unit,
+    onScanNow: () -> Unit,
+    onBackUpPending: () -> Unit,
+    onPause: (String) -> Unit,
+    onResume: (String) -> Unit,
+    onCancel: (String) -> Unit,
+    onOpenTransfers: () -> Unit,
+    onRetryFailedTransfers: () -> Unit
+) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
@@ -121,19 +159,29 @@ internal fun BackupCard(
             else -> Icons.Filled.CloudDone
         }
         val alert = transfersFailedOnly || (idle && state.failedCount > 0)
-        val accent = if (alert) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+        val accent = when {
+            alert -> MaterialTheme.colorScheme.error
+            brand != null -> brand.accent
+            else -> MaterialTheme.colorScheme.primary
+        }
         val surface = MaterialTheme.colorScheme.surfaceContainer
         val tint = MaterialTheme.colorScheme.primary
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(
-                    Brush.linearGradient(
-                        listOf(
-                            tint.copy(alpha = 0.18f).compositeOver(surface),
-                            tint.copy(alpha = 0.05f).compositeOver(surface)
+                .then(
+                    if (brand != null) {
+                        Modifier.brandHero(brand)
+                    } else {
+                        Modifier.background(
+                            Brush.linearGradient(
+                                listOf(
+                                    tint.copy(alpha = 0.18f).compositeOver(surface),
+                                    tint.copy(alpha = 0.05f).compositeOver(surface)
+                                )
+                            )
                         )
-                    )
+                    }
                 )
                 .then(
                     if (transfersRunning) {
@@ -238,6 +286,13 @@ internal fun BackupCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+            }
+            if (state.totalFiles > 0) {
+                BackupSummary(
+                    backedUp = state.backedUpCount,
+                    waiting = state.pendingCount + state.localOnlyCount,
+                    failed = state.failedCount
+                )
             }
             HeroTransfers(
                 progress = state.transferProgress,

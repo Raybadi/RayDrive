@@ -23,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.drdisagree.teledrive.presentation.navigation.TopLevelDestination
@@ -32,11 +33,14 @@ import org.jetbrains.compose.resources.stringResource
 internal fun NavigationPillItem(
     destination: TopLevelDestination,
     selected: Boolean,
+    onBrand: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val contentColor by animateColorAsState(
-        targetValue = if (selected) {
+        targetValue = if (selected && onBrand) {
+            Color.White
+        } else if (selected) {
             MaterialTheme.colorScheme.onSecondaryContainer
         } else {
             MaterialTheme.colorScheme.onSurfaceVariant

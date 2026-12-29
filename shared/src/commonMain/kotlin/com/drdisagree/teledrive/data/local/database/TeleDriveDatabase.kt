@@ -6,6 +6,7 @@ import androidx.room.RoomDatabase
 import com.drdisagree.teledrive.data.local.dao.BackupDao
 import com.drdisagree.teledrive.data.local.dao.CacheDao
 import com.drdisagree.teledrive.data.local.dao.CaptionOverrideDao
+import com.drdisagree.teledrive.data.local.dao.CloudDao
 import com.drdisagree.teledrive.data.local.dao.ExclusionDao
 import com.drdisagree.teledrive.data.local.dao.FileDao
 import com.drdisagree.teledrive.data.local.dao.FilePartDao
@@ -21,6 +22,8 @@ import com.drdisagree.teledrive.data.local.entity.BackupRecordEntity
 import com.drdisagree.teledrive.data.local.entity.BackupSessionEntity
 import com.drdisagree.teledrive.data.local.entity.CacheEntryEntity
 import com.drdisagree.teledrive.data.local.entity.CaptionOverrideEntity
+import com.drdisagree.teledrive.data.local.entity.CloudJobEntity
+import com.drdisagree.teledrive.data.local.entity.CloudMirrorEntity
 import com.drdisagree.teledrive.data.local.entity.ExclusionEntity
 import com.drdisagree.teledrive.data.local.entity.FileEntity
 import com.drdisagree.teledrive.data.local.entity.FilePartEntity
@@ -49,9 +52,11 @@ import com.drdisagree.teledrive.data.local.entity.TransferEntity
         ProxyEntity::class,
         FolderTombstoneEntity::class,
         PlaybackPositionEntity::class,
-        CaptionOverrideEntity::class
+        CaptionOverrideEntity::class,
+        CloudJobEntity::class,
+        CloudMirrorEntity::class
     ],
-    version = 30,
+    version = 31,
     exportSchema = true
 )
 @ConstructedBy(TeleDriveDatabaseConstructor::class)
@@ -70,6 +75,7 @@ abstract class TeleDriveDatabase : RoomDatabase() {
     abstract fun folderTombstoneDao(): FolderTombstoneDao
     abstract fun playbackPositionDao(): PlaybackPositionDao
     abstract fun captionOverrideDao(): CaptionOverrideDao
+    abstract fun cloudDao(): CloudDao
 
     companion object {
         const val NAME = "teledrive.db"

@@ -2,9 +2,11 @@ package com.drdisagree.teledrive.presentation.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.drdisagree.teledrive.core.cloud.CloudDrives
 import com.drdisagree.teledrive.core.common.AppError
 import com.drdisagree.teledrive.core.common.AppResult
 import com.drdisagree.teledrive.core.files.DeleteConsentRequest
+import com.drdisagree.teledrive.core.files.SettingsFile
 import com.drdisagree.teledrive.core.files.SpaceCleanupScheduler
 import com.drdisagree.teledrive.core.logging.DebugLogRecorder
 import com.drdisagree.teledrive.core.network.NetworkMonitor
@@ -18,6 +20,7 @@ import com.drdisagree.teledrive.core.transfer.TransferScheduler
 import com.drdisagree.teledrive.core.update.UpdateChecker
 import com.drdisagree.teledrive.data.repository.LocalDataWiper
 import com.drdisagree.teledrive.domain.model.BackupTrigger
+import com.drdisagree.teledrive.domain.model.CloudProvider
 import com.drdisagree.teledrive.domain.model.DriveChannel
 import com.drdisagree.teledrive.domain.model.UserPreferences
 import com.drdisagree.teledrive.domain.repository.BackupRepository
@@ -45,8 +48,12 @@ import com.drdisagree.teledrive.resources.message_thumbnails_cleared
 import com.drdisagree.teledrive.resources.message_wrong_passphrase
 import com.drdisagree.teledrive.resources.rebuild_locked_files
 import com.drdisagree.teledrive.resources.settings_debug_log_empty
+import com.drdisagree.teledrive.resources.settings_export_failed
+import com.drdisagree.teledrive.resources.settings_exported
 import com.drdisagree.teledrive.resources.settings_free_up_none
 import com.drdisagree.teledrive.resources.settings_free_up_space_started
+import com.drdisagree.teledrive.resources.settings_import_invalid
+import com.drdisagree.teledrive.resources.settings_imported
 import com.drdisagree.teledrive.resources.settings_nothing_to_remove
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -86,7 +93,9 @@ class SettingsViewModel(
     private val spaceCleanupScheduler: SpaceCleanupScheduler,
     private val transferRepository: TransferRepository,
     private val networkMonitor: NetworkMonitor,
-    private val powerMonitor: PowerMonitor
+    private val powerMonitor: PowerMonitor,
+    private val settingsFile: SettingsFile,
+    private val cloudDrives: CloudDrives
 ) : ViewModel() {
 
     private val user = MutableStateFlow<TelegramUser?>(null)
@@ -426,6 +435,32 @@ class SettingsViewModel(
         _updateState.value = UpdateState.Idle
     }
 
+    fun exportSettings() {
+        viewModelScope.launch {
+            val prefs = settingsRepository.preferences.first()
+            val saved = withContext(Dispatchers.IO) { settingsFile.export(prefs) }
+            _messages.tryEmit(
+                UiText.Resource(
+                    if (saved != null) Res.string.settings_exported else Res.string.settings_export_failed
+                )
+            )
+        }
+    }
+
+    fun importSettings(reference: String) {
+        viewModelScope.launch {
+            val portable = withContext(Dispatchers.IO) {
+                runCatching { settingsFile.read(reference) }.getOrNull()
+            }
+            if (portable == null) {
+                _messages.tryEmit(UiText.Resource(Res.string.settings_import_invalid))
+            } else {
+                update(portable::applyTo)
+                _messages.tryEmit(UiText.Resource(Res.string.settings_imported))
+            }
+        }
+    }
+
     fun shareDebugLog() {
         viewModelScope.launch {
             val log = withContext(Dispatchers.IO) { debugLogRecorder.export() }
@@ -470,6 +505,7 @@ class SettingsViewModel(
                 when (val result = telegramAuthRepository.logout()) {
                     is AppResult.Success -> {
                         withContext(NonCancellable) {
+                            CloudProvider.entries.forEach { cloudDrives.disconnect(it) }
                             localDataWiper.wipe()
                             settingsRepository.clearTelegramCredentials()
                             settingsRepository.update {

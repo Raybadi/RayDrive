@@ -1,7 +1,10 @@
 package com.drdisagree.teledrive.presentation.di
 
 import com.drdisagree.teledrive.presentation.AppViewModel
+import com.drdisagree.teledrive.presentation.analysis.StorageAnalysisViewModel
 import com.drdisagree.teledrive.presentation.channels.ChannelsViewModel
+import com.drdisagree.teledrive.presentation.cloud.CloudAccountsViewModel
+import com.drdisagree.teledrive.presentation.cloud.CloudBrowserViewModel
 import com.drdisagree.teledrive.presentation.collection.CollectionViewModel
 import com.drdisagree.teledrive.presentation.files.FileClipboard
 import com.drdisagree.teledrive.presentation.files.FilesViewModel
@@ -41,4 +44,7 @@ val sharedUiModule = module {
     viewModelOf(::ExclusionsViewModel)
     viewModelOf(::TransfersViewModel)
     viewModelOf(::TrashViewModel)
+    viewModelOf(::StorageAnalysisViewModel)
+    viewModelOf(::CloudAccountsViewModel)
+    viewModelOf(::CloudBrowserViewModel)
 }

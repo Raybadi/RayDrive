@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.drdisagree.teledrive.domain.model.DriveFolder
+import com.drdisagree.teledrive.presentation.theme.LocalBrandColors
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.common_content_description_available_offline
 import com.drdisagree.teledrive.resources.common_content_description_favorite
@@ -67,10 +68,16 @@ fun FolderRow(
             modifier = Modifier
                 .size(if (compact) 38.dp else 48.dp)
                 .clip(MaterialTheme.shapes.medium)
-                .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                .background(
+                    if (LocalBrandColors.current == null) {
+                        MaterialTheme.colorScheme.surfaceContainerHighest
+                    } else {
+                        folderTint(folder.icon, folder.id).copy(alpha = 0.18f)
+                    }
+                ),
             contentAlignment = Alignment.Center
         ) {
-            FolderGlyph(icon = folder.icon)
+            FolderGlyph(icon = folder.icon, seed = folder.id)
             if (checked) {
                 Icon(
                     imageVector = Icons.Filled.CheckCircle,

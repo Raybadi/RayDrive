@@ -7,6 +7,42 @@ import com.drdisagree.teledrive.core.files.MimeTypes
 import com.drdisagree.teledrive.data.local.NameSortKey
 import com.drdisagree.teledrive.domain.model.FileCategory
 
+val MIGRATION_30_31 = object : Migration(30, 31) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL(
+            """CREATE TABLE IF NOT EXISTS cloud_jobs (
+                   id TEXT NOT NULL PRIMARY KEY,
+                   kind TEXT NOT NULL,
+                   provider TEXT NOT NULL,
+                   remoteId TEXT NOT NULL,
+                   name TEXT NOT NULL,
+                   mimeType TEXT NOT NULL,
+                   exportMimeType TEXT,
+                   sizeBytes INTEGER NOT NULL,
+                   relativeFolder TEXT NOT NULL,
+                   targetFolderId TEXT,
+                   targetProvider TEXT,
+                   localPath TEXT,
+                   failed INTEGER NOT NULL,
+                   error TEXT,
+                   createdAt INTEGER NOT NULL
+               )"""
+        )
+        connection.execSQL("CREATE INDEX IF NOT EXISTS index_cloud_jobs_failed ON cloud_jobs(failed)")
+        connection.execSQL(
+            """CREATE TABLE IF NOT EXISTS cloud_mirror (
+                   fileId TEXT NOT NULL,
+                   provider TEXT NOT NULL,
+                   remoteId TEXT NOT NULL,
+                   contentHash TEXT,
+                   sizeBytes INTEGER NOT NULL,
+                   mirroredAt INTEGER NOT NULL,
+                   PRIMARY KEY(fileId, provider)
+               )"""
+        )
+    }
+}
+
 val MIGRATION_29_30 = object : Migration(29, 30) {
     override fun migrate(connection: SQLiteConnection) {
         connection.execSQL(

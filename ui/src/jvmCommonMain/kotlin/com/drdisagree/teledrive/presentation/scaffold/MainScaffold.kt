@@ -1,5 +1,7 @@
 package com.drdisagree.teledrive.presentation.scaffold
 
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.drdisagree.teledrive.domain.model.StartPage
 import com.drdisagree.teledrive.presentation.navigation.TabSwitch
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -67,6 +69,7 @@ import com.drdisagree.teledrive.presentation.navigation.TopLevelDestination
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.stringResource
 import com.drdisagree.teledrive.presentation.DpRect
@@ -76,6 +79,7 @@ import com.drdisagree.teledrive.presentation.navigateTopLevel
 internal fun MainScaffold(
     pendingShare: PendingShare,
     onboardingComplete: Boolean,
+    startPage: StartPage,
     notificationDestination: String?,
     onDestinationHandled: () -> Unit,
     onUpdateRequested: () -> Unit,
@@ -95,6 +99,20 @@ internal fun MainScaffold(
     }
 
     val startDestination: Route = if (onboardingComplete) Route.Home else Route.Onboarding
+
+    var startPageOpened by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(onboardingComplete) {
+        if (startPageOpened) return@LaunchedEffect
+        startPageOpened = true
+        val page = when (startPage) {
+            StartPage.HOME -> return@LaunchedEffect
+            StartPage.FILES -> TopLevelDestination.FILES
+            StartPage.GALLERY -> TopLevelDestination.GALLERY
+        }
+        if (!onboardingComplete || notificationDestination != null) return@LaunchedEffect
+        navController.currentBackStackEntryFlow.first()
+        navController.navigate(page.route) { launchSingleTop = true }
+    }
 
     LaunchedEffect(Unit) {
         driveMissing.collect {

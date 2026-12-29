@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -70,11 +69,11 @@ import com.drdisagree.teledrive.presentation.components.ConnectionDot
 import com.drdisagree.teledrive.presentation.components.DriveAvatarSwitcher
 import com.drdisagree.teledrive.presentation.components.EmptyState
 import com.drdisagree.teledrive.presentation.components.FileThumbnail
-import com.drdisagree.teledrive.presentation.components.FolderGlyph
 import com.drdisagree.teledrive.presentation.components.HorizontalScrollbar
 import com.drdisagree.teledrive.presentation.components.IconTooltip
 import com.drdisagree.teledrive.presentation.components.PermissionWarningCard
 import com.drdisagree.teledrive.presentation.components.VerticalScrollbar
+import com.drdisagree.teledrive.presentation.components.entrance
 import com.drdisagree.teledrive.presentation.components.glass.GlassScaffold
 import com.drdisagree.teledrive.presentation.components.glass.GlassToolbarItem
 import com.drdisagree.teledrive.presentation.components.glassAwareTopAppBarColors
@@ -82,9 +81,11 @@ import com.drdisagree.teledrive.presentation.components.horizontalBleed
 import com.drdisagree.teledrive.presentation.components.horizontalFadingEdges
 import com.drdisagree.teledrive.presentation.components.keyboardCollection
 import com.drdisagree.teledrive.presentation.components.keyboardCollectionItem
+import com.drdisagree.teledrive.presentation.components.rememberEntranceState
 import com.drdisagree.teledrive.presentation.components.rememberKeyboardCollection
 import com.drdisagree.teledrive.presentation.home.components.BackupCard
 import com.drdisagree.teledrive.presentation.home.components.CollectionLinks
+import com.drdisagree.teledrive.presentation.home.components.FavoriteFolders
 import com.drdisagree.teledrive.presentation.home.components.PendingSyncCard
 import com.drdisagree.teledrive.presentation.home.components.SectionHeader
 import com.drdisagree.teledrive.presentation.home.components.StorageCard
@@ -157,6 +158,8 @@ fun HomeScreen(
     onOpenCategory: (FileCategory) -> Unit,
     onOpenBackupSettings: () -> Unit,
     onOpenSecuritySettings: () -> Unit,
+    onOpenStorageAnalysis: () -> Unit,
+    onOpenCloud: () -> Unit,
     viewModel: HomeViewModel = koinViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -293,6 +296,7 @@ fun HomeScreen(
         }
         Box {
             val homeListState = rememberLazyListState()
+            val entrance = rememberEntranceState()
             LazyColumn(
                 state = homeListState,
                 modifier = Modifier.fillMaxSize(),
@@ -305,7 +309,7 @@ fun HomeScreen(
             ) {
                 if (state.missingPermissions.isNotEmpty()) {
                     item(key = "permissions") {
-                        Column(Modifier.animateItem()) {
+                        Column(Modifier.animateItem().entrance(entrance, 0)) {
                             PermissionWarningCard(
                                 missing = state.missingPermissions,
                                 onGrant = {
@@ -319,7 +323,7 @@ fun HomeScreen(
                 }
                 if (capabilities.supportsAutoBackup) {
                     item(key = "backup") {
-                        Column(Modifier.animateItem()) {
+                        Column(Modifier.animateItem().entrance(entrance, 1)) {
                             BackupCard(
                                 state = state,
                                 scanning = scanning,
@@ -337,47 +341,27 @@ fun HomeScreen(
                 }
                 if (pendingSync.visible) {
                     item(key = "pending-sync") {
-                        Column(Modifier.animateItem()) {
+                        Column(Modifier.animateItem().entrance(entrance, 2)) {
                             PendingSyncCard(pending = shownSync, onSyncNow = viewModel::syncNow)
                         }
                     }
                 }
                 if (state.favoriteFolders.isNotEmpty()) {
                     item(key = "favorites") {
-                        Column(Modifier.animateItem()) {
+                        Column(Modifier.animateItem().entrance(entrance, 3)) {
                             SectionHeader(
                                 title = stringResource(Res.string.home_section_favorites),
                                 actionLabel = stringResource(Res.string.home_see_all),
                                 onAction = { onOpenCollection(CollectionType.FAVORITES) }
                             )
                             Spacer(Modifier.height(4.dp))
-                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                state.favoriteFolders.take(5).forEach { folder ->
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .clip(MaterialTheme.shapes.medium)
-                                            .clickable(role = Role.Button) { onOpenFolder(folder.id) }
-                                            .padding(vertical = 8.dp, horizontal = 4.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        FolderGlyph(icon = folder.icon)
-                                        Spacer(Modifier.width(12.dp))
-                                        Text(
-                                            folder.name,
-                                            style = MaterialTheme.typography.bodyLarge,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-                                }
-                            }
+                            FavoriteFolders(state.favoriteFolders, onOpenFolder)
                         }
                     }
                 }
                 if (state.showRecentSection && state.recentFiles.isNotEmpty()) {
                     item(key = "recent") {
-                        Column(Modifier.animateItem()) {
+                        Column(Modifier.animateItem().entrance(entrance, 4)) {
                             SectionHeader(stringResource(Res.string.home_section_recent))
                             Spacer(Modifier.height(8.dp))
                             val recentState = rememberLazyListState()
@@ -441,7 +425,7 @@ fun HomeScreen(
                 }
                 if (state.storage.any { it.totalBytes > 0 }) {
                     item(key = "storage") {
-                        Column(Modifier.animateItem()) {
+                        Column(Modifier.animateItem().entrance(entrance, 5)) {
                             SectionHeader(stringResource(Res.string.home_section_storage))
                             Spacer(Modifier.height(8.dp))
                             StorageCard(
@@ -450,14 +434,15 @@ fun HomeScreen(
                                 onOpenCategory = onOpenCategory,
                                 modifier = Modifier.focusable(
                                     enabled = LocalPlatformCapabilities.current.usesRemoteControl
-                                )
+                                ),
+                                onOpenAnalysis = onOpenStorageAnalysis
                             )
                         }
                     }
                 }
                 if (state.totalFiles == 0 && !state.rebuilding && state.favoriteFolders.isEmpty()) {
                     item(key = "empty") {
-                        Column(Modifier.animateItem()) {
+                        Column(Modifier.animateItem().entrance(entrance, 6)) {
                             EmptyState(
                                 icon = Icons.Outlined.FolderOff,
                                 title = stringResource(Res.string.files_nothing_here_yet),
@@ -469,7 +454,7 @@ fun HomeScreen(
                     }
                 }
                 item(key = "collections") {
-                    Column(Modifier.animateItem()) {
+                    Column(Modifier.animateItem().entrance(entrance, 7)) {
                         CollectionLinks(
                             showArchived = state.showArchivedSection,
                             showHidden = state.showHiddenSection,
@@ -477,7 +462,8 @@ fun HomeScreen(
                             offlineBytes = state.offlineBytes,
                             onOpenCollection = onOpenCollection,
                             onOpenTransfers = onOpenTransfers,
-                            onOpenTrash = onOpenTrash
+                            onOpenTrash = onOpenTrash,
+                            onOpenCloud = onOpenCloud
                         )
                     }
                 }

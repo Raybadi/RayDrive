@@ -32,6 +32,7 @@ val repositoryModule = module {
     singleOf(::EmptyBackupFolders)
     singleOf(::MergedFolders)
     singleOf(::FolderMerger)
+    singleOf(::StorageAnalyzer)
     singleOf(::IndexSnapshot)
     singleOf(::FolderStateSynchronizer)
     singleOf(::SettingsRepositoryImpl) bind SettingsRepository::class

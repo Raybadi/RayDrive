@@ -5,6 +5,9 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import com.drdisagree.teledrive.core.cloud.CloudSyncEngine
+import com.drdisagree.teledrive.core.cloud.CloudWorkScheduler
+import com.drdisagree.teledrive.core.cloud.cloudModule
 import com.drdisagree.teledrive.core.crypto.CredentialCipher
 import com.drdisagree.teledrive.core.crypto.FileWrappedKeyRepository
 import com.drdisagree.teledrive.core.crypto.KeyBackupCodec
@@ -70,6 +73,7 @@ import com.drdisagree.teledrive.data.local.database.MIGRATION_28_29
 import com.drdisagree.teledrive.data.local.database.MIGRATION_1_2
 import com.drdisagree.teledrive.data.local.database.MIGRATION_29_30
 import com.drdisagree.teledrive.data.local.database.MIGRATION_2_3
+import com.drdisagree.teledrive.data.local.database.MIGRATION_30_31
 import com.drdisagree.teledrive.data.local.database.MIGRATION_3_4
 import com.drdisagree.teledrive.data.local.database.MIGRATION_4_5
 import com.drdisagree.teledrive.data.local.database.MIGRATION_5_6
@@ -83,6 +87,7 @@ import com.drdisagree.teledrive.data.repository.LocalDataWiper
 import com.drdisagree.teledrive.data.repository.repositoryModule
 import com.drdisagree.teledrive.desktop.BuildInfo
 import com.drdisagree.teledrive.desktop.DesktopPlatformCapabilities
+import com.drdisagree.teledrive.desktop.cloud.DesktopCloudWorkScheduler
 import com.drdisagree.teledrive.desktop.power.DesktopPowerSaveMonitor
 import com.drdisagree.teledrive.desktop.crypto.DpapiCredentialCipher
 import com.drdisagree.teledrive.desktop.crypto.LocalKeyCredentialCipher
@@ -132,6 +137,7 @@ val desktopModule = module {
         sharedFilesModule,
         debugLogModule,
         transferEngineModule,
+        cloudModule,
         sharedUiModule
     )
 
@@ -176,6 +182,9 @@ val desktopModule = module {
     singleOf(::DesktopTransferScheduler) bind TransferScheduler::class
     singleOf(::DesktopBackupResumeScheduler) bind BackupResumeScheduler::class
     singleOf(::DesktopMaintenanceScheduler) bind MaintenanceScheduler::class
+    single<CloudWorkScheduler> {
+        DesktopCloudWorkScheduler(lazy { get<CloudSyncEngine>() }, get())
+    }
     singleOf(::DesktopFolderWatcher)
     singleOf(::DesktopAutoStart)
     singleOf(::DesktopBackgroundPolicy)
@@ -226,7 +235,8 @@ val desktopModule = module {
                 MIGRATION_26_27,
                 MIGRATION_27_28,
                 MIGRATION_28_29,
-                MIGRATION_29_30
+                MIGRATION_29_30,
+                MIGRATION_30_31
             )
             .setDriver(BundledSQLiteDriver())
             .setQueryCoroutineContext(Dispatchers.IO)

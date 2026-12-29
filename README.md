@@ -73,6 +73,16 @@
       Logika inti dan antarmuka dipisahkan ke dalam modul <code>shared</code> dan <code>ui</code> agar lebih mudah dirawat.
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>🔗 Google Drive & OneDrive</b><br /><br />
+      Jelajahi, impor, kirim file antar-drive, dan simpan cadangan kedua. Lihat <a href="docs/CLOUD_SETUP.md">panduan menghubungkan</a>.
+    </td>
+    <td width="50%" valign="top">
+      <b>📊 Analisis Penyimpanan</b><br /><br />
+      Temukan file terbesar, ukuran tiap folder, dan file duplikat.
+    </td>
+  </tr>
 </table>
 
 ---
