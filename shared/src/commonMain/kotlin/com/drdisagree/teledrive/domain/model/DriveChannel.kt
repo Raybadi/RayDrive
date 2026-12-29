@@ -34,9 +34,11 @@ data class DriveChannel(
         get() = displayNameOf(title)
 
     companion object {
+        /** Channels on Telegram already carry this title, and discovery looks for it. */
         const val DRIVE_PREFIX = "TeleDrive"
+        private const val UNNAMED_DRIVE = "RayDrive"
 
         fun displayNameOf(title: String): String =
-            title.removePrefix(DRIVE_PREFIX).trim().ifEmpty { DRIVE_PREFIX }
+            title.removePrefix(DRIVE_PREFIX).trim().ifEmpty { UNNAMED_DRIVE }
     }
 }

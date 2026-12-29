@@ -137,7 +137,9 @@ RayDrive/
 ├── android/                  # Modul aplikasi Android
 ├── assets/
 │   └── branding/             # Paket aset visual resmi RayDrive
+│       ├── raydrive-app-icon.png
 │       ├── raydrive-icon.webp
+│       ├── raydrive-logo.svg
 │       ├── raydrive-wordmark.webp
 │       └── README.txt
 ├── desktop/                  # Modul aplikasi Desktop
@@ -209,9 +211,13 @@ Pastikan kamu sudah memasang **Android Studio** atau **IntelliJ IDEA** beserta J
 
 | File | Kegunaan |
 | :--- | :--- |
-| `raydrive-icon.webp` | Logo simbol utama untuk ikon aplikasi dan header |
+| `raydrive-logo.svg` | Logo vektor, tajam di semua ukuran |
+| `raydrive-app-icon.png` | Ikon aplikasi untuk Windows, macOS, dan Linux |
+| `raydrive-icon.webp` | Logo simbol untuk header |
 | `raydrive-wordmark.webp` | Logo teks **RayDrive** untuk halaman *Tentang* dan materi visual |
 | `README.txt` | Catatan penggunaan dan penerapan aset branding |
+
+Semua ikon aplikasi, notifikasi, banner TV, dan ikon website dibuat dari satu gambar vektor lewat `.github/scripts/generate_brand_assets.py`.
 
 </details>
 
