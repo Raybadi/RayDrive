@@ -7,6 +7,7 @@ import com.drdisagree.teledrive.core.ai.AiAccountStore
 import com.drdisagree.teledrive.core.ai.AiAccounts
 import com.drdisagree.teledrive.core.ai.AiClients
 import com.drdisagree.teledrive.core.ai.AiException
+import com.drdisagree.teledrive.core.search.PhotoLabels
 import com.drdisagree.teledrive.domain.model.AiProvider
 import com.drdisagree.teledrive.domain.repository.FileTextRepository
 import kotlinx.coroutines.Job
@@ -23,7 +24,8 @@ import kotlinx.coroutines.withContext
 class AiSetupViewModel(
     private val store: AiAccountStore,
     private val clients: AiClients,
-    texts: FileTextRepository
+    texts: FileTextRepository,
+    labels: PhotoLabels
 ) : ViewModel() {
 
     data class State(
@@ -40,6 +42,9 @@ class AiSetupViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AiAccounts())
 
     val readPhotos: StateFlow<Int> = texts.observeReadCount()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+
+    val labelledPhotos: StateFlow<Int> = labels.observeCount()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
     private var job: Job? = null

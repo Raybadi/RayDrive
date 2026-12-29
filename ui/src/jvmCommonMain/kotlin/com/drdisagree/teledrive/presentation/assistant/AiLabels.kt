@@ -22,6 +22,8 @@ import com.drdisagree.teledrive.resources.ai_act_delete_forever
 import com.drdisagree.teledrive.resources.ai_act_download
 import com.drdisagree.teledrive.resources.ai_act_empty_trash
 import com.drdisagree.teledrive.resources.ai_act_free_space
+import com.drdisagree.teledrive.resources.ai_act_from_link
+import com.drdisagree.teledrive.resources.ai_act_listen
 import com.drdisagree.teledrive.resources.ai_act_mark
 import com.drdisagree.teledrive.resources.ai_act_move
 import com.drdisagree.teledrive.resources.ai_act_open
@@ -107,6 +109,8 @@ internal val AiActionKind.titleRes: StringResource
         AiActionKind.SEARCH -> Res.string.ai_act_search
         AiActionKind.BROWSE -> Res.string.ai_act_browse
         AiActionKind.READ_TEXT -> Res.string.ai_act_read_text
+        AiActionKind.LISTEN -> Res.string.ai_act_listen
+        AiActionKind.FROM_LINK -> Res.string.ai_act_from_link
         AiActionKind.VIEW_PHOTOS -> Res.string.ai_act_view_photos
         AiActionKind.CHECK_STORAGE -> Res.string.ai_act_check_storage
         AiActionKind.CHECK_APP -> Res.string.ai_act_check_app
@@ -199,5 +203,6 @@ internal val AiActionKind.goesSomewhere: Boolean
         AiActionKind.COPY,
         AiActionKind.ORGANIZE,
         AiActionKind.CLOUD_COPY,
+        AiActionKind.FROM_LINK,
         AiActionKind.SHARE_LINK
     )

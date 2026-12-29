@@ -9,6 +9,8 @@ class UploadTileService : QuickTileService(QuickAction.UPLOAD)
 
 class ScanTileService : QuickTileService(QuickAction.SCAN)
 
+class TalkTileService : QuickTileService(QuickAction.TALK)
+
 abstract class QuickTileService internal constructor(private val action: QuickAction) : TileService() {
 
     override fun onStartListening() {

@@ -1,13 +1,16 @@
 package com.drdisagree.teledrive.core.ai
 
 import com.drdisagree.teledrive.core.ai.AiException.Reason
+import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URI
+import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -22,17 +25,47 @@ import kotlinx.serialization.json.contentOrNull
 
 internal object AiHttp {
 
+    private class Body(val type: String, val bytes: ByteArray)
+
     suspend fun get(url: String, headers: Map<String, String>): JsonObject = send("GET", url, headers, null)
 
     suspend fun post(url: String, headers: Map<String, String>, body: JsonObject): JsonObject =
-        send("POST", url, headers, body)
+        send("POST", url, headers, Body("application/json", body.toString().encodeToByteArray()))
+
+    /** A form with one file, the way recordings are sent. */
+    suspend fun postFile(
+        url: String,
+        headers: Map<String, String>,
+        fields: Map<String, String>,
+        fileName: String,
+        fileType: String,
+        file: ByteArray
+    ): JsonObject {
+        val boundary = "raydrive-" + UUID.randomUUID()
+        val out = ByteArrayOutputStream(file.size + 1024)
+        fun line(text: String) = out.write("$text\r\n".encodeToByteArray())
+        fields.forEach { (name, value) ->
+            line("--$boundary")
+            line("Content-Disposition: form-data; name=\"$name\"")
+            line("")
+            line(value)
+        }
+        line("--$boundary")
+        line("Content-Disposition: form-data; name=\"file\"; filename=\"$fileName\"")
+        line("Content-Type: $fileType")
+        line("")
+        out.write(file)
+        line("")
+        line("--$boundary--")
+        return send("POST", url, headers, Body("multipart/form-data; boundary=$boundary", out.toByteArray()))
+    }
 
     /** Stopping the conversation closes the connection, so no more is generated or paid for. */
     private suspend fun send(
         method: String,
         url: String,
         headers: Map<String, String>,
-        body: JsonObject?
+        body: Body?
     ): JsonObject = coroutineScope {
         requireSafe(url)
         val connection = URI(url).toURL().openConnection() as HttpURLConnection
@@ -54,7 +87,7 @@ internal object AiHttp {
         connection: HttpURLConnection,
         method: String,
         headers: Map<String, String>,
-        body: JsonObject?
+        body: Body?
     ): JsonObject {
         val (code, text) = try {
             connection.requestMethod = method
@@ -63,11 +96,10 @@ internal object AiHttp {
             connection.readTimeout = READ_TIMEOUT_MS
             headers.forEach(connection::setRequestProperty)
             if (body != null) {
-                val bytes = body.toString().encodeToByteArray()
-                connection.setRequestProperty("Content-Type", "application/json")
+                connection.setRequestProperty("Content-Type", body.type)
                 connection.doOutput = true
-                connection.setFixedLengthStreamingMode(bytes.size)
-                connection.outputStream.use { it.write(bytes) }
+                connection.setFixedLengthStreamingMode(body.bytes.size)
+                connection.outputStream.use { it.write(body.bytes) }
             }
             val code = connection.responseCode
             val stream = if (code >= 400) connection.errorStream else connection.inputStream

@@ -2,7 +2,10 @@ package com.drdisagree.teledrive.presentation.settings.sections
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AddLink
 import androidx.compose.material.icons.filled.AutoFixHigh
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.FolderSpecial
 import androidx.compose.material.icons.filled.HealthAndSafety
@@ -24,14 +27,21 @@ import com.drdisagree.teledrive.presentation.navigation.Route
 import com.drdisagree.teledrive.presentation.settings.SettingsClickRow
 import com.drdisagree.teledrive.presentation.settings.SettingsGroup
 import com.drdisagree.teledrive.presentation.settings.SettingsSectionTitle
+import com.drdisagree.teledrive.presentation.tools.FileToolRequest
 import com.drdisagree.teledrive.presentation.tools.LocalFileTools
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.check_subtitle
 import com.drdisagree.teledrive.resources.check_title
+import com.drdisagree.teledrive.resources.cleanup_subtitle
+import com.drdisagree.teledrive.resources.cleanup_title
+import com.drdisagree.teledrive.resources.link_subtitle
+import com.drdisagree.teledrive.resources.link_title
 import com.drdisagree.teledrive.resources.map_subtitle
 import com.drdisagree.teledrive.resources.map_title
 import com.drdisagree.teledrive.resources.reminders_subtitle
 import com.drdisagree.teledrive.resources.reminders_title
+import com.drdisagree.teledrive.resources.report_subtitle
+import com.drdisagree.teledrive.resources.report_title
 import com.drdisagree.teledrive.resources.rules_subtitle
 import com.drdisagree.teledrive.resources.rules_title
 import com.drdisagree.teledrive.resources.smart_folder_delete
@@ -77,6 +87,30 @@ internal fun AutomationSection(smartFolders: SmartFolderRepository = koinInject(
                 title = stringResource(Res.string.map_title),
                 subtitle = stringResource(Res.string.map_subtitle),
                 onClick = { tools.go(Route.PhotoMap) }
+            )
+        }
+        add {
+            SettingsClickRow(
+                icon = Icons.Filled.CleaningServices,
+                title = stringResource(Res.string.cleanup_title),
+                subtitle = stringResource(Res.string.cleanup_subtitle),
+                onClick = { tools.go(Route.PhotoCleanup) }
+            )
+        }
+        add {
+            SettingsClickRow(
+                icon = Icons.Filled.BarChart,
+                title = stringResource(Res.string.report_title),
+                subtitle = stringResource(Res.string.report_subtitle),
+                onClick = { tools.go(Route.MonthlyReport) }
+            )
+        }
+        add {
+            SettingsClickRow(
+                icon = Icons.Filled.AddLink,
+                title = stringResource(Res.string.link_title),
+                subtitle = stringResource(Res.string.link_subtitle),
+                onClick = { tools.open(FileToolRequest.FromLink(null)) }
             )
         }
     }

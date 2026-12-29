@@ -76,6 +76,10 @@
     <string name="quick_upload">Upload files</string>
     <string name="quick_upload_tile">Upload to RayDrive</string>
     <string name="quick_scan">Scan document</string>
+    <string name="quick_ask">Ask Raybot</string>
+    <string name="quick_talk">Talk to Raybot</string>
+    <string name="assistant_widget">Raybot</string>
+    <string name="assistant_widget_description">Ask Raybot by writing or speaking</string>
     <string name="quick_widget">RayDrive search</string>
     <string name="quick_widget_description">Search, ask the assistant, upload or scan</string>
     <string name="notification_channel_reminders">Reminders</string>

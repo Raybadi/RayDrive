@@ -18,6 +18,7 @@ import com.drdisagree.teledrive.presentation.automation.BackupCheckScreen
 import com.drdisagree.teledrive.presentation.automation.RemindersScreen
 import com.drdisagree.teledrive.presentation.automation.RulesScreen
 import com.drdisagree.teledrive.presentation.channels.ChannelsScreen
+import com.drdisagree.teledrive.presentation.cleanup.PhotoCleanupScreen
 import com.drdisagree.teledrive.presentation.cloud.CloudBrowserScreen
 import com.drdisagree.teledrive.presentation.collection.CollectionScreen
 import com.drdisagree.teledrive.presentation.files.FilesScreen
@@ -35,6 +36,7 @@ import com.drdisagree.teledrive.presentation.platform.LocalPlatformScreens
 import com.drdisagree.teledrive.presentation.playlist.PlaylistScreen
 import com.drdisagree.teledrive.presentation.playlist.PlaylistsScreen
 import com.drdisagree.teledrive.presentation.proxy.ProxyScreen
+import com.drdisagree.teledrive.presentation.report.MonthlyReportScreen
 import com.drdisagree.teledrive.presentation.search.SearchScreen
 import com.drdisagree.teledrive.presentation.settings.ExclusionsScreen
 import com.drdisagree.teledrive.presentation.settings.SettingsScreen
@@ -149,6 +151,7 @@ fun AppNavHost(
                         )
                     },
                     onOpenReminders = { navController.navigateOnce(Route.Reminders) },
+                    onOpenReport = { navController.navigateOnce(Route.MonthlyReport) },
                     onOpenAssistant = { navController.navigateOnce(Route.Assistant()) }
                 )
             }
@@ -281,6 +284,13 @@ fun AppNavHost(
                 onOpenFile = { id, sequence -> navController.navigateOnce(sequence.routeFor(id)) }
             )
         }
+        composable<Route.PhotoCleanup> {
+            PhotoCleanupScreen(
+                onBack = { navController.popBackStackOnce() },
+                onOpenFile = { id, sequence -> navController.navigateOnce(sequence.routeFor(id)) }
+            )
+        }
+        composable<Route.MonthlyReport> { MonthlyReportScreen(onBack = { navController.popBackStackOnce() }) }
         composable<Route.PhotoEditor> { PhotoEditorScreen(onBack = { navController.popBackStackOnce() }) }
         composable<Route.Playlists> {
             PlaylistsScreen(

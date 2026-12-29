@@ -1,6 +1,5 @@
 package com.drdisagree.teledrive.data.local.dao
 
-import com.drdisagree.teledrive.data.local.entity.FileTextEntity
 import androidx.paging.PagingSource
 import androidx.room.Dao
 import androidx.room.Insert
@@ -11,6 +10,7 @@ import androidx.room.RoomRawQuery
 import androidx.room.Update
 import com.drdisagree.teledrive.data.local.entity.AlbumSummary
 import com.drdisagree.teledrive.data.local.entity.FileEntity
+import com.drdisagree.teledrive.data.local.entity.FileTextEntity
 import com.drdisagree.teledrive.data.local.entity.FolderEntity
 import com.drdisagree.teledrive.data.local.entity.GalleryDayRow
 import com.drdisagree.teledrive.data.local.entity.GalleryRowEntity
@@ -627,4 +627,10 @@ interface FileDao {
            ORDER BY sizeBytes DESC, addedAt ASC, id ASC"""
     )
     fun observeSameSizeFiles(chatId: Long?): Flow<List<FileEntity>>
+
+    @Query("SELECT addedAt, sizeBytes, category, backupState FROM files WHERE chatId IS :chatId AND trashedAt IS NULL AND isHidden = 0")
+    fun observeAdded(chatId: Long?): Flow<List<AddedFile>>
+
+    @Query("SELECT * FROM files WHERE chatId IS :chatId AND category = 'IMAGE' AND trashedAt IS NULL AND isHidden = 0")
+    fun observeImages(chatId: Long?): Flow<List<FileEntity>>
 }

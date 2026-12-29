@@ -1,6 +1,7 @@
 package com.drdisagree.teledrive.data.local.database
 
 import com.drdisagree.teledrive.data.local.database.MIGRATION_32_33
+import com.drdisagree.teledrive.data.local.database.MIGRATION_33_34
 import androidx.room.Room
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
@@ -40,7 +41,8 @@ val databaseModule = module {
                 MIGRATION_29_30,
                 MIGRATION_30_31,
                 MIGRATION_31_32,
-                MIGRATION_32_33
+                MIGRATION_32_33,
+                MIGRATION_33_34
             )
             .build()
     }

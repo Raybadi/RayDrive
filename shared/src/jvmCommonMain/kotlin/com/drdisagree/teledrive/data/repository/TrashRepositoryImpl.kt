@@ -20,6 +20,7 @@ import com.drdisagree.teledrive.data.local.dao.FileVersionDao
 import com.drdisagree.teledrive.data.local.dao.FolderDao
 import com.drdisagree.teledrive.data.local.dao.FolderTombstoneDao
 import com.drdisagree.teledrive.data.local.dao.PendingDeleteDao
+import com.drdisagree.teledrive.data.local.dao.PhotoInsightDao
 import com.drdisagree.teledrive.data.local.dao.PhotoPlaceDao
 import com.drdisagree.teledrive.data.local.dao.PlaylistDao
 import com.drdisagree.teledrive.data.local.dao.ThumbnailDao
@@ -57,6 +58,7 @@ class TrashRepositoryImpl(
     private val playlistDao: PlaylistDao,
     private val automationDao: AutomationDao,
     private val photoPlaceDao: PhotoPlaceDao,
+    private val photoInsightDao: PhotoInsightDao,
     private val fileCheckDao: FileCheckDao
 ) : TrashRepository {
 
@@ -257,6 +259,8 @@ class TrashRepositoryImpl(
             playlistDao.forgetFiles(chunk)
             automationDao.forgetFiles(chunk)
             photoPlaceDao.forgetFiles(chunk)
+            photoInsightDao.forgetLabels(chunk)
+            photoInsightDao.forgetLooks(chunk)
             fileCheckDao.forgetFiles(chunk)
             fileDao.deleteByIds(chunk)
         }

@@ -390,7 +390,9 @@ class AppControlTools(
             "rules" -> AiDestination.Rules
             "reminders" -> AiDestination.Reminders
             "photo_map" -> AiDestination.PhotoMap
-            "backup_check" -> AiDestination.BackupCheck
+            "backup_check", "photo_cleanup", "monthly_report" -> AiDestination.BackupCheck
+            "photo_cleanup" -> AiDestination.PhotoCleanup
+            "monthly_report" -> AiDestination.MonthlyReport
             "folder" -> AiDestination.Folder(ids.folderId(args.need("id")))
             "file" -> AiDestination.File(ids.fileId(args.need("id")))
             "search" -> AiDestination.Search(args.text("text").orEmpty())

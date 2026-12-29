@@ -46,6 +46,7 @@ import com.drdisagree.teledrive.presentation.components.glass.GlassToolbarItem
 import com.drdisagree.teledrive.presentation.components.glass.GlassToolbarTitle
 import com.drdisagree.teledrive.presentation.components.liftedTopAppBarColors
 import com.drdisagree.teledrive.presentation.platform.LocalImagePicker
+import com.drdisagree.teledrive.presentation.platform.LocalVoiceInput
 import com.drdisagree.teledrive.presentation.platform.PickResult
 import com.drdisagree.teledrive.presentation.preview.PreviewSequence
 import com.drdisagree.teledrive.presentation.tools.rememberTextCopier
@@ -111,6 +112,9 @@ fun AssistantScreen(
         viewModel.send(text)
         draft = ""
     }
+
+    val voice = LocalVoiceInput.current
+    LaunchedEffect(voice) { if (viewModel.takeTalk()) voice?.listen(::send) }
 
     // The list runs upwards, so the newest item keeps its place while it grows.
     LaunchedEffect(state.chatId, state.items.size, state.waiting?.id) { listState.animateScrollToItem(0) }

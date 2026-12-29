@@ -20,7 +20,8 @@ internal enum class QuickAction(
     SEARCH(NotificationDestinations.SEARCH, 31, R.string.quick_search, R.drawable.ic_quick_search),
     ASSISTANT(NotificationDestinations.ASSISTANT, 32, R.string.quick_assistant, R.drawable.ic_quick_assistant),
     UPLOAD(NotificationDestinations.UPLOAD, 33, R.string.quick_upload, R.drawable.ic_quick_upload),
-    SCAN(NotificationDestinations.SCAN, 34, R.string.quick_scan, R.drawable.ic_quick_scan);
+    SCAN(NotificationDestinations.SCAN, 34, R.string.quick_scan, R.drawable.ic_quick_scan),
+    TALK(NotificationDestinations.TALK, 35, R.string.quick_talk, R.drawable.ic_quick_mic);
 
     fun intent(context: Context): Intent = Intent(context, MainActivity::class.java)
         .setAction(AppNotifications.ACTION_OPEN_DESTINATION)

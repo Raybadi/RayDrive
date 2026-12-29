@@ -3,6 +3,7 @@ package com.drdisagree.teledrive.data.local.database
 import androidx.room.ConstructedBy
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import com.drdisagree.teledrive.data.local.dao.AppDataDao
 import com.drdisagree.teledrive.data.local.dao.AssistantChatDao
 import com.drdisagree.teledrive.data.local.dao.AutomationDao
 import com.drdisagree.teledrive.data.local.dao.BackupDao
@@ -18,6 +19,7 @@ import com.drdisagree.teledrive.data.local.dao.FileVersionDao
 import com.drdisagree.teledrive.data.local.dao.FolderDao
 import com.drdisagree.teledrive.data.local.dao.FolderTombstoneDao
 import com.drdisagree.teledrive.data.local.dao.PendingDeleteDao
+import com.drdisagree.teledrive.data.local.dao.PhotoInsightDao
 import com.drdisagree.teledrive.data.local.dao.PhotoPlaceDao
 import com.drdisagree.teledrive.data.local.dao.PlaybackPositionDao
 import com.drdisagree.teledrive.data.local.dao.PlaylistDao
@@ -43,6 +45,8 @@ import com.drdisagree.teledrive.data.local.entity.FileVersionEntity
 import com.drdisagree.teledrive.data.local.entity.FolderEntity
 import com.drdisagree.teledrive.data.local.entity.FolderTombstoneEntity
 import com.drdisagree.teledrive.data.local.entity.PendingDeleteEntity
+import com.drdisagree.teledrive.data.local.entity.PhotoLabelEntity
+import com.drdisagree.teledrive.data.local.entity.PhotoLookEntity
 import com.drdisagree.teledrive.data.local.entity.PhotoPlaceEntity
 import com.drdisagree.teledrive.data.local.entity.PlaybackPositionEntity
 import com.drdisagree.teledrive.data.local.entity.PlaylistEntity
@@ -86,9 +90,11 @@ import com.drdisagree.teledrive.data.local.entity.TransferEntity
         FileRuleEntity::class,
         ReminderEntity::class,
         PhotoPlaceEntity::class,
+        PhotoLabelEntity::class,
+        PhotoLookEntity::class,
         FileCheckEntity::class
     ],
-    version = 33,
+    version = 34,
     exportSchema = true
 )
 @ConstructedBy(TeleDriveDatabaseConstructor::class)
@@ -115,6 +121,10 @@ abstract class TeleDriveDatabase : RoomDatabase() {
     abstract fun assistantChatDao(): AssistantChatDao
     abstract fun automationDao(): AutomationDao
     abstract fun photoPlaceDao(): PhotoPlaceDao
+
+    abstract fun photoInsightDao(): PhotoInsightDao
+
+    abstract fun appDataDao(): AppDataDao
     abstract fun fileCheckDao(): FileCheckDao
 
     companion object {

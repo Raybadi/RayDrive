@@ -133,6 +133,36 @@
       Pindai dokumen, widget, tombol cepat, dan buka file RayDrive dari aplikasi lain.
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>💾 Data Aplikasi Ikut Aman</b><br /><br />
+      Aturan, pengingat, folder pintar, daftar putar, tag, dan obrolan Raybot tersimpan di drive dan kembali saat ganti perangkat. API key tidak pernah ikut.
+    </td>
+    <td width="50%" valign="top">
+      <b>🧹 Bersih-bersih Foto</b><br /><br />
+      Temukan foto yang mirip, buram, atau screenshot lama, lalu pilih sendiri yang dihapus. Semua diperiksa di perangkat.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>📈 Laporan Bulanan</b><br /><br />
+      File bertambah, ruang terpakai, dan yang belum dicadangkan, bulan demi bulan.
+    </td>
+    <td width="50%" valign="top">
+      <b>⬇️ Simpan dari Tautan</b><br /><br />
+      Tempel tautan unduhan, filenya langsung masuk ke drive.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>🎙️ Rangkum Rekaman</b><br /><br />
+      Raybot menulis isi rekaman lalu merangkumnya, dengan API key Gemini, OpenAI, atau OpenRouter. Isinya juga bisa dicari.
+    </td>
+    <td width="50%" valign="top">
+      <b>📺 Putar ke TV & Kenali Isi Foto</b><br /><br />
+      Di Android: tampilkan foto dan video di Chromecast, cari foto dengan kata seperti "kucing", dan pindai struk yang langsung diberi nama.
+    </td>
+  </tr>
 </table>
 
 ---

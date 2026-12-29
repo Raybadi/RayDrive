@@ -14,6 +14,8 @@ sealed interface AiDestination {
     data object Reminders : AiDestination
     data object PhotoMap : AiDestination
     data object BackupCheck : AiDestination
+    data object PhotoCleanup : AiDestination
+    data object MonthlyReport : AiDestination
     data class Folder(val folderId: String?) : AiDestination
     data class File(val fileId: String) : AiDestination
     data class Search(val text: String) : AiDestination

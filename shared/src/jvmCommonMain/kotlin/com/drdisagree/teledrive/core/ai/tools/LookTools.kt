@@ -194,7 +194,8 @@ class LookTools(
                 return@Prepared ToolOutput(texts.textOf(file.id) ?: "No text was read from this photo. Try look_at_photos.")
             }
             if (file.extension.lowercase() in DocumentReader.extensions) {
-                return@Prepared ToolOutput(document(file, args.number("from")?.toInt() ?: 1, args.text("find")))
+                val said = document(file, args.number("from")?.toInt() ?: 1, args.text("find"))
+                return@Prepared ToolOutput(said ?: texts.textOf(file.id) ?: NO_WORDS)
             }
             val readable = file.mimeType.startsWith("text/") || file.extension.lowercase() in READABLE
             if (!readable) throw ToolException("This kind of file cannot be read as text.")
@@ -206,7 +207,8 @@ class LookTools(
         }
     }
 
-    private suspend fun document(file: DriveFile, from: Int, find: String?): String {
+    /** Null when the document has no words, such as a scan. */
+    private suspend fun document(file: DriveFile, from: Int, find: String?): String? {
         if (file.sizeBytes > MAX_DOCUMENT) throw ToolException("The document is too large to read.")
         val sections = try {
             fetcher.withFile(file) { withContext(Dispatchers.IO) { DocumentReader.read(it, file.extension) } }
@@ -221,7 +223,7 @@ class LookTools(
                 (section.title.orEmpty() + if (index > 0) " (continued)" else "") to text
             }
         }
-        if (parts.isEmpty()) return "This document has no readable words. It is probably a scan or only pictures."
+        if (parts.isEmpty()) return null
         val words = find?.lowercase()?.split(' ')?.filter { it.isNotEmpty() }.orEmpty()
         val wanted = parts.withIndex().drop((from - 1).coerceAtLeast(0)).filter { (_, part) ->
             words.all { it in part.second.lowercase() }
@@ -316,6 +318,7 @@ class LookTools(
 
     private companion object {
         const val PAGE = 50
+        const val NO_WORDS = "This document has no readable words. It is probably a scan or only pictures."
         const val SHOWN = 60
         const val PHOTOS = 8
         const val TOP = 20

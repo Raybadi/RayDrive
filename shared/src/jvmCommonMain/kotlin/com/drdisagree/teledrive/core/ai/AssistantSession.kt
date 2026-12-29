@@ -108,10 +108,23 @@ class AssistantSession(
     private var job: Job? = null
     private var approval: CompletableDeferred<Boolean>? = null
 
-    private val loading = scope.launch {
+    private val loading = scope.launch { load() }
+
+    /** Shows chats that were put into the store from outside, such as from a backup. */
+    fun reload() {
+        scope.launch {
+            loading.join()
+            load()
+        }
+    }
+
+    private suspend fun load() {
         val saved = runCatching { store.load() }.onFailure { SafeLog.w(TAG, "Chats could not be read", it) }.getOrDefault(emptyList())
         nextId.updateAndGet { maxOf(it, (saved.flatMap { chat -> chat.items }.maxOfOrNull { item -> item.id } ?: 0) + 1) }
-        arrange { it.copy(chats = it.chats + saved) }
+        arrange { shelf ->
+            val here = shelf.chats.mapTo(HashSet()) { it.id }
+            shelf.copy(chats = shelf.chats + saved.filterNot { it.id in here })
+        }
     }
 
     /** [photo] is a JPEG; [file] is the drive file the question is about. */

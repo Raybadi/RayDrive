@@ -441,6 +441,7 @@ class SyncRepositoryImpl(
         document.fileName == RemoteFolderState.FILE_NAME ||
                 document.fileName == KeyBackupCodec.BACKUP_FILE_NAME ||
                 document.fileName == IndexSnapshotFile.FILE_NAME ||
+                AppDataBackup.isAppData(document) ||
                 document.caption.startsWith(RemoteFolderState.MARKER) ||
                 document.caption.startsWith(IndexSnapshotFile.MARKER) ||
                 document.caption.startsWith(KEY_BACKUP_MARKER) ||

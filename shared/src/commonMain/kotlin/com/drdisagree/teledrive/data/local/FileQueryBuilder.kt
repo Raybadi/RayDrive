@@ -280,8 +280,11 @@ object FileQueryBuilder {
         filter.terms.filter { it.isNotBlank() }.forEach { term ->
             clauses += "(name LIKE ? ESCAPE '\\' OR tags LIKE ? ESCAPE '\\'" +
                     " OR folderId IN (SELECT id FROM folders WHERE folders.name LIKE ? ESCAPE '\\')" +
-                    " OR id IN (SELECT fileId FROM file_texts WHERE text LIKE ? ESCAPE '\\'))"
+                    " OR id IN (SELECT fileId FROM file_texts WHERE text LIKE ? ESCAPE '\\')" +
+                    " OR id IN (SELECT fileId FROM photo_labels WHERE labels LIKE ? ESCAPE '\\'))"
             repeat(TERM_PLACES) { args.add("%${escapeLike(term)}%") }
+            // From the start of a word only, so "cat" does not find a "vacation".
+            args.add("%|${escapeLike(term)}%")
         }
         filter.tags.filter { it.isNotBlank() }.forEach { tag ->
             clauses += "tags LIKE ? ESCAPE '\\'"

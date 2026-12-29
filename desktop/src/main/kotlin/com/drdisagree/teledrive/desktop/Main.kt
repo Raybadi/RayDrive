@@ -38,6 +38,7 @@ import com.drdisagree.teledrive.core.media.thumbnailCacheKey
 import com.drdisagree.teledrive.core.publish.PublishScheduler
 import com.drdisagree.teledrive.core.transfer.MaintenanceScheduler
 import com.drdisagree.teledrive.core.update.UpdateNotices
+import com.drdisagree.teledrive.data.repository.AppDataBackup
 import com.drdisagree.teledrive.data.repository.FolderOwnershipRepair
 import com.drdisagree.teledrive.desktop.automation.DesktopReminderAlarm
 import com.drdisagree.teledrive.desktop.di.desktopModule
@@ -140,6 +141,7 @@ fun main(args: Array<String>) {
         )
     }
     getKoin().get<RuleRunner>().start(backgroundScope)
+    getKoin().get<AppDataBackup>().start(backgroundScope)
     val autoStart = getKoin().get<DesktopAutoStart>()
     settingsRepository.preferences
         .map { it.onboardingComplete && it.autoBackupEnabled && it.startWithComputer }

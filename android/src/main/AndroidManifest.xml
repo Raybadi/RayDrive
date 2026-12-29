@@ -4,6 +4,8 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Lets a TV on the same Wi-Fi fetch what is shown on it. -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -252,6 +254,10 @@
             </intent-filter>
         </activity-alias>
 
+        <meta-data
+            android:name="com.google.android.gms.cast.framework.OPTIONS_PROVIDER_CLASS_NAME"
+            android:value="com.drdisagree.teledrive.core.cast.CastOptionsProvider" />
+
         <receiver
             android:name=".presentation.quick.QuickWidget"
             android:exported="false"
@@ -262,6 +268,18 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_quick" />
+        </receiver>
+
+        <receiver
+            android:name=".presentation.quick.AssistantWidget"
+            android:exported="false"
+            android:label="@string/assistant_widget">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_assistant" />
         </receiver>
 
         <service
@@ -280,6 +298,17 @@
             android:exported="true"
             android:icon="@drawable/ic_quick_scan"
             android:label="@string/quick_scan"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name=".presentation.quick.TalkTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_quick_mic"
+            android:label="@string/quick_talk"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />

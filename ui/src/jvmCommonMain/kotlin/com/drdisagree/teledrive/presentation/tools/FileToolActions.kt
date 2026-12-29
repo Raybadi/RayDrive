@@ -4,9 +4,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Cast
 import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.DriveFileRenameOutline
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Handyman
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.NotificationAdd
@@ -14,22 +16,27 @@ import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import com.drdisagree.teledrive.core.ai.Transcriber
 import com.drdisagree.teledrive.domain.model.DriveFile
 import com.drdisagree.teledrive.domain.model.FileCategory
 import com.drdisagree.teledrive.presentation.components.MenuAction
 import com.drdisagree.teledrive.presentation.navigation.Route
+import com.drdisagree.teledrive.presentation.platform.LocalTvCaster
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.ai_open
 import com.drdisagree.teledrive.resources.edit_photo
 import com.drdisagree.teledrive.resources.pdf_arrange
 import com.drdisagree.teledrive.resources.pdf_from_photos
 import com.drdisagree.teledrive.resources.pdf_merge
+import com.drdisagree.teledrive.resources.recording_prompt
+import com.drdisagree.teledrive.resources.recording_summary
 import com.drdisagree.teledrive.resources.reminder_set
 import com.drdisagree.teledrive.resources.share_link
 import com.drdisagree.teledrive.resources.tags_title
 import com.drdisagree.teledrive.resources.tool_add_playlist
 import com.drdisagree.teledrive.resources.tool_more
 import com.drdisagree.teledrive.resources.tool_rename_many
+import com.drdisagree.teledrive.resources.tv_show
 import org.jetbrains.compose.resources.stringResource
 
 /** Menu entries for the selected files; [onUsed] clears the selection. */
@@ -93,6 +100,13 @@ internal fun specialActions(ids: List<String>, onUsed: () -> Unit): List<MenuAct
         if (sole != null) {
             add(MenuAction(stringResource(Res.string.ai_open), Icons.Filled.AutoAwesome) { go(Route.Assistant(fileId = sole.id)) })
         }
+        if (sole != null && sole.category == FileCategory.AUDIO && Transcriber.canRead(sole)) {
+            val ask = stringResource(Res.string.recording_prompt)
+            add(MenuAction(stringResource(Res.string.recording_summary), Icons.Filled.GraphicEq) { go(Route.Assistant(ask, sole.id)) })
+        }
+        if (sole != null && LocalTvCaster.current != null && sole.category in ON_TV) {
+            add(MenuAction(stringResource(Res.string.tv_show), Icons.Filled.Cast) { open(FileToolRequest.ShowOnTv(sole.id)) })
+        }
         if (sole != null && photos) {
             add(MenuAction(stringResource(Res.string.edit_photo), Icons.Filled.Edit) { go(Route.PhotoEditor(sole.id)) })
         }
@@ -111,4 +125,5 @@ internal fun specialActions(ids: List<String>, onUsed: () -> Unit): List<MenuAct
     }
 }
 
+private val ON_TV = setOf(FileCategory.IMAGE, FileCategory.VIDEO, FileCategory.AUDIO)
 private val NOT_EDITABLE = setOf("svg", "gif")

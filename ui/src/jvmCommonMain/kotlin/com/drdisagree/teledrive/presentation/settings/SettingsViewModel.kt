@@ -471,6 +471,8 @@ class SettingsViewModel(
                             settingsRepository.update {
                                 it.copy(
                                     onboardingComplete = false,
+                                    deviceId = "",
+                                    appDataOffered = false,
                                     storageChatId = null,
                                     backupFolders = emptySet()
                                 )

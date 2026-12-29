@@ -64,7 +64,9 @@ sealed interface Route {
         val prompt: String? = null,
         /** The file to ask about. */
         val fileId: String? = null,
-        val chatId: String? = null
+        val chatId: String? = null,
+        /** Starts listening at once. */
+        val talk: Boolean = false
     ) : Route
 
     @Serializable
@@ -78,6 +80,12 @@ sealed interface Route {
 
     @Serializable
     data object PhotoMap : Route
+
+    @Serializable
+    data object PhotoCleanup : Route
+
+    @Serializable
+    data object MonthlyReport : Route
 
     @Serializable
     data class PhotoEditor(val fileId: String) : Route

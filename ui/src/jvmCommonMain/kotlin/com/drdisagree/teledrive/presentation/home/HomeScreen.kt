@@ -99,6 +99,7 @@ import com.drdisagree.teledrive.presentation.navigation.LocalBottomBarInset
 import com.drdisagree.teledrive.presentation.platform.LocalPermissionRequester
 import com.drdisagree.teledrive.presentation.platform.LocalPlatformCapabilities
 import com.drdisagree.teledrive.presentation.preview.PreviewSequence
+import com.drdisagree.teledrive.presentation.report.NewReportCard
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.app_name
 import com.drdisagree.teledrive.resources.files_add_files
@@ -169,6 +170,7 @@ fun HomeScreen(
     onOpenAssistant: () -> Unit,
     onOpenSmartFolder: (SmartFolder) -> Unit = {},
     onOpenReminders: () -> Unit = {},
+    onOpenReport: () -> Unit = {},
     viewModel: HomeViewModel = koinViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -177,6 +179,7 @@ fun HomeScreen(
     val memories by viewModel.memories.collectAsStateWithLifecycle()
     val smartFolders by viewModel.smartFolders.collectAsStateWithLifecycle()
     val dueReminders by viewModel.dueReminders.collectAsStateWithLifecycle()
+    val newReport by viewModel.newReport.collectAsStateWithLifecycle()
     val scanning by viewModel.scanning.collectAsStateWithLifecycle()
     val pendingSync by viewModel.pendingSync.collectAsStateWithLifecycle()
     var shownSync by remember { mutableStateOf(pendingSync) }
@@ -363,6 +366,11 @@ fun HomeScreen(
                         Column(Modifier.animateItem().entrance(entrance, 2)) {
                             PendingSyncCard(pending = shownSync, onSyncNow = viewModel::syncNow)
                         }
+                    }
+                }
+                newReport?.let { report ->
+                    item(key = "report") {
+                        NewReportCard(report, onOpenReport, Modifier.animateItem().entrance(entrance, 3))
                     }
                 }
                 if (dueReminders.isNotEmpty()) {

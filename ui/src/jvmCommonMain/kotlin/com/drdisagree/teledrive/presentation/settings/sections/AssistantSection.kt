@@ -7,6 +7,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.ImageSearch
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.TextFields
@@ -52,6 +53,8 @@ import com.drdisagree.teledrive.resources.ai_settings_service
 import com.drdisagree.teledrive.resources.ai_settings_using
 import com.drdisagree.teledrive.resources.ai_short_answers
 import com.drdisagree.teledrive.resources.ai_short_answers_text
+import com.drdisagree.teledrive.resources.settings_photo_labels
+import com.drdisagree.teledrive.resources.settings_photo_labels_text
 import com.drdisagree.teledrive.resources.settings_photo_text
 import com.drdisagree.teledrive.resources.settings_photo_text_text
 import com.drdisagree.teledrive.resources.settings_smart_search
@@ -140,6 +143,7 @@ internal fun AssistantSection(
     )
 
     val readPhotos by setup.readPhotos.collectAsStateWithLifecycle()
+    val labelledPhotos by setup.labelledPhotos.collectAsStateWithLifecycle()
     val canReadPhotos = LocalPlatformCapabilities.current.supportsPhotoText
     SettingsSectionTitle(stringResource(Res.string.settings_smart_search))
     SettingsGroup {
@@ -159,6 +163,15 @@ internal fun AssistantSection(
                 subtitle = stringResource(Res.string.settings_photo_text_text, readPhotos),
                 checked = prefs.readPhotoText,
                 onChange = { value -> viewModel.update { it.copy(readPhotoText = value) } }
+            )
+        }
+        add(visible = canReadPhotos) {
+            SettingsSwitchRow(
+                icon = Icons.Filled.ImageSearch,
+                title = stringResource(Res.string.settings_photo_labels),
+                subtitle = stringResource(Res.string.settings_photo_labels_text, labelledPhotos),
+                checked = prefs.recognizePhotos,
+                onChange = { value -> viewModel.update { it.copy(recognizePhotos = value) } }
             )
         }
     }

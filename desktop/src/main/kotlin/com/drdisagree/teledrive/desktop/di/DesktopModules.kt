@@ -23,6 +23,7 @@ import com.drdisagree.teledrive.core.dispatchers.DefaultDispatcherProvider
 import com.drdisagree.teledrive.core.dispatchers.DispatcherProvider
 import com.drdisagree.teledrive.core.documents.PhotoCodec
 import com.drdisagree.teledrive.core.files.AppStoragePaths
+import com.drdisagree.teledrive.core.files.DeviceName
 import com.drdisagree.teledrive.core.files.DownloadWriter
 import com.drdisagree.teledrive.core.files.FileImporter
 import com.drdisagree.teledrive.core.files.LocalCopyDeleter
@@ -82,6 +83,7 @@ import com.drdisagree.teledrive.data.local.database.MIGRATION_2_3
 import com.drdisagree.teledrive.data.local.database.MIGRATION_30_31
 import com.drdisagree.teledrive.data.local.database.MIGRATION_31_32
 import com.drdisagree.teledrive.data.local.database.MIGRATION_32_33
+import com.drdisagree.teledrive.data.local.database.MIGRATION_33_34
 import com.drdisagree.teledrive.data.local.database.MIGRATION_3_4
 import com.drdisagree.teledrive.data.local.database.MIGRATION_4_5
 import com.drdisagree.teledrive.data.local.database.MIGRATION_5_6
@@ -202,6 +204,7 @@ val desktopModule = module {
     }
     singleOf(::DesktopReminderAlarm) bind ReminderAlarm::class
     singleOf(::DesktopPhotoCodec) bind PhotoCodec::class
+    single { DeviceName { System.getProperty("os.name").orEmpty() } }
     singleOf(::DesktopFolderWatcher)
     singleOf(::DesktopAutoStart)
     singleOf(::DesktopBackgroundPolicy)
@@ -255,7 +258,8 @@ val desktopModule = module {
                 MIGRATION_29_30,
                 MIGRATION_30_31,
                 MIGRATION_31_32,
-                MIGRATION_32_33
+                MIGRATION_32_33,
+                MIGRATION_33_34
             )
             .setDriver(BundledSQLiteDriver())
             .setQueryCoroutineContext(Dispatchers.IO)

@@ -14,9 +14,11 @@ import com.drdisagree.teledrive.core.transfer.BackupGate
 import com.drdisagree.teledrive.data.local.dao.FileDao
 import com.drdisagree.teledrive.data.local.dao.FolderDao
 import com.drdisagree.teledrive.data.repository.ActiveChannel
+import com.drdisagree.teledrive.data.repository.DriveReports
 import com.drdisagree.teledrive.domain.model.BackupTrigger
 import com.drdisagree.teledrive.domain.model.DriveChannel
 import com.drdisagree.teledrive.domain.model.DriveFile
+import com.drdisagree.teledrive.domain.model.MonthReport
 import com.drdisagree.teledrive.domain.model.PendingUploads
 import com.drdisagree.teledrive.domain.model.Reminder
 import com.drdisagree.teledrive.domain.model.SmartFolder
@@ -38,6 +40,7 @@ import com.drdisagree.teledrive.presentation.common.UiText
 import com.drdisagree.teledrive.presentation.common.toUiText
 import com.drdisagree.teledrive.presentation.preview.PreviewLists
 import com.drdisagree.teledrive.presentation.preview.PreviewSequence
+import com.drdisagree.teledrive.presentation.report.NEW_DAYS
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.home_backing_up_new_files
 import com.drdisagree.teledrive.resources.home_nothing_new_to_back_up
@@ -45,6 +48,8 @@ import com.drdisagree.teledrive.resources.home_queued_files
 import com.drdisagree.teledrive.resources.home_removed_files
 import com.drdisagree.teledrive.resources.home_switched_drive
 import com.drdisagree.teledrive.resources.home_unavailable_files
+import java.time.LocalDate
+import java.time.YearMonth
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -86,7 +91,8 @@ class HomeViewModel(
     private val publishScheduler: PublishScheduler,
     private val previewLists: PreviewLists,
     private val smartFolderRepository: SmartFolderRepository,
-    private val reminderRepository: ReminderRepository
+    private val reminderRepository: ReminderRepository,
+    private val reports: DriveReports
 ) : ViewModel() {
 
     private val missingPermissions = MutableStateFlow(permissionChecker.missingCritical())
@@ -113,6 +119,14 @@ class HomeViewModel(
     val dueReminders: StateFlow<List<Reminder>> = reminderRepository.observeReminders()
         .map { all -> all.filter { daysUntil(it.dueAt) <= maxOf(it.daysBefore, SOON_DAYS) }.take(MAX_DUE) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Last month's numbers in the first week of a new one, until they were looked at. */
+    val newReport: StateFlow<MonthReport?> = settingsRepository.preferences.map { it.reportSeen }.distinctUntilChanged()
+        .flatMapLatest { seen ->
+            if (LocalDate.now().dayOfMonth > NEW_DAYS || seen == YearMonth.now().toString()) flowOf(null)
+            else reports.observe().map { report -> report.months[report.months.lastIndex - 1].takeIf { it.files > 0 } }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun deleteSmartFolder(id: String) {
         viewModelScope.launch { smartFolderRepository.delete(id) }

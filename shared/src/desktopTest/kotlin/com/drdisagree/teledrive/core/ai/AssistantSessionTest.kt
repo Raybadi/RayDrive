@@ -119,6 +119,7 @@ class AssistantSessionTest {
             playlistDao = database.playlistDao(),
             automationDao = database.automationDao(),
             photoPlaceDao = database.photoPlaceDao(),
+            photoInsightDao = database.photoInsightDao(),
             fileCheckDao = database.fileCheckDao()
         )
         val tags = TagRepositoryImpl(database.tagDao(), rows, harness.activeChannel, harness.scheduler)

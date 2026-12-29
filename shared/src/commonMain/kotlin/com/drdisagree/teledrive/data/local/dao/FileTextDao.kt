@@ -28,7 +28,7 @@ interface FileTextDao {
 
     @Query(
         """SELECT COUNT(*) FROM file_texts JOIN files ON files.id = file_texts.fileId
-           WHERE files.trashedAt IS NULL AND files.chatId IS :chatId"""
+           WHERE files.trashedAt IS NULL AND files.category = 'IMAGE' AND files.chatId IS :chatId"""
     )
     fun observeReadCount(chatId: Long?): Flow<Int>
 

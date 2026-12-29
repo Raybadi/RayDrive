@@ -8,6 +8,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.drdisagree.teledrive.domain.model.Reminder
 import com.drdisagree.teledrive.domain.model.ReminderRepeat
 import com.drdisagree.teledrive.presentation.automation.ReminderDialog
+import com.drdisagree.teledrive.presentation.settings.RestoreAppDataDialog
 import org.koin.compose.viewmodel.koinViewModel
 
 /** Draws whichever tool dialog was asked for, above the screen that asked. */
@@ -34,6 +35,10 @@ fun FileToolsHost(content: @Composable () -> Unit) {
                 Reminder("", request.fileId, "", "", 0, daysBefore = 7, ReminderRepeat.NEVER), koinViewModel(), state::close
             )
 
+            is FileToolRequest.FromLink -> FromLinkDialog(request.folderId, state::close)
+            is FileToolRequest.TidyScan -> TidyScanDialog(request.scan, request.folderId, state::go, state::close)
+            is FileToolRequest.ShowOnTv -> ShowOnTvDialog(request.fileId, viewModel, state::close)
+            FileToolRequest.RestoreAppData -> RestoreAppDataDialog(onDismiss = state::close)
             FileToolRequest.PickSleepTimer -> SleepTimerDialog(viewModel.sleepTimer, state::close)
         }
     }

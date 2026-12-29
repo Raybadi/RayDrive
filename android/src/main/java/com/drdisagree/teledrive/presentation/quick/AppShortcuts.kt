@@ -13,7 +13,7 @@ import org.jetbrains.compose.resources.getString
 internal object AppShortcuts {
 
     fun publish(context: Context) {
-        val shortcuts = QuickAction.entries.mapIndexed { index, action ->
+        val shortcuts = (QuickAction.entries - QuickAction.TALK).mapIndexed { index, action ->
             ShortcutInfoCompat.Builder(context, action.name.lowercase())
                 .setShortLabel(context.getString(action.label))
                 .setIcon(IconCompat.createWithResource(context, action.icon))

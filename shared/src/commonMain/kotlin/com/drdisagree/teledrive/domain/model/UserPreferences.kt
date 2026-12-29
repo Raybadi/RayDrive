@@ -95,5 +95,14 @@ data class UserPreferences(
     val aiShortAnswers: Boolean = false,
     /** Requests the user keeps for the chat's first screen. */
     val aiFavorites: List<String> = emptyList(),
-    val mapNoticeSeen: Boolean = false
+    val mapNoticeSeen: Boolean = false,
+    val recognizePhotos: Boolean = false,
+    val appDataBackup: Boolean = true,
+    val appDataChats: Boolean = true,
+    /** Tells the backups of several devices apart; made up once and not tied to the hardware. */
+    val deviceId: String = "",
+    /** A fresh install looks for a backup once. */
+    val appDataOffered: Boolean = false,
+    /** The last month whose report was opened, such as 2026-12. */
+    val reportSeen: String = ""
 )

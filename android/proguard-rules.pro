@@ -23,3 +23,6 @@
 -keepclasseswithmembers class com.drdisagree.teledrive.data.remote.telegram.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
+
+# The Cast library finds this by the name in the manifest.
+-keep class com.drdisagree.teledrive.core.cast.CastOptionsProvider { *; }

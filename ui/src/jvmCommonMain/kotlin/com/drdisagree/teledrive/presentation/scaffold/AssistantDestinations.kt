@@ -12,6 +12,8 @@ internal suspend fun AiDestination.route(files: FileRepository): Route = when (t
     AiDestination.Reminders -> Route.Reminders
     AiDestination.PhotoMap -> Route.PhotoMap
     AiDestination.BackupCheck -> Route.BackupCheck
+    AiDestination.PhotoCleanup -> Route.PhotoCleanup
+    AiDestination.MonthlyReport -> Route.MonthlyReport
     AiDestination.Home -> Route.Home
     AiDestination.Gallery -> Route.Gallery
     AiDestination.Transfers -> Route.Transfers

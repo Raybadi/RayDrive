@@ -132,6 +132,12 @@ class SettingsRepositoryImpl(
             aiShortAnswers = this[PreferenceKeys.AI_SHORT_ANSWERS] ?: defaults.aiShortAnswers,
             aiFavorites = this[PreferenceKeys.AI_FAVORITES]?.split('\n')?.filter { it.isNotEmpty() } ?: defaults.aiFavorites,
             mapNoticeSeen = this[PreferenceKeys.MAP_NOTICE_SEEN] ?: defaults.mapNoticeSeen,
+            recognizePhotos = this[PreferenceKeys.RECOGNIZE_PHOTOS] ?: defaults.recognizePhotos,
+            appDataBackup = this[PreferenceKeys.APP_DATA_BACKUP] ?: defaults.appDataBackup,
+            appDataChats = this[PreferenceKeys.APP_DATA_CHATS] ?: defaults.appDataChats,
+            deviceId = this[PreferenceKeys.DEVICE_ID] ?: defaults.deviceId,
+            appDataOffered = this[PreferenceKeys.APP_DATA_OFFERED] ?: defaults.appDataOffered,
+            reportSeen = this[PreferenceKeys.REPORT_SEEN] ?: defaults.reportSeen,
             liquidGlass = this[PreferenceKeys.LIQUID_GLASS] ?: defaults.liquidGlass,
             liquidGlassBatterySaver = this[PreferenceKeys.LIQUID_GLASS_BATTERY_SAVER]
                 ?: defaults.liquidGlassBatterySaver,
@@ -269,6 +275,12 @@ class SettingsRepositoryImpl(
         this[PreferenceKeys.AI_SHORT_ANSWERS] = prefs.aiShortAnswers
         this[PreferenceKeys.AI_FAVORITES] = prefs.aiFavorites.joinToString("\n") { it.replace('\n', ' ') }
         this[PreferenceKeys.MAP_NOTICE_SEEN] = prefs.mapNoticeSeen
+        this[PreferenceKeys.RECOGNIZE_PHOTOS] = prefs.recognizePhotos
+        this[PreferenceKeys.APP_DATA_BACKUP] = prefs.appDataBackup
+        this[PreferenceKeys.APP_DATA_CHATS] = prefs.appDataChats
+        this[PreferenceKeys.DEVICE_ID] = prefs.deviceId
+        this[PreferenceKeys.APP_DATA_OFFERED] = prefs.appDataOffered
+        this[PreferenceKeys.REPORT_SEEN] = prefs.reportSeen
         this[PreferenceKeys.LIQUID_GLASS] = prefs.liquidGlass
         this[PreferenceKeys.LIQUID_GLASS_BATTERY_SAVER] = prefs.liquidGlassBatterySaver
         this[PreferenceKeys.VIEW_MODE] = prefs.viewMode.name

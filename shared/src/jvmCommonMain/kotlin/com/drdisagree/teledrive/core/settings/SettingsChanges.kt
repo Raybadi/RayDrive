@@ -50,6 +50,9 @@ class SettingsChanges(
         if (current.readPhotoText != previous.readPhotoText) {
             maintenanceScheduler.schedulePhotoText(current.readPhotoText)
         }
+        if (current.recognizePhotos != previous.recognizePhotos) {
+            maintenanceScheduler.schedulePhotoLabels(current.recognizePhotos)
+        }
         backupRepository.syncActiveSessionWithSelection()
         if (current.scheduleKey() != previous.scheduleKey()) reschedule()
     }

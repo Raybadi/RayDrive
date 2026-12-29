@@ -76,6 +76,10 @@
     <string name="quick_upload">Unggah file</string>
     <string name="quick_upload_tile">Unggah ke RayDrive</string>
     <string name="quick_scan">Pindai dokumen</string>
+    <string name="quick_ask">Tanya Raybot</string>
+    <string name="quick_talk">Bicara dengan Raybot</string>
+    <string name="assistant_widget">Raybot</string>
+    <string name="assistant_widget_description">Tanya Raybot dengan menulis atau bicara</string>
     <string name="quick_widget">Pencarian RayDrive</string>
     <string name="quick_widget_description">Cari, tanya asisten, unggah, atau pindai</string>
     <string name="notification_channel_reminders">Pengingat</string>

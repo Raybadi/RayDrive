@@ -172,6 +172,7 @@ class CrossDriveFolderTest {
         playlistDao = harness.database.playlistDao(),
         automationDao = harness.database.automationDao(),
         photoPlaceDao = harness.database.photoPlaceDao(),
+        photoInsightDao = harness.database.photoInsightDao(),
         fileCheckDao = harness.database.fileCheckDao()
     )
 

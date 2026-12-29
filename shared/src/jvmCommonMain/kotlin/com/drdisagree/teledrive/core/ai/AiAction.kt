@@ -17,6 +17,8 @@ enum class AiActionKind {
     SEARCH,
     BROWSE,
     READ_TEXT,
+    LISTEN,
+    FROM_LINK,
     VIEW_PHOTOS,
     CHECK_STORAGE,
     CHECK_APP,

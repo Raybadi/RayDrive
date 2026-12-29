@@ -31,6 +31,6 @@ class FileTextRepositoryImpl(
     override suspend fun clear() = dao.clear()
 
     private companion object {
-        const val MAX_TEXT = 20_000
+        const val MAX_TEXT = 100_000
     }
 }

@@ -130,6 +130,8 @@ import com.drdisagree.teledrive.presentation.platform.LocalMultiFilePicker
 import com.drdisagree.teledrive.presentation.platform.LocalPlatformCapabilities
 import com.drdisagree.teledrive.presentation.platform.PickResult
 import com.drdisagree.teledrive.presentation.preview.PreviewSequence
+import com.drdisagree.teledrive.presentation.tools.FileToolRequest
+import com.drdisagree.teledrive.presentation.tools.LocalFileTools
 import com.drdisagree.teledrive.presentation.tools.fileToolActions
 import com.drdisagree.teledrive.presentation.tools.toolsMenu
 import com.drdisagree.teledrive.resources.Res
@@ -537,6 +539,7 @@ fun FilesScreen(
     var snackbarHeight by remember { mutableStateOf(0.dp) }
     val fabBinding = remember { FilesFabBinding() }
     val scanner = LocalDocumentScanner.current
+    val tools = LocalFileTools.current
     val filesFab = LocalFilesFab.current
     val barLift by rememberUpdatedState(
         (LocalBottomBarInset.current - FabScaffoldInset).coerceAtLeast(0.dp)
@@ -554,7 +557,8 @@ fun FilesScreen(
         fabBinding.onAddFiles = onPickUploads
         fabBinding.onAddFolder = onPickUploadFolder
         fabBinding.onNewNote = { onNewNote(state.folderId) }
-        fabBinding.onScan = scanner?.let { { it.scan(viewModel::importAndUpload) } }
+        fabBinding.onFromLink = { tools.open(FileToolRequest.FromLink(state.folderId)) }
+        fabBinding.onScan = scanner?.let { { it.scan { scan -> tools.open(FileToolRequest.TidyScan(scan, state.folderId)) } } }
     }
     DisposableEffect(filesFab, fabBinding) {
         filesFab.claim(fabBinding)

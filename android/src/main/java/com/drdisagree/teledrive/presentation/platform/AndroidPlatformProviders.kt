@@ -224,6 +224,8 @@ fun ProvidePlatformActions(content: @Composable () -> Unit) {
 
     val voiceInput = rememberVoiceInput().takeUnless { capabilities.usesRemoteControl }
     val photoLocationAccess = rememberPhotoLocationAccess()
+    // A TV has no use for another TV.
+    val tvCaster = rememberTvCaster().takeUnless { capabilities.usesRemoteControl }
 
     CompositionLocalProvider(
         LocalAppIcon provides appIcon,
@@ -237,6 +239,7 @@ fun ProvidePlatformActions(content: @Composable () -> Unit) {
         LocalDocumentScanner provides documentScanner,
         LocalVoiceInput provides voiceInput,
         LocalPhotoLocationAccess provides photoLocationAccess,
+        LocalTvCaster provides tvCaster,
         LocalFileSharer provides fileSharer,
         LocalImageClipboard provides imageClipboard,
         LocalDeleteConsentLauncher provides deleteConsentLauncher,

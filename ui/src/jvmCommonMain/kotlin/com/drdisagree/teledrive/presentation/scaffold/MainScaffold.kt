@@ -58,8 +58,10 @@ import androidx.navigation.compose.rememberNavController
 import androidx.window.core.layout.WindowSizeClass
 import com.drdisagree.teledrive.core.ai.AssistantSession
 import com.drdisagree.teledrive.core.common.NotificationDestinations
+import com.drdisagree.teledrive.core.files.LinkDownloads
 import com.drdisagree.teledrive.core.files.PendingShare
 import com.drdisagree.teledrive.core.media.queue.AudioQueue
+import com.drdisagree.teledrive.data.repository.AppDataBackup
 import com.drdisagree.teledrive.domain.model.StartPage
 import com.drdisagree.teledrive.domain.repository.FileRepository
 import com.drdisagree.teledrive.presentation.DpRect
@@ -85,15 +87,24 @@ import com.drdisagree.teledrive.presentation.playlist.LocalMiniPlayerHeight
 import com.drdisagree.teledrive.presentation.playlist.MiniPlayer
 import com.drdisagree.teledrive.presentation.playlist.MiniPlayerHeight
 import com.drdisagree.teledrive.presentation.playlist.NowPlayingSheet
+import com.drdisagree.teledrive.presentation.preview.PreviewSequence
+import com.drdisagree.teledrive.presentation.tools.FileToolRequest
 import com.drdisagree.teledrive.presentation.tools.LocalFileTools
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.ai_answered
 import com.drdisagree.teledrive.resources.ai_view
+import com.drdisagree.teledrive.resources.link_bad
+import com.drdisagree.teledrive.resources.link_done
+import com.drdisagree.teledrive.resources.link_interrupted
+import com.drdisagree.teledrive.resources.link_no_space
+import com.drdisagree.teledrive.resources.link_page
+import com.drdisagree.teledrive.resources.link_refused
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
@@ -165,6 +176,24 @@ internal fun MainScaffold(
             }
         }
     }
+    val links = koinInject<LinkDownloads>()
+    LaunchedEffect(links) {
+        links.results.collect { result ->
+            when (result) {
+                is LinkDownloads.Result.Done -> notices.offer(
+                    UiText.Resource(Res.string.link_done, result.name), UiText.Resource(Res.string.ai_view)
+                ) {
+                    navController.navigate(PreviewSequence().routeFor(result.fileId)) { launchSingleTop = true }
+                }
+
+                is LinkDownloads.Result.Failed -> notices.post(UiText.Resource(result.problem.textRes))
+            }
+        }
+    }
+    val appData = koinInject<AppDataBackup>()
+    LaunchedEffect(onboardingComplete) {
+        if (onboardingComplete && appData.shouldOffer()) tools.open(FileToolRequest.RestoreAppData)
+    }
     val queue = koinInject<AudioQueue>()
     val audio by queue.state.collectAsStateWithLifecycle()
     var nowPlayingOpen by rememberSaveable { mutableStateOf(false) }
@@ -204,6 +233,7 @@ internal fun MainScaffold(
             NotificationDestinations.UPDATE -> onUpdateRequested()
             NotificationDestinations.PLAYLISTS -> navController.navigate(Route.Playlists)
             NotificationDestinations.ASSISTANT -> navController.navigate(Route.Assistant())
+            NotificationDestinations.TALK -> navController.navigate(Route.Assistant(talk = true))
             NotificationDestinations.REMINDERS -> navController.navigate(Route.Reminders)
             NotificationDestinations.SEARCH -> navController.navigate(Route.Search())
             // The files screen asks where whatever was picked should go.
@@ -214,7 +244,7 @@ internal fun MainScaffold(
 
             NotificationDestinations.SCAN -> {
                 navController.navigate(Route.Files())
-                scanner?.scan(pendingShare::offer)
+                scanner?.scan { tools.open(FileToolRequest.TidyScan(it, null)) }
             }
 
             else -> Unit
@@ -391,3 +421,12 @@ private const val BAR_SLIDE_MS = 450
 
 private const val NAV_READY_TIMEOUT_MS = 5_000L
 private const val NAV_READY_POLL_MS = 50L
+
+private val LinkDownloads.Problem.textRes: StringResource
+    get() = when (this) {
+        LinkDownloads.Problem.BAD_LINK -> Res.string.link_bad
+        LinkDownloads.Problem.WEB_PAGE -> Res.string.link_page
+        LinkDownloads.Problem.REFUSED -> Res.string.link_refused
+        LinkDownloads.Problem.NO_SPACE -> Res.string.link_no_space
+        LinkDownloads.Problem.INTERRUPTED -> Res.string.link_interrupted
+    }

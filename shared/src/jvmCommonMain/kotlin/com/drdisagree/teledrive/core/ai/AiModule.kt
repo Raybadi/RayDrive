@@ -5,6 +5,7 @@ import com.drdisagree.teledrive.core.ai.tools.AutomationTools
 import com.drdisagree.teledrive.core.ai.tools.FileSelector
 import com.drdisagree.teledrive.core.ai.tools.IdBook
 import com.drdisagree.teledrive.core.ai.tools.LookTools
+import com.drdisagree.teledrive.core.ai.tools.MoreTools
 import com.drdisagree.teledrive.core.ai.tools.OrganizeTools
 import com.drdisagree.teledrive.core.ai.tools.PdfWorkTools
 import com.drdisagree.teledrive.core.search.SmartQueryParser
@@ -22,6 +23,8 @@ val aiModule = module {
     singleOf(::AppControlTools)
     singleOf(::AutomationTools)
     singleOf(::PdfWorkTools)
+    singleOf(::Transcriber)
+    singleOf(::MoreTools)
     singleOf(::ChatPhotos)
     singleOf(::ChatStore)
     single {
@@ -29,7 +32,7 @@ val aiModule = module {
             accounts = get(),
             clients = get(),
             appTools = get<LookTools>().all() + get<OrganizeTools>().all() +
-                    get<AutomationTools>().all() + get<PdfWorkTools>().all() + get<AppControlTools>().all(),
+                    get<AutomationTools>().all() + get<PdfWorkTools>().all() + get<MoreTools>().all() + get<AppControlTools>().all(),
             ids = get(),
             settings = get(),
             channels = get(),

@@ -67,6 +67,11 @@ class AssistantViewModel(
     /** What another screen wanted to ask; the user still sends it, so nothing costs money by surprise. */
     val prompt: String = route.prompt.orEmpty()
 
+    private var talk = route.talk
+
+    /** True once, so turning the phone does not start listening again. */
+    fun takeTalk(): Boolean = talk.also { talk = false }
+
     /** Null while a photo is not attached. */
     private val _photo = MutableStateFlow<ByteArray?>(null)
     val photo: StateFlow<ByteArray?> = _photo.asStateFlow()
@@ -81,7 +86,7 @@ class AssistantViewModel(
     val models: StateFlow<Map<AiProvider, List<String>>> = _models.asStateFlow()
 
     init {
-        if (route.prompt != null || route.fileId != null) session.newChat()
+        if (route.prompt != null || route.fileId != null || route.talk) session.newChat()
         route.chatId?.let(session::openChat)
         route.fileId?.let { id ->
             viewModelScope.launch { files.getFile(id)?.let { _file.value = it.id to it.name } }

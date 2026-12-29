@@ -18,6 +18,7 @@ import com.drdisagree.teledrive.core.telegram.ForegroundReconnector
 import com.drdisagree.teledrive.core.telegram.TelegramClient
 import com.drdisagree.teledrive.core.transfer.MaintenanceScheduler
 import com.drdisagree.teledrive.core.transfer.MediaStoreWatcher
+import com.drdisagree.teledrive.data.repository.AppDataBackup
 import com.drdisagree.teledrive.data.repository.FolderOwnershipRepair
 import com.drdisagree.teledrive.di.appModules
 import com.drdisagree.teledrive.domain.repository.FileRepository
@@ -68,6 +69,7 @@ class TeleDriveApplication : Application(), SingletonImageLoader.Factory {
     private val telegramClient: TelegramClient by inject()
 
     private val ruleRunner: RuleRunner by inject()
+    private val appDataBackup: AppDataBackup by inject()
 
     private val reminders: Reminders by inject()
 
@@ -95,6 +97,7 @@ class TeleDriveApplication : Application(), SingletonImageLoader.Factory {
         ).register(this)
         debugLogController.start(applicationScope, alwaysVerbose = BuildConfig.DEBUG)
         ruleRunner.start(applicationScope)
+        appDataBackup.start(applicationScope)
         assistantNotifier.start(this, applicationScope)
         applicationScope.launch {
             transferRepository.recoverOrphanedTransfers()
@@ -115,6 +118,7 @@ class TeleDriveApplication : Application(), SingletonImageLoader.Factory {
                 updateChecks = prefs.updateCheckEnabled
             )
             maintenanceScheduler.schedulePhotoText(prefs.readPhotoText)
+            maintenanceScheduler.schedulePhotoLabels(prefs.recognizePhotos)
             AppShortcuts.publish(this@TeleDriveApplication)
             settingsRepository.preferences
                 .map { it.appLockEnabled to it.storageChatId }

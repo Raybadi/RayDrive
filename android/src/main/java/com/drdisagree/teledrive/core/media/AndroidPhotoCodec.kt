@@ -6,7 +6,10 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Matrix
 import androidx.core.graphics.createBitmap
+import androidx.core.graphics.scale
 import androidx.exifinterface.media.ExifInterface
+import coil3.request.Options
+import com.drdisagree.teledrive.core.documents.GrayPhoto
 import com.drdisagree.teledrive.core.documents.JpegPhoto
 import com.drdisagree.teledrive.core.documents.PhotoCodec
 import java.io.ByteArrayOutputStream
@@ -29,6 +32,29 @@ class AndroidPhotoCodec : PhotoCodec {
         val flat = if (upright.hasAlpha()) onWhite(upright) else upright
         val bytes = ByteArrayOutputStream().also { flat.compress(Bitmap.CompressFormat.JPEG, QUALITY, it) }.toByteArray()
         return JpegPhoto(bytes, flat.width, flat.height)
+    }
+
+    override fun gray(file: File, maxSide: Int): GrayPhoto? {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(file.path, bounds)
+        val longest = maxOf(bounds.outWidth, bounds.outHeight)
+        if (longest <= 0) return null
+        val options = BitmapFactory.Options().apply {
+            inSampleSize = generateSequence(1) { it * 2 }.last { longest / it >= maxSide || it == 1 }
+        }
+        val raw = BitmapFactory.decodeFile(file.path, options) ?: return null
+        val scale = minOf(1f, maxSide.toFloat() / maxOf(raw.width, raw.height))
+        val small = if (scale < 1f) {
+            raw.scale((raw.width * scale).toInt().coerceAtLeast(1), (raw.height * scale).toInt().coerceAtLeast(1))
+        } else {
+            raw
+        }
+        val pixels = IntArray(small.width * small.height)
+        small.getPixels(pixels, 0, small.width, 0, 0, small.width, small.height)
+        val photo = GrayPhoto.of(small.width, small.height, pixels)
+        if (small !== raw) small.recycle()
+        raw.recycle()
+        return photo
     }
 
     private fun matrix(file: File, scale: Float): Matrix = Matrix().apply {

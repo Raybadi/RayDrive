@@ -27,11 +27,14 @@ internal fun ToolDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     canConfirm: Boolean = true,
-    dismissLabel: String = stringResource(Res.string.common_cancel),
+    /** Null leaves only the other button. */
+    dismissLabel: String? = stringResource(Res.string.common_cancel),
+    /** A tap beside the dialog or the back key. */
+    onOutside: () -> Unit = onDismiss,
     content: @Composable ColumnScope.() -> Unit
 ) {
     GlassAlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = onOutside,
         title = { Text(title) },
         text = {
             FocusRingHost {
@@ -49,9 +52,11 @@ internal fun ToolDialog(
                 }
             }
         },
-        dismissButton = {
-            FocusRingHost {
-                OutlinedButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(dismissLabel) }
+        dismissButton = dismissLabel?.let { label ->
+            {
+                FocusRingHost {
+                    OutlinedButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(label) }
+                }
             }
         }
     )

@@ -7,6 +7,26 @@ import com.drdisagree.teledrive.core.files.MimeTypes
 import com.drdisagree.teledrive.data.local.NameSortKey
 import com.drdisagree.teledrive.domain.model.FileCategory
 
+val MIGRATION_33_34 = object : Migration(33, 34) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL(
+            """CREATE TABLE IF NOT EXISTS photo_labels (
+                   fileId TEXT NOT NULL PRIMARY KEY,
+                   labels TEXT NOT NULL,
+                   readAt INTEGER NOT NULL
+               )"""
+        )
+        connection.execSQL(
+            """CREATE TABLE IF NOT EXISTS photo_looks (
+                   fileId TEXT NOT NULL PRIMARY KEY,
+                   hash INTEGER NOT NULL,
+                   sharpness REAL,
+                   readAt INTEGER NOT NULL
+               )"""
+        )
+    }
+}
+
 val MIGRATION_32_33 = object : Migration(32, 33) {
     override fun migrate(connection: SQLiteConnection) {
         connection.execSQL(

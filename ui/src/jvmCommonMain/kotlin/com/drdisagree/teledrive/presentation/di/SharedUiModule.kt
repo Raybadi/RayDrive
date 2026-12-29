@@ -7,6 +7,7 @@ import com.drdisagree.teledrive.presentation.assistant.AssistantViewModel
 import com.drdisagree.teledrive.presentation.automation.AutomationViewModel
 import com.drdisagree.teledrive.presentation.automation.BackupCheckViewModel
 import com.drdisagree.teledrive.presentation.channels.ChannelsViewModel
+import com.drdisagree.teledrive.presentation.cleanup.PhotoCleanupViewModel
 import com.drdisagree.teledrive.presentation.cloud.CloudAccountsViewModel
 import com.drdisagree.teledrive.presentation.cloud.CloudBrowserViewModel
 import com.drdisagree.teledrive.presentation.collection.CollectionViewModel
@@ -25,10 +26,14 @@ import com.drdisagree.teledrive.presentation.preview.PreviewContentResolver
 import com.drdisagree.teledrive.presentation.preview.PreviewLists
 import com.drdisagree.teledrive.presentation.preview.PreviewViewModel
 import com.drdisagree.teledrive.presentation.proxy.ProxyViewModel
+import com.drdisagree.teledrive.presentation.report.MonthlyReportViewModel
 import com.drdisagree.teledrive.presentation.search.SearchViewModel
+import com.drdisagree.teledrive.presentation.settings.AppDataViewModel
 import com.drdisagree.teledrive.presentation.settings.ExclusionsViewModel
 import com.drdisagree.teledrive.presentation.settings.SettingsViewModel
 import com.drdisagree.teledrive.presentation.tools.FileToolsViewModel
+import com.drdisagree.teledrive.presentation.tools.LinksViewModel
+import com.drdisagree.teledrive.presentation.tools.ScanViewModel
 import com.drdisagree.teledrive.presentation.transfers.TransfersViewModel
 import com.drdisagree.teledrive.presentation.trash.TrashViewModel
 import org.koin.core.module.dsl.singleOf
@@ -59,6 +64,11 @@ val sharedUiModule = module {
     viewModelOf(::AutomationViewModel)
     viewModelOf(::BackupCheckViewModel)
     viewModelOf(::PhotoMapViewModel)
+    viewModelOf(::PhotoCleanupViewModel)
+    viewModelOf(::MonthlyReportViewModel)
+    viewModelOf(::LinksViewModel)
+    viewModelOf(::ScanViewModel)
+    viewModelOf(::AppDataViewModel)
     viewModelOf(::PhotoEditorViewModel)
     viewModelOf(::SettingsViewModel)
     viewModelOf(::ExclusionsViewModel)
