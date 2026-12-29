@@ -1,0 +1,69 @@
+package com.drdisagree.teledrive.presentation.assistant
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.drdisagree.teledrive.core.ai.AiAccount
+import com.drdisagree.teledrive.core.ai.AiAccountStore
+import com.drdisagree.teledrive.core.ai.AiClients
+import com.drdisagree.teledrive.core.ai.AiException
+import com.drdisagree.teledrive.domain.repository.FileTextRepository
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+class AiSetupViewModel(
+    private val accounts: AiAccountStore,
+    private val clients: AiClients,
+    texts: FileTextRepository
+) : ViewModel() {
+
+    data class State(
+        val checking: Boolean = false,
+        /** Null until a key was accepted. */
+        val models: List<String>? = null,
+        val problem: AiException.Reason? = null
+    )
+
+    private val _state = MutableStateFlow(State())
+    val state: StateFlow<State> = _state.asStateFlow()
+
+    val account: StateFlow<AiAccount?> = accounts.observe()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    val readPhotos: StateFlow<Int> = texts.observeReadCount()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+
+    private var job: Job? = null
+
+    fun check(account: AiAccount) {
+        job?.cancel()
+        _state.value = State(checking = true)
+        job = viewModelScope.launch {
+            _state.value = try {
+                State(models = clients.of(account).models())
+            } catch (e: AiException) {
+                State(problem = e.reason)
+            }
+        }
+    }
+
+    fun reset() {
+        job?.cancel()
+        _state.value = State()
+    }
+
+    fun save(account: AiAccount) {
+        viewModelScope.launch { withContext(NonCancellable) { accounts.save(account) } }
+    }
+
+    fun remove() {
+        viewModelScope.launch { withContext(NonCancellable) { accounts.remove() } }
+    }
+}

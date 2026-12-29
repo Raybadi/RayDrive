@@ -86,6 +86,8 @@ import com.drdisagree.teledrive.presentation.components.rememberKeyboardCollecti
 import com.drdisagree.teledrive.presentation.home.components.BackupCard
 import com.drdisagree.teledrive.presentation.home.components.CollectionLinks
 import com.drdisagree.teledrive.presentation.home.components.FavoriteFolders
+import com.drdisagree.teledrive.presentation.home.components.HomeSearchBar
+import com.drdisagree.teledrive.presentation.home.components.Memories
 import com.drdisagree.teledrive.presentation.home.components.PendingSyncCard
 import com.drdisagree.teledrive.presentation.home.components.SectionHeader
 import com.drdisagree.teledrive.presentation.home.components.StorageCard
@@ -95,9 +97,6 @@ import com.drdisagree.teledrive.presentation.platform.LocalPlatformCapabilities
 import com.drdisagree.teledrive.presentation.preview.PreviewSequence
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.app_name
-import com.drdisagree.teledrive.resources.raydrive_logo
-import com.drdisagree.teledrive.resources.raydrive_wordmark
-import com.drdisagree.teledrive.resources.raydrive_wordmark_light
 import com.drdisagree.teledrive.resources.files_add_files
 import com.drdisagree.teledrive.resources.files_back_import_appear
 import com.drdisagree.teledrive.resources.files_nothing_here_yet
@@ -110,6 +109,10 @@ import com.drdisagree.teledrive.resources.home_section_favorites
 import com.drdisagree.teledrive.resources.home_section_recent
 import com.drdisagree.teledrive.resources.home_section_storage
 import com.drdisagree.teledrive.resources.home_see_all
+import com.drdisagree.teledrive.resources.memories_title
+import com.drdisagree.teledrive.resources.raydrive_logo
+import com.drdisagree.teledrive.resources.raydrive_wordmark
+import com.drdisagree.teledrive.resources.raydrive_wordmark_light
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -160,11 +163,15 @@ fun HomeScreen(
     onOpenSecuritySettings: () -> Unit,
     onOpenStorageAnalysis: () -> Unit,
     onOpenCloud: () -> Unit,
+    onOpenPlaylists: () -> Unit,
+    onOpenSearch: () -> Unit,
+    onOpenAssistant: () -> Unit,
     viewModel: HomeViewModel = koinViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val sections by viewModel.sections.collectAsStateWithLifecycle()
     var lastConnectionStatus by remember { mutableStateOf<ConnectionStatus?>(null) }
+    val memories by viewModel.memories.collectAsStateWithLifecycle()
     val scanning by viewModel.scanning.collectAsStateWithLifecycle()
     val pendingSync by viewModel.pendingSync.collectAsStateWithLifecycle()
     var shownSync by remember { mutableStateOf(pendingSync) }
@@ -307,6 +314,13 @@ fun HomeScreen(
                 ),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
+                item(key = "search") {
+                    HomeSearchBar(
+                        onSearch = onOpenSearch,
+                        onAskAssistant = onOpenAssistant,
+                        modifier = Modifier.animateItem().entrance(entrance, 0)
+                    )
+                }
                 if (state.missingPermissions.isNotEmpty()) {
                     item(key = "permissions") {
                         Column(Modifier.animateItem().entrance(entrance, 0)) {
@@ -343,6 +357,15 @@ fun HomeScreen(
                     item(key = "pending-sync") {
                         Column(Modifier.animateItem().entrance(entrance, 2)) {
                             PendingSyncCard(pending = shownSync, onSyncNow = viewModel::syncNow)
+                        }
+                    }
+                }
+                if (memories.isNotEmpty()) {
+                    item(key = "memories") {
+                        Column(Modifier.animateItem().entrance(entrance, 3)) {
+                            SectionHeader(stringResource(Res.string.memories_title))
+                            Spacer(Modifier.height(8.dp))
+                            Memories(memories, onOpen = { onOpenFile(it, viewModel.memorySequence()) })
                         }
                     }
                 }
@@ -463,7 +486,8 @@ fun HomeScreen(
                             onOpenCollection = onOpenCollection,
                             onOpenTransfers = onOpenTransfers,
                             onOpenTrash = onOpenTrash,
-                            onOpenCloud = onOpenCloud
+                            onOpenCloud = onOpenCloud,
+                            onOpenPlaylists = onOpenPlaylists
                         )
                     }
                 }

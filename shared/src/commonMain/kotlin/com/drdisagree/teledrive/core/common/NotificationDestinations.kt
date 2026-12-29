@@ -5,4 +5,9 @@ object NotificationDestinations {
     const val FILES = "files"
     const val NOTE = "note"
     const val UPDATE = "update"
+    const val PLAYLISTS = "playlists"
+    const val ASSISTANT = "assistant"
+    const val SEARCH = "search"
+    const val UPLOAD = "upload"
+    const val SCAN = "scan"
 }

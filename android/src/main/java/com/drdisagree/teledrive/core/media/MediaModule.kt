@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.core.media
 
+import com.drdisagree.teledrive.core.media.queue.AudioEngine
 import android.os.Build
 import androidx.media3.common.util.UnstableApi
 import coil3.ImageLoader
@@ -34,6 +35,7 @@ val mediaModule = module {
     singleOf(::AndroidChannelPhotoPreparer) bind ChannelPhotoPreparer::class
     singleOf(::AndroidMediaMetadataExtractor) bind MediaMetadataExtractor::class
     factoryOf(::TelegramDataSourceFactory)
+    single { ExoAudioEngine(androidContext(), get(), get()) } bind AudioEngine::class
     single<ThumbnailMemoryCache> { CoilThumbnailMemoryCache(get()) }
     single { PipController(androidContext()) }
 }

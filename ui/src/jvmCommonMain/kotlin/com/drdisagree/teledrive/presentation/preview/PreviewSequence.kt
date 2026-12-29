@@ -18,7 +18,9 @@ data class PreviewSequence(
     val showHidden: Boolean = false,
     val showArchived: Boolean = false,
     val sortField: FileSortField = FileSortField.NAME,
-    val sortDirection: SortDirection = SortDirection.ASCENDING
+    val sortDirection: SortDirection = SortDirection.ASCENDING,
+    /** From [PreviewLists]; the other fields are ignored when set. */
+    val listKey: String? = null
 ) {
 
     fun routeFor(fileId: String): Route.Preview = Route.Preview(
@@ -35,7 +37,8 @@ data class PreviewSequence(
         showHidden = showHidden,
         showArchived = showArchived,
         sortField = sortField.name,
-        sortDescending = sortDirection == SortDirection.DESCENDING
+        sortDescending = sortDirection == SortDirection.DESCENDING,
+        listKey = listKey
     )
 }
 

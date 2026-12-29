@@ -1,10 +1,8 @@
 package com.drdisagree.teledrive.presentation.scaffold
 
-import androidx.compose.runtime.saveable.rememberSaveable
-import com.drdisagree.teledrive.domain.model.StartPage
-import com.drdisagree.teledrive.presentation.navigation.TabSwitch
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
@@ -23,9 +21,13 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRail
@@ -39,6 +41,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,33 +50,44 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.window.core.layout.WindowSizeClass
+import com.drdisagree.teledrive.core.ai.AssistantSession
 import com.drdisagree.teledrive.core.common.NotificationDestinations
 import com.drdisagree.teledrive.core.files.PendingShare
+import com.drdisagree.teledrive.core.media.queue.AudioQueue
+import com.drdisagree.teledrive.domain.model.StartPage
+import com.drdisagree.teledrive.domain.repository.FileRepository
+import com.drdisagree.teledrive.presentation.DpRect
+import com.drdisagree.teledrive.presentation.components.enterFromSideOnly
 import com.drdisagree.teledrive.presentation.components.glass.LocalLiquidGlass
 import com.drdisagree.teledrive.presentation.components.glass.glassSource
 import com.drdisagree.teledrive.presentation.components.glass.rememberGlassBackdrop
-import com.drdisagree.teledrive.presentation.components.enterFromSideOnly
 import com.drdisagree.teledrive.presentation.files.fab.FilesFabHost
 import com.drdisagree.teledrive.presentation.files.fab.FilesFabState
 import com.drdisagree.teledrive.presentation.files.fab.LocalFilesFab
+import com.drdisagree.teledrive.presentation.navigateTopLevel
 import com.drdisagree.teledrive.presentation.navigation.AppNavHost
 import com.drdisagree.teledrive.presentation.navigation.BottomBarHeight
 import com.drdisagree.teledrive.presentation.navigation.LocalBottomBarHeight
 import com.drdisagree.teledrive.presentation.navigation.Route
+import com.drdisagree.teledrive.presentation.navigation.TabSwitch
 import com.drdisagree.teledrive.presentation.navigation.TopLevelDestination
+import com.drdisagree.teledrive.presentation.playlist.LocalMiniPlayerHeight
+import com.drdisagree.teledrive.presentation.playlist.MiniPlayer
+import com.drdisagree.teledrive.presentation.playlist.MiniPlayerHeight
+import com.drdisagree.teledrive.presentation.playlist.NowPlayingSheet
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.stringResource
-import com.drdisagree.teledrive.presentation.DpRect
-import com.drdisagree.teledrive.presentation.navigateTopLevel
+import org.koin.compose.koinInject
 
 @Composable
 internal fun MainScaffold(
@@ -124,6 +138,18 @@ internal fun MainScaffold(
         }
     }
 
+    val assistant = koinInject<AssistantSession>()
+    val files = koinInject<FileRepository>()
+    LaunchedEffect(assistant) {
+        assistant.destinations.collect { destination ->
+            val route = destination.route(files)
+            if (navController.currentBackStackEntry != null) navController.navigate(route) { launchSingleTop = true }
+        }
+    }
+    val queue = koinInject<AudioQueue>()
+    val audio by queue.state.collectAsStateWithLifecycle()
+    var nowPlayingOpen by rememberSaveable { mutableStateOf(false) }
+
     LaunchedEffect(onboardingComplete) {
         if (onboardingComplete) return@LaunchedEffect
         val graphReady = withTimeoutOrNull(NAV_READY_TIMEOUT_MS.milliseconds) {
@@ -155,6 +181,9 @@ internal fun MainScaffold(
             )
 
             NotificationDestinations.UPDATE -> onUpdateRequested()
+            NotificationDestinations.PLAYLISTS -> navController.navigate(Route.Playlists)
+            NotificationDestinations.ASSISTANT -> navController.navigate(Route.Assistant())
+            NotificationDestinations.SEARCH -> navController.navigate(Route.Search())
 
             else -> Unit
         }
@@ -210,8 +239,14 @@ internal fun MainScaffold(
         ) {
             val navBackdrop = if (LocalLiquidGlass.current) rememberGlassBackdrop() else null
             val filesFab = remember { FilesFabState() }
+            val onPlaylists = currentDestination?.hasRoute(Route.Playlists::class) == true ||
+                currentDestination?.hasRoute(Route.Playlist::class) == true
+            val miniPlayerShown = audio.current != null && (isTopLevel || onPlaylists)
+            val miniPlayerHeight = if (audio.current != null) MiniPlayerHeight else 0.dp
+            val barHeight = if (!useRail && isTopLevel) BottomBarHeight else 0.dp
             CompositionLocalProvider(
-                LocalBottomBarHeight provides if (showRail) 0.dp else BottomBarHeight,
+                LocalBottomBarHeight provides (if (showRail) 0.dp else BottomBarHeight) + miniPlayerHeight,
+                LocalMiniPlayerHeight provides miniPlayerHeight,
                 LocalFilesFab provides filesFab
             ) {
                 AppNavHost(
@@ -264,8 +299,23 @@ internal fun MainScaffold(
                     )
                 }
             }
+            val miniPlayerLift by animateDpAsState(if (barHeight > 0.dp) barHeight - 4.dp else 8.dp, label = "miniPlayer")
+            androidx.compose.animation.AnimatedVisibility(
+                visible = miniPlayerShown,
+                enter = slideInVertically { it } + fadeIn(),
+                exit = slideOutVertically { it } + fadeOut(),
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .windowInsetsPadding(WindowInsets.navigationBars)
+                    .padding(bottom = miniPlayerLift)
+            ) {
+                MiniPlayer(state = audio, queue = queue, onOpen = { nowPlayingOpen = true })
+            }
+            if (nowPlayingOpen) {
+                NowPlayingSheet(state = audio, queue = queue, onDismiss = { nowPlayingOpen = false })
+            }
             NoticeHost(
-                bottomInset = if (!useRail && isTopLevel) BottomBarHeight else 0.dp,
+                bottomInset = barHeight + if (miniPlayerShown) miniPlayerHeight else 0.dp,
                 backdrop = navBackdrop,
                 modifier = Modifier.align(Alignment.BottomCenter)
             )

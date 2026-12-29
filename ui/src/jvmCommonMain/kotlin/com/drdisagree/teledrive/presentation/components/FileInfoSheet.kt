@@ -1,5 +1,8 @@
 package com.drdisagree.teledrive.presentation.components
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import com.drdisagree.teledrive.presentation.tools.FileExtras
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -58,6 +61,7 @@ fun FileInfoSheet(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
                     .padding(horizontal = 24.dp, vertical = 8.dp)
             ) {
                 Text(
@@ -136,6 +140,8 @@ fun FileInfoSheet(
                         monospace = true
                     )
                 }
+
+                FileExtras(file.id)
 
                 Spacer(Modifier.height(24.dp))
             }

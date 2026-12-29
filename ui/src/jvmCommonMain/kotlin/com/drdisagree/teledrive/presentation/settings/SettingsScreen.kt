@@ -116,6 +116,7 @@ private val SECTION_GROUPS = listOf(
         SettingsSectionType.STORAGE
     ),
     listOf(
+        SettingsSectionType.ASSISTANT,
         SettingsSectionType.APPEARANCE,
         SettingsSectionType.PLAYBACK,
         SettingsSectionType.NOTIFICATIONS

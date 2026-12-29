@@ -1,0 +1,30 @@
+package com.drdisagree.teledrive.presentation.tools
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.koin.compose.viewmodel.koinViewModel
+
+/** Draws whichever tool dialog was asked for, above the screen that asked. */
+@Composable
+fun FileToolsHost(content: @Composable () -> Unit) {
+    val state = remember { FileToolsState() }
+    val viewModel = koinViewModel<FileToolsViewModel>()
+    val tags by viewModel.allTags.collectAsStateWithLifecycle()
+    val colors = remember(tags) { tags.associate { it.name.lowercase() to it.color } }
+    val copy = rememberTextCopier()
+
+    CompositionLocalProvider(LocalFileTools provides state, LocalTagColors provides colors) {
+        content()
+        when (val request = state.request) {
+            null -> Unit
+            is FileToolRequest.EditTags -> TagsDialog(request.fileIds, viewModel, state::close)
+            is FileToolRequest.RenameMany -> RenameManyDialog(request.fileIds, viewModel, state::close)
+            is FileToolRequest.AddToPlaylist -> AddToPlaylistDialog(request.fileIds, viewModel, state::close)
+            is FileToolRequest.ShareLink -> ShareLinkDialog(request.fileId, viewModel, copy, state::close)
+            FileToolRequest.PickSleepTimer -> SleepTimerDialog(viewModel.sleepTimer, state::close)
+        }
+    }
+}

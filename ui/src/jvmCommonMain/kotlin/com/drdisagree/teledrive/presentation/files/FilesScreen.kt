@@ -118,7 +118,7 @@ import com.drdisagree.teledrive.presentation.files.components.Breadcrumbs
 import com.drdisagree.teledrive.presentation.files.components.FilesContent
 import com.drdisagree.teledrive.presentation.files.fab.FilesFabBinding
 import com.drdisagree.teledrive.presentation.files.fab.LocalFilesFab
-import com.drdisagree.teledrive.presentation.navigation.FabBottomBarInset
+import com.drdisagree.teledrive.presentation.navigation.FabScaffoldInset
 import com.drdisagree.teledrive.presentation.navigation.LocalBottomBarInset
 import com.drdisagree.teledrive.presentation.platform.FileDropArea
 import com.drdisagree.teledrive.presentation.platform.LocalDeleteConsentLauncher
@@ -129,6 +129,7 @@ import com.drdisagree.teledrive.presentation.platform.LocalMultiFilePicker
 import com.drdisagree.teledrive.presentation.platform.LocalPlatformCapabilities
 import com.drdisagree.teledrive.presentation.platform.PickResult
 import com.drdisagree.teledrive.presentation.preview.PreviewSequence
+import com.drdisagree.teledrive.presentation.tools.fileToolActions
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.common_actions
 import com.drdisagree.teledrive.resources.common_add_favorites
@@ -326,6 +327,7 @@ fun FilesScreen(
                     icon = Icons.Filled.Archive
                 ) { viewModel.archiveSelected(true) }
             )
+            if (filesOnly) addAll(fileToolActions(state.selection, onUsed = viewModel::clearSelection))
         }
 
         val storage = buildList {
@@ -533,7 +535,7 @@ fun FilesScreen(
     val fabBinding = remember { FilesFabBinding() }
     val filesFab = LocalFilesFab.current
     val barLift by rememberUpdatedState(
-        if (LocalBottomBarInset.current > 0.dp) FabBottomBarInset else 0.dp
+        (LocalBottomBarInset.current - FabScaffoldInset).coerceAtLeast(0.dp)
     )
     val selectionHidesFab by rememberUpdatedState(state.selectionMode && !plainClick)
     LaunchedEffect(fabBinding) {

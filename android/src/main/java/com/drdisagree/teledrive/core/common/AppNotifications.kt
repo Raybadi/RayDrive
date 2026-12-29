@@ -152,6 +152,7 @@ class AppNotifications(
         const val DESTINATION_TRANSFERS = NotificationDestinations.TRANSFERS
         const val DESTINATION_FILES = NotificationDestinations.FILES
         const val DESTINATION_NOTE = NotificationDestinations.NOTE
+        const val DESTINATION_PLAYLISTS = NotificationDestinations.PLAYLISTS
         const val DESTINATION_UPDATE = NotificationDestinations.UPDATE
         private const val REQUEST_FAILURE = 1
         private const val REQUEST_BACKUP = 2

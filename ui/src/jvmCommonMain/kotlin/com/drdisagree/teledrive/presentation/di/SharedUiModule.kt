@@ -2,33 +2,40 @@ package com.drdisagree.teledrive.presentation.di
 
 import com.drdisagree.teledrive.presentation.AppViewModel
 import com.drdisagree.teledrive.presentation.analysis.StorageAnalysisViewModel
+import com.drdisagree.teledrive.presentation.assistant.AiSetupViewModel
+import com.drdisagree.teledrive.presentation.assistant.AssistantViewModel
 import com.drdisagree.teledrive.presentation.channels.ChannelsViewModel
 import com.drdisagree.teledrive.presentation.cloud.CloudAccountsViewModel
 import com.drdisagree.teledrive.presentation.cloud.CloudBrowserViewModel
 import com.drdisagree.teledrive.presentation.collection.CollectionViewModel
+import com.drdisagree.teledrive.presentation.common.UserNotices
 import com.drdisagree.teledrive.presentation.files.FileClipboard
 import com.drdisagree.teledrive.presentation.files.FilesViewModel
 import com.drdisagree.teledrive.presentation.gallery.GalleryViewModel
 import com.drdisagree.teledrive.presentation.home.HomeViewModel
-import com.drdisagree.teledrive.presentation.onboarding.OnboardingViewModel
 import com.drdisagree.teledrive.presentation.note.NoteEditorViewModel
+import com.drdisagree.teledrive.presentation.onboarding.OnboardingViewModel
+import com.drdisagree.teledrive.presentation.playlist.PlaylistViewModel
+import com.drdisagree.teledrive.presentation.playlist.PlaylistsViewModel
 import com.drdisagree.teledrive.presentation.preview.PreviewContentResolver
+import com.drdisagree.teledrive.presentation.preview.PreviewLists
 import com.drdisagree.teledrive.presentation.preview.PreviewViewModel
 import com.drdisagree.teledrive.presentation.proxy.ProxyViewModel
 import com.drdisagree.teledrive.presentation.search.SearchViewModel
 import com.drdisagree.teledrive.presentation.settings.ExclusionsViewModel
 import com.drdisagree.teledrive.presentation.settings.SettingsViewModel
+import com.drdisagree.teledrive.presentation.tools.FileToolsViewModel
 import com.drdisagree.teledrive.presentation.transfers.TransfersViewModel
 import com.drdisagree.teledrive.presentation.trash.TrashViewModel
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
-import com.drdisagree.teledrive.presentation.common.UserNotices
 
 val sharedUiModule = module {
     singleOf(::PreviewContentResolver)
     singleOf(::FileClipboard)
     single { UserNotices() }
+    single { PreviewLists() }
     viewModelOf(::AppViewModel)
     viewModelOf(::PreviewViewModel)
     viewModelOf(::ChannelsViewModel)
@@ -40,6 +47,11 @@ val sharedUiModule = module {
     viewModelOf(::NoteEditorViewModel)
     viewModelOf(::ProxyViewModel)
     viewModelOf(::SearchViewModel)
+    viewModelOf(::FileToolsViewModel)
+    viewModelOf(::PlaylistsViewModel)
+    viewModelOf(::PlaylistViewModel)
+    viewModelOf(::AssistantViewModel)
+    viewModelOf(::AiSetupViewModel)
     viewModelOf(::SettingsViewModel)
     viewModelOf(::ExclusionsViewModel)
     viewModelOf(::TransfersViewModel)

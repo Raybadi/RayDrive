@@ -15,6 +15,7 @@ import com.drdisagree.teledrive.data.local.dao.FolderDao
 import com.drdisagree.teledrive.data.repository.ActiveChannel
 import com.drdisagree.teledrive.domain.model.BackupTrigger
 import com.drdisagree.teledrive.domain.model.DriveChannel
+import com.drdisagree.teledrive.domain.model.DriveFile
 import com.drdisagree.teledrive.domain.model.PendingUploads
 import com.drdisagree.teledrive.domain.model.StorageSlice
 import com.drdisagree.teledrive.domain.model.TransferProgress
@@ -29,13 +30,15 @@ import com.drdisagree.teledrive.domain.repository.TelegramAuthRepository
 import com.drdisagree.teledrive.domain.repository.TransferRepository
 import com.drdisagree.teledrive.presentation.common.UiText
 import com.drdisagree.teledrive.presentation.common.toUiText
+import com.drdisagree.teledrive.presentation.preview.PreviewLists
+import com.drdisagree.teledrive.presentation.preview.PreviewSequence
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.home_backing_up_new_files
 import com.drdisagree.teledrive.resources.home_nothing_new_to_back_up
 import com.drdisagree.teledrive.resources.home_queued_files
 import com.drdisagree.teledrive.resources.home_removed_files
-import com.drdisagree.teledrive.resources.home_unavailable_files
 import com.drdisagree.teledrive.resources.home_switched_drive
+import com.drdisagree.teledrive.resources.home_unavailable_files
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -52,6 +55,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -73,7 +77,8 @@ class HomeViewModel(
     private val channelRepository: ChannelRepository,
     private val powerMonitor: PowerMonitor,
     private val folderDao: FolderDao,
-    private val publishScheduler: PublishScheduler
+    private val publishScheduler: PublishScheduler,
+    private val previewLists: PreviewLists
 ) : ViewModel() {
 
     private val missingPermissions = MutableStateFlow(permissionChecker.missingCritical())
@@ -263,6 +268,17 @@ class HomeViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PendingSync())
 
+    /** Photos taken on this day in earlier years. */
+    val memories: StateFlow<List<DriveFile>> = settingsRepository.preferences
+        .map { it.showMemories }
+        .distinctUntilChanged()
+        .flatMapLatest { shown ->
+            if (shown) fileRepository.observeMemories(System.currentTimeMillis(), MAX_MEMORIES) else flowOf(emptyList())
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    fun memorySequence(): PreviewSequence = previewLists.keep(memories.value.map { it.id })
+
     fun syncNow() = publishScheduler.kick()
 
     fun retryFailedTransfers() {
@@ -328,6 +344,7 @@ class HomeViewModel(
     }
 
     private companion object {
+        const val MAX_MEMORIES = 30
         const val COUNTS_DEBOUNCE_MS = 300L
         val firstConnectClaimed = AtomicBoolean(false)
     }

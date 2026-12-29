@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.presentation.components
 
+import com.drdisagree.teledrive.presentation.tools.TagDots
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -117,6 +118,10 @@ fun FileGridItem(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
                     )
+                    if (file.tags.isNotEmpty()) {
+                        Spacer(Modifier.width(4.dp))
+                        TagDots(file.tags)
+                    }
                     if (file.isFavorite && showFavorite) {
                         Spacer(Modifier.width(4.dp))
                         Icon(

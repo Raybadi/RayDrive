@@ -19,4 +19,4 @@ val LocalBottomBarHeight = compositionLocalOf { 0.dp }
 val BottomBarHeight: Dp = 88.dp
 
 /** Scaffold already parks a FAB above the system inset with its own margin. */
-val FabBottomBarInset: Dp = BottomBarHeight - 20.dp
+val FabScaffoldInset: Dp = 20.dp

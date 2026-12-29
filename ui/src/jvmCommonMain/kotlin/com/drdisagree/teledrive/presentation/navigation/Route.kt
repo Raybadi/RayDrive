@@ -44,14 +44,29 @@ sealed interface Route {
         val showHidden: Boolean = false,
         val showArchived: Boolean = false,
         val sortField: String? = null,
-        val sortDescending: Boolean = false
+        val sortDescending: Boolean = false,
+        val listKey: String? = null
     ) : Route
 
     @Serializable
     data object Transfers : Route
 
     @Serializable
-    data class Search(val category: String? = null, val folderId: String? = null) : Route
+    data class Search(
+        val category: String? = null,
+        val folderId: String? = null,
+        val text: String? = null
+    ) : Route
+
+    @Serializable
+    data class Assistant(val prompt: String? = null) : Route
+
+    @Serializable
+    data object Playlists : Route
+
+    /** No [id] stands for every audio file in the drive. */
+    @Serializable
+    data class Playlist(val id: String? = null) : Route
 
     @Serializable
     data object Trash : Route

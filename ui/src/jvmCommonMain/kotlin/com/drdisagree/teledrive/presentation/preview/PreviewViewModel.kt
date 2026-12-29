@@ -1,5 +1,7 @@
 package com.drdisagree.teledrive.presentation.preview
 
+import com.drdisagree.teledrive.core.media.queue.SleepTimer
+import com.drdisagree.teledrive.core.media.queue.AudioQueue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -71,7 +73,10 @@ class PreviewViewModel(
     private val mediaSourceFactory: MediaSourceFactory,
     private val localStreamServer: LocalStreamServer,
     private val notices: UserNotices,
-    private val playbackPositions: PlaybackPositionRepository
+    private val playbackPositions: PlaybackPositionRepository,
+    private val previewLists: PreviewLists,
+    private val audioQueue: AudioQueue,
+    val sleepTimer: SleepTimer
 ) : ViewModel() {
 
     private val route: Route.Preview = savedStateHandle.toRoute()
@@ -122,7 +127,9 @@ class PreviewViewModel(
                     SortDirection.ASCENDING
                 }
             )
-            val ids = fileRepository.fileIds(spec)
+            val ids = route.listKey?.let { key ->
+                previewLists.idsOf(key) ?: previewLists.specOf(key)?.let { fileRepository.fileIds(it) }.orEmpty()
+            } ?: fileRepository.fileIds(spec)
             val position = ids.indexOf(target.id)
             val files = if (position < 0) {
                 listOf(target)
@@ -154,6 +161,8 @@ class PreviewViewModel(
         val files = _uiState.value.files
         val index = files.indexOfFirst { it.id == fileId }
         if (index < 0) return
+        // A playlist and a video would otherwise talk over each other.
+        if (files[index].category == FileCategory.VIDEO || files[index].category == FileCategory.AUDIO) audioQueue.pause()
         val nearby = files.subList(
             (index - CONTENT_KEPT).coerceAtLeast(0),
             (index + CONTENT_KEPT + 1).coerceAtMost(files.size)

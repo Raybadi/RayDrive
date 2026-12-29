@@ -1,5 +1,8 @@
 package com.drdisagree.teledrive.desktop.di
 
+import com.drdisagree.teledrive.desktop.media.player.VlcAudioEngine
+import com.drdisagree.teledrive.core.media.queue.AudioEngine
+import com.drdisagree.teledrive.core.media.queue.audioQueueModule
 import com.drdisagree.teledrive.core.ai.aiModule
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
@@ -141,6 +144,7 @@ val desktopModule = module {
         transferEngineModule,
         cloudModule,
         aiModule,
+        audioQueueModule,
         sharedUiModule
     )
 
@@ -173,6 +177,7 @@ val desktopModule = module {
     singleOf(::DesktopDownloadWriter) bind DownloadWriter::class
     single { MediaStreamServer() }
     singleOf(::ExternalMediaPlayer)
+    singleOf(::VlcAudioEngine) bind AudioEngine::class
     singleOf(::DesktopFileImporter) bind FileImporter::class
     singleOf(::DesktopPendingShare) bind PendingShare::class
     singleOf(::DesktopLocalCopyDeleter) bind LocalCopyDeleter::class

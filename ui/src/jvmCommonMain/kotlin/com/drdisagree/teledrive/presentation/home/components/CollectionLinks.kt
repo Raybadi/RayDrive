@@ -1,6 +1,7 @@
 package com.drdisagree.teledrive.presentation.home.components
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.material.icons.filled.CloudQueue
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.SwapVert
@@ -19,6 +20,8 @@ import com.drdisagree.teledrive.resources.home_active_transfers
 import com.drdisagree.teledrive.resources.home_deleted_files_kept_removal
 import com.drdisagree.teledrive.resources.home_transfer_history
 import com.drdisagree.teledrive.resources.home_transfer_history_subtitle
+import com.drdisagree.teledrive.resources.playlists_subtitle
+import com.drdisagree.teledrive.resources.playlists_title
 import com.drdisagree.teledrive.resources.trash
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -32,7 +35,8 @@ internal fun CollectionLinks(
     onOpenCollection: (CollectionType) -> Unit,
     onOpenTransfers: () -> Unit,
     onOpenTrash: () -> Unit,
-    onOpenCloud: () -> Unit
+    onOpenCloud: () -> Unit,
+    onOpenPlaylists: () -> Unit
 ) {
     GroupedList(horizontalPadding = 0.dp) {
         CollectionType.entries.forEach { collection ->
@@ -59,6 +63,15 @@ internal fun CollectionLinks(
                     accent = accentTint(collection.ordinal + 1)
                 )
             }
+        }
+        add {
+            CollectionRow(
+                icon = Icons.AutoMirrored.Filled.QueueMusic,
+                title = stringResource(Res.string.playlists_title),
+                subtitle = stringResource(Res.string.playlists_subtitle),
+                onClick = onOpenPlaylists,
+                accent = accentTint(5)
+            )
         }
         add {
             CollectionRow(

@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.presentation.components
 
+import com.drdisagree.teledrive.presentation.tools.TagDots
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -102,6 +103,10 @@ fun FileListItem(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false)
                 )
+                if (file.tags.isNotEmpty()) {
+                    Spacer(Modifier.width(6.dp))
+                    TagDots(file.tags)
+                }
             }
             if (!compact) {
                 Text(

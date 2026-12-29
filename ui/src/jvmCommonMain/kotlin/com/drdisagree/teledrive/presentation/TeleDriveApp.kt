@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.presentation
 
+import com.drdisagree.teledrive.presentation.tools.FileToolsHost
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -145,7 +146,7 @@ fun TeleDriveApp(
 
                     state.locked -> LockScreen(onUnlocked = viewModel::unlock)
 
-                    else -> MainScaffold(
+                    else -> FileToolsHost { MainScaffold(
                         pendingShare = pendingShare,
                         onboardingComplete = state.onboardingComplete,
                         startPage = state.startPage,
@@ -153,7 +154,7 @@ fun TeleDriveApp(
                         onDestinationHandled = onDestinationHandled,
                         onUpdateRequested = { viewModel.checkForUpdate(force = true) },
                         driveMissing = viewModel.driveMissing
-                    )
+                    ) }
                 }
             }
             val brand = LocalBrandColors.current

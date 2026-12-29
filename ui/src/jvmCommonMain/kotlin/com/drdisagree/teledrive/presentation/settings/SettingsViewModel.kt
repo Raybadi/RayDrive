@@ -1,5 +1,7 @@
 package com.drdisagree.teledrive.presentation.settings
 
+import com.drdisagree.teledrive.core.ai.AiAccountStore
+import com.drdisagree.teledrive.core.settings.SettingsChanges
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.drdisagree.teledrive.core.cloud.CloudDrives
@@ -14,7 +16,6 @@ import com.drdisagree.teledrive.core.permissions.PermissionChecker
 import com.drdisagree.teledrive.core.power.PowerMonitor
 import com.drdisagree.teledrive.core.telegram.TelegramConnectionState
 import com.drdisagree.teledrive.core.telegram.TelegramUser
-import com.drdisagree.teledrive.core.transfer.BackupGate
 import com.drdisagree.teledrive.core.transfer.MaintenanceScheduler
 import com.drdisagree.teledrive.core.transfer.TransferScheduler
 import com.drdisagree.teledrive.core.update.UpdateChecker
@@ -95,7 +96,9 @@ class SettingsViewModel(
     private val networkMonitor: NetworkMonitor,
     private val powerMonitor: PowerMonitor,
     private val settingsFile: SettingsFile,
-    private val cloudDrives: CloudDrives
+    private val cloudDrives: CloudDrives,
+    private val settingsChanges: SettingsChanges,
+    private val aiAccounts: AiAccountStore
 ) : ViewModel() {
 
     private val user = MutableStateFlow<TelegramUser?>(null)
@@ -147,41 +150,8 @@ class SettingsViewModel(
     }
 
     fun update(transform: (UserPreferences) -> UserPreferences) {
-        viewModelScope.launch {
-            val previous = settingsRepository.preferences.first()
-            settingsRepository.update(transform)
-            val current = settingsRepository.preferences.first()
-            if (current.linkPreviews != previous.linkPreviews) {
-                cacheRepository.clearLinkThumbnails()
-            }
-            if (current.allowMeteredTransfers != previous.allowMeteredTransfers) {
-                transferScheduler.rekick(current.allowMeteredTransfers)
-            } else if (current.backupChargingOnly != previous.backupChargingOnly ||
-                current.backupWifiOnly != previous.backupWifiOnly
-            ) {
-                val hold = BackupGate.hold(
-                    current,
-                    networkMonitor.currentStatus(),
-                    powerMonitor.isCharging()
-                )
-                if (hold != null) transferRepository.requeueRunningBackups()
-                transferScheduler.kick(current.allowMeteredTransfers)
-            }
-            if (current.updateCheckEnabled != previous.updateCheckEnabled) {
-                maintenanceScheduler.scheduleUpdateCheck(current.updateCheckEnabled)
-            }
-            backupRepository.syncActiveSessionWithSelection()
-            if (current.scheduleKey() != previous.scheduleKey()) rescheduleWork()
-        }
+        viewModelScope.launch { settingsChanges.update(transform) }
     }
-
-    private fun UserPreferences.scheduleKey() = listOf(
-        autoBackupEnabled,
-        backupIntervalHours,
-        backupWifiOnly,
-        backupChargingOnly,
-        instantBackupEnabled
-    )
 
     private suspend fun scanForNewBackupWork() {
         when (val result = backupRepository.startBackup(BackupTrigger.MANUAL)) {
@@ -191,18 +161,6 @@ class SettingsViewModel(
 
             is AppResult.Failure -> Unit
         }
-    }
-
-    private suspend fun rescheduleWork() {
-        val prefs = settingsRepository.preferences.first()
-        maintenanceScheduler.scheduleAll(
-            backupEnabled = prefs.autoBackupEnabled && prefs.backupIntervalHours > 0,
-            backupIntervalHours = prefs.backupIntervalHours,
-            wifiOnly = prefs.backupWifiOnly,
-            chargingOnly = prefs.backupChargingOnly,
-            instantBackup = prefs.instantBackupEnabled,
-            updateChecks = prefs.updateCheckEnabled
-        )
     }
 
     private val activeDrive = settingsRepository.preferences
@@ -249,7 +207,7 @@ class SettingsViewModel(
             val chatId = settingsRepository.preferences.first().storageChatId ?: return@launch
             channelRepository.setBackupFolderPaused(chatId, path, paused)
             backupRepository.syncActiveSessionWithSelection()
-            rescheduleWork()
+            settingsChanges.reschedule()
             if (!paused) scanForNewBackupWork()
         }
     }
@@ -262,7 +220,7 @@ class SettingsViewModel(
             if (after == before) return@launch
             channelRepository.setBackupFolders(chatId, after)
             backupRepository.syncActiveSessionWithSelection()
-            rescheduleWork()
+            settingsChanges.reschedule()
             if ((after - before).isNotEmpty()) scanForNewBackupWork()
         }
     }
@@ -506,6 +464,7 @@ class SettingsViewModel(
                     is AppResult.Success -> {
                         withContext(NonCancellable) {
                             CloudProvider.entries.forEach { cloudDrives.disconnect(it) }
+                            aiAccounts.remove()
                             localDataWiper.wipe()
                             settingsRepository.clearTelegramCredentials()
                             settingsRepository.update {

@@ -3,6 +3,7 @@ package com.drdisagree.teledrive.presentation.settings.sections
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Animation
 import androidx.compose.material.icons.filled.Archive
+import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.BatterySaver
 import androidx.compose.material.icons.filled.BlurOn
 import androidx.compose.material.icons.filled.Brightness6
@@ -75,6 +76,8 @@ import com.drdisagree.teledrive.resources.settings_liquid_glass
 import com.drdisagree.teledrive.resources.settings_liquid_glass_battery_saver
 import com.drdisagree.teledrive.resources.settings_liquid_glass_battery_saver_summary
 import com.drdisagree.teledrive.resources.settings_liquid_glass_summary
+import com.drdisagree.teledrive.resources.settings_memories
+import com.drdisagree.teledrive.resources.settings_memories_text
 import com.drdisagree.teledrive.resources.settings_pure_black
 import com.drdisagree.teledrive.resources.settings_pure_black_summary
 import com.drdisagree.teledrive.resources.settings_recent_files
@@ -367,6 +370,15 @@ internal fun AppearanceSection(state: SettingsUiState, viewModel: SettingsViewMo
                 subtitle = stringResource(Res.string.settings_recent_files_subtitle),
                 checked = prefs.showRecentFiles,
                 onChange = { value -> viewModel.update { it.copy(showRecentFiles = value) } }
+            )
+        }
+        add {
+            SettingsSwitchRow(
+                icon = Icons.Filled.AutoStories,
+                title = stringResource(Res.string.settings_memories),
+                subtitle = stringResource(Res.string.settings_memories_text),
+                checked = prefs.showMemories,
+                onChange = { value -> viewModel.update { it.copy(showMemories = value) } }
             )
         }
         add {

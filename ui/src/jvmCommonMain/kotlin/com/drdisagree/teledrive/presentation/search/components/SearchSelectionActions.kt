@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.presentation.search.components
 
+import com.drdisagree.teledrive.presentation.tools.fileToolActions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DriveFileMove
 import androidx.compose.material.icons.filled.Archive
@@ -83,7 +84,7 @@ internal fun searchSelectionActions(
             ),
             icon = if (state.allSelectedArchived) Icons.Filled.Unarchive else Icons.Filled.Archive
         ) { viewModel.archiveSelected(!state.allSelectedArchived) }
-    )
+    ) + fileToolActions(state.selection, onUsed = viewModel::clearSelection)
     return buildList {
         if (folderId != null && !selectedFile.isArchived) {
             add(

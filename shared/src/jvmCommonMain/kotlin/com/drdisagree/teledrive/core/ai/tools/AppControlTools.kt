@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.core.ai.tools
 
+import com.drdisagree.teledrive.core.settings.SettingsChanges
 import com.drdisagree.teledrive.core.ai.AiAction
 import com.drdisagree.teledrive.core.ai.AiActionKind
 import com.drdisagree.teledrive.core.ai.AiDestination
@@ -35,6 +36,7 @@ class AppControlTools(
     private val channels: ChannelRepository,
     private val sync: SyncRepository,
     private val settings: SettingsRepository,
+    private val settingsChanges: SettingsChanges,
     private val clouds: CloudDrives,
     private val cloudClients: CloudClients,
     private val select: FileSelector
@@ -254,9 +256,9 @@ class AppControlTools(
         Prepared(
             AiAction(AiActionKind.SETTINGS, names = changes.map { (key, value) -> "$key: ${value.toString().trim('"')}" }), risk
         ) {
-            settings.update(wanted::applyTo)
+            settingsChanges.update(wanted::applyTo)
             ToolOutput("Changed.", undo = {
-                settings.update { prefs ->
+                settingsChanges.update { prefs ->
                     val reset = Json.parseToJsonElement(before.encode()).jsonObject.filterKeys { it in changes }
                     val now = Json.parseToJsonElement(PortableSettings.of(prefs).encode()).jsonObject
                     PortableSettings.decode(JsonObject(now + reset).toString())?.applyTo(prefs) ?: prefs
