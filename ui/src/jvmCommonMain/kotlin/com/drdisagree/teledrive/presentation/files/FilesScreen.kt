@@ -328,7 +328,7 @@ fun FilesScreen(
                     icon = Icons.Filled.Archive
                 ) { viewModel.archiveSelected(true) }
             )
-            if (filesOnly) addAll(fileToolActions(state.selection, onUsed = viewModel::clearSelection))
+            if (filesOnly) addAll(fileToolActions(state.selection, state.capabilities.anyPlayable, onUsed = viewModel::clearSelection))
         }
 
         val storage = buildList {

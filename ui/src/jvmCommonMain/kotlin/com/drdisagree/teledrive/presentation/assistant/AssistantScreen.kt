@@ -2,7 +2,6 @@ package com.drdisagree.teledrive.presentation.assistant
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,8 +27,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -40,12 +41,10 @@ import com.drdisagree.teledrive.core.ai.ChatItem
 import com.drdisagree.teledrive.core.ai.StepStatus
 import com.drdisagree.teledrive.presentation.common.add
 import com.drdisagree.teledrive.presentation.components.IconTooltip
-import com.drdisagree.teledrive.presentation.components.VerticalScrollbar
 import com.drdisagree.teledrive.presentation.components.glass.GlassScaffold
 import com.drdisagree.teledrive.presentation.components.glass.GlassToolbarItem
 import com.drdisagree.teledrive.presentation.components.glass.GlassToolbarTitle
 import com.drdisagree.teledrive.presentation.components.liftedTopAppBarColors
-import com.drdisagree.teledrive.presentation.components.rememberToolbarLift
 import com.drdisagree.teledrive.presentation.preview.PreviewSequence
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.ai_new_chat
@@ -69,7 +68,8 @@ fun AssistantScreen(
     var draft by rememberSaveable { mutableStateOf(viewModel.prompt) }
     var settingUp by rememberSaveable { mutableStateOf(false) }
     val listState = rememberLazyListState()
-    val lifted by rememberToolbarLift(listState)
+    // Upwards is forwards here.
+    val lifted by remember { derivedStateOf { listState.canScrollForward } }
 
     if (settingUp) AiSetupDialog(onDismiss = { settingUp = false })
 
@@ -82,10 +82,8 @@ fun AssistantScreen(
         draft = ""
     }
 
-    val rows = state.items.size + if (state.busy) 1 else 0
-    LaunchedEffect(rows, state.waiting?.id) {
-        if (rows > 0) listState.animateScrollToItem(rows - 1)
-    }
+    // The list runs upwards, so the newest item keeps its place while it grows.
+    LaunchedEffect(state.items.size, state.waiting?.id) { listState.animateScrollToItem(0) }
 
     GlassScaffold(
         modifier = Modifier.imePadding(),
@@ -155,9 +153,13 @@ fun AssistantScreen(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = padding.add(horizontal = 16.dp, top = 8.dp, bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                reverseLayout = true,
+                verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.Top)
             ) {
-                items(state.items, key = { it.id }) { item ->
+                if (state.busy && state.waiting == null) {
+                    item(key = "thinking") { Thinking(Modifier.animateItem()) }
+                }
+                items(state.items.asReversed(), key = { it.id }) { item ->
                     Box(Modifier.animateItem().fillMaxWidth()) {
                         when (item) {
                             is ChatItem.Question -> QuestionBubble(item.text)
@@ -177,14 +179,7 @@ fun AssistantScreen(
                         }
                     }
                 }
-                if (state.busy && state.waiting == null) {
-                    item(key = "thinking") { Thinking(Modifier.animateItem()) }
-                }
             }
-            VerticalScrollbar(
-                listState,
-                PaddingValues(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding())
-            )
         }
     }
 }

@@ -147,7 +147,10 @@ internal fun StepRow(step: ChatItem.Step, onUndo: () -> Unit) {
                 StepStatus.FAILED -> stringResource(Res.string.ai_failed)
                 StepStatus.DECLINED -> stringResource(Res.string.ai_declined)
                 StepStatus.UNDONE -> stringResource(Res.string.ai_undone)
-                else -> step.action.names.firstOrNull()?.takeIf { step.action.target == null } ?: step.action.target
+                else -> listOfNotNull(
+                    step.action.targetLabel(),
+                    step.action.names.joinToString().ifEmpty { null }
+                ).joinToString(" · ").ifEmpty { null }
             }
             note?.let {
                 Text(
@@ -205,9 +208,12 @@ internal fun ApprovalCard(action: AiAction, onAnswer: (Boolean) -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        action.target?.let {
+        action.targetLabel()?.let {
             Spacer(Modifier.height(4.dp))
-            Text(stringResource(Res.string.ai_target, it), style = MaterialTheme.typography.bodyMedium)
+            Text(
+                if (action.kind.goesSomewhere) stringResource(Res.string.ai_target, it) else it,
+                style = MaterialTheme.typography.bodyMedium
+            )
         }
         Spacer(Modifier.height(14.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -248,9 +254,10 @@ internal fun ProblemCard(item: ChatItem.Problem, onRetry: () -> Unit, onSetUp: (
     ) {
         Text(item.reason.label(item.detail), color = MaterialTheme.colorScheme.onErrorContainer)
         Row {
-            TextButton(onClick = onRetry) { Text(stringResource(Res.string.ai_retry)) }
+            val colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onErrorContainer)
+            TextButton(onClick = onRetry, colors = colors) { Text(stringResource(Res.string.ai_retry)) }
             if (item.reason in NEEDS_SETUP) {
-                TextButton(onClick = onSetUp) { Text(stringResource(Res.string.ai_setup)) }
+                TextButton(onClick = onSetUp, colors = colors) { Text(stringResource(Res.string.ai_setup)) }
             }
         }
     }

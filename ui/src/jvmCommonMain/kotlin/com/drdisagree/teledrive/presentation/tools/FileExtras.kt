@@ -44,7 +44,6 @@ import com.drdisagree.teledrive.resources.photo_text_title
 import com.drdisagree.teledrive.resources.share_link
 import com.drdisagree.teledrive.resources.share_link_action
 import com.drdisagree.teledrive.resources.tags_add
-import com.drdisagree.teledrive.resources.tags_title
 import com.drdisagree.teledrive.resources.versions_none
 import com.drdisagree.teledrive.resources.versions_not_ready
 import com.drdisagree.teledrive.resources.versions_restore
@@ -56,8 +55,25 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
-/** Tags, links, words in the photo and earlier versions, below the plain facts about a file. */
+/** The file's tags; any of them opens the picker. */
 @OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun FileTags(fileId: String) {
+    val viewModel = koinViewModel<FileToolsViewModel>()
+    val tools = LocalFileTools.current
+    val file by remember(fileId) { viewModel.observeFile(fileId) }.collectAsStateWithLifecycle(null)
+    val edit = { tools.open(FileToolRequest.EditTags(listOf(fileId))) }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        file?.tags.orEmpty().forEach { TagChip(it, onClick = edit) }
+        AssistChip(
+            onClick = edit,
+            label = { Text(stringResource(Res.string.tags_add)) },
+            leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(16.dp)) }
+        )
+    }
+}
+
+/** Links, words in the photo and earlier versions, below the plain facts about a file. */
 @Composable
 fun FileExtras(fileId: String) {
     val viewModel = koinViewModel<FileToolsViewModel>()
@@ -70,19 +86,6 @@ fun FileExtras(fileId: String) {
     val picker = LocalMultiFilePicker.current
     var restoring by remember { mutableStateOf<FileVersion?>(null) }
     val file = latest ?: return
-
-    HorizontalDivider(Modifier.padding(vertical = 12.dp))
-    Title(Res.string.tags_title)
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        file.tags.forEach { tag ->
-            TagChip(tag, onClick = { tools.open(FileToolRequest.EditTags(listOf(fileId))) })
-        }
-        AssistChip(
-            onClick = { tools.open(FileToolRequest.EditTags(listOf(fileId))) },
-            label = { Text(stringResource(Res.string.tags_add)) },
-            leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(16.dp)) }
-        )
-    }
 
     HorizontalDivider(Modifier.padding(vertical = 12.dp))
     Title(Res.string.share_link)

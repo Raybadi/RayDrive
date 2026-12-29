@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -65,7 +66,10 @@ internal fun NowPlayingSheet(state: AudioQueueState, queue: AudioQueue, onDismis
     val tools = LocalFileTools.current
     val sleepTimer = koinInject<SleepTimer>()
     var dragged by remember { mutableStateOf<Float?>(null) }
-    GlassModalBottomSheet(onDismissRequest = onDismiss) {
+    GlassModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ) {
         FocusRingHost {
             Column(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 32.dp),

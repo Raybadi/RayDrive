@@ -29,8 +29,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -109,6 +112,13 @@ fun SearchScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val results = viewModel.pagedResults.collectAsLazyPagingItems()
 
+    val focus = remember { FocusRequester() }
+    var focused by rememberSaveable { mutableStateOf(false) }
+    val remote = LocalPlatformCapabilities.current.usesRemoteControl
+    LaunchedEffect(Unit) {
+        if (viewModel.startsEmpty && !focused && !remote) focus.requestFocus()
+        focused = true
+    }
     val listState = rememberLazyListState()
     val lifted by rememberToolbarLift(listState)
     var showSelectionMenu by remember { mutableStateOf(false) }
@@ -235,7 +245,7 @@ fun SearchScreen(
                             val glass = LocalGlassBackdrop.current != null
                             GlassToolbarItem(contentPadding = PaddingValues(horizontal = 4.dp)) {
                                 OutlinedTextField(
-                                    value = state.query,
+                                    value = viewModel.queryText,
                                     onValueChange = viewModel::setQuery,
                                     placeholder = {
                                         Text(
@@ -255,9 +265,9 @@ fun SearchScreen(
                                     } else {
                                         OutlinedTextFieldDefaults.colors()
                                     },
-                                    modifier = Modifier.fillMaxWidth().dpadExit(),
+                                    modifier = Modifier.fillMaxWidth().focusRequester(focus).dpadExit(),
                                     trailingIcon = {
-                                        if (state.query.isNotEmpty()) Row {
+                                        if (viewModel.queryText.isNotEmpty()) Row {
                                             IconTooltip(label = stringResource(Res.string.ai_open)) {
                                                 IconButton(onClick = { onAskAssistant(state.query) }) {
                                                     Icon(

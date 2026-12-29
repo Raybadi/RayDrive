@@ -1,0 +1,44 @@
+# Memakai asisten AI
+
+Asisten memakai API key milikmu sendiri, jadi tidak ada kunci rahasia di repo ini. Kuncinya disimpan terenkripsi di perangkat, tidak ikut diekspor bersama pengaturan, dan terhapus saat kamu keluar dari akun. Biaya pemakaian ditagih oleh layanan AI yang kamu pilih.
+
+## Memasang API key
+
+1. Buka **Pengaturan > Asisten AI > Layanan AI**, lalu pilih layanan.
+2. Tekan **Ambil API key** dan buat kunci di situs layanan itu.
+3. Tempel kuncinya, tekan **Periksa API key**, lalu pilih model. Model kecil biasanya lebih murah. Pilih yang mendukung alat (*tools* atau *function calling*).
+
+| Layanan | Tempat membuat kunci |
+| :--- | :--- |
+| Claude (Anthropic) | https://platform.claude.com/settings/keys |
+| Gemini (Google) | https://aistudio.google.com/apikey |
+| OpenAI | https://platform.openai.com/api-keys |
+| OpenRouter | https://openrouter.ai/settings/keys |
+| Layanan lain | Alamat apa pun yang kompatibel dengan OpenAI, misalnya server di jaringan sendiri |
+
+Alamat harus memakai `https`. Alamat `http` hanya diterima untuk perangkat sendiri dan jaringan lokal.
+
+## Yang bisa diminta
+
+- **Mencari:** "foto pantai tahun lalu", "file terbesar", "duplikat"
+- **Merapikan:** membuat folder, memindah, menyalin, mengganti nama banyak file, memberi tag, menata per tahun atau per jenis
+- **Mengolah:** menulis dan mengubah catatan, membaca catatan, melihat pratinjau foto untuk memberi nama atau tag
+- **Menghapus dan memulihkan:** tempat sampah, hapus permanen, versi lama, salinan di perangkat
+- **Mengatur aplikasi:** cadangan, transfer, tema dan pengaturan lain, drive, daftar putar, Google Drive dan OneDrive, tautan berbagi
+
+## Batas yang dijaga aplikasi
+
+- Menghapus, mengosongkan sampah, membuat tautan publik, dan menghapus salinan di perangkat **selalu** meminta persetujuan. Daftar file di kartu persetujuan dibuat oleh aplikasi, bukan oleh AI.
+- Memindah, mengganti nama, dan memberi tag langsung dilakukan dan bisa **diurungkan**. Matikan **Langsung mengubah tanpa bertanya** kalau mau ditanya dulu.
+- Isi catatan dan pratinjau foto baru dikirim setelah kamu setuju, kecuali **Membaca isi file** dinyalakan.
+- File tersembunyi tidak pernah dikirim.
+
+## Yang dikirim ke layanan AI
+
+Permintaanmu, isi percakapan, serta nama, folder, ukuran, tanggal, dan tag file yang cocok. File aslinya tidak dikirim. Cara layanan menyimpan data itu mengikuti ketentuan layanan yang kamu pilih.
+
+## Tanpa API key
+
+Pencarian pintar berjalan di perangkat tanpa layanan AI. Contoh: `foto bulan lalu di atas 10 MB`, `video 2025`, `tag:liburan`, `pdf tahun ini`, `belum dicadangkan`.
+
+Di Android, tulisan di dalam foto bisa ikut dicari. Nyalakan **Baca teks dalam foto**. Pengenalannya memakai ML Kit dari Google dan berjalan di ponsel, jadi fotonya tidak dikirim. ML Kit dapat mengirim data pemakaian anonim ke Google.

@@ -320,7 +320,7 @@ fun GalleryScreen(
                     ) { viewModel.archiveSelected(true) }
                 )
             }
-            addAll(fileToolActions(state.selection, playable = false, onUsed = viewModel::clearSelection))
+            addAll(fileToolActions(state.selection, state.capabilities.anyPlayable, onUsed = viewModel::clearSelection))
         }
         val actions = buildList {
             if (state.selection.size == 1) {

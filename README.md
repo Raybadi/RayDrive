@@ -83,6 +83,36 @@
       Temukan file terbesar, ukuran tiap folder, dan file duplikat.
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>✨ Asisten AI</b><br /><br />
+      Suruh mencari, merapikan, menghapus, dan mengatur aplikasi dengan bahasa sehari-hari memakai API key sendiri. Lihat <a href="docs/AI_SETUP.md">panduan asisten</a>.
+    </td>
+    <td width="50%" valign="top">
+      <b>🔎 Pencarian Pintar</b><br /><br />
+      Ketik "foto bulan lalu di atas 10 MB". Paham tanggal, ukuran, jenis, tag, dan teks dalam foto (Android).
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>🏷️ Tag, Versi & Ganti Nama Massal</b><br /><br />
+      Beri tag warna, pulihkan versi lama, dan ganti nama banyak file sekaligus.
+    </td>
+    <td width="50%" valign="top">
+      <b>🎵 Daftar Putar & Kenangan</b><br /><br />
+      Putar audio berurutan dengan timer tidur, dan lihat foto dari tanggal yang sama di tahun lalu.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>🌐 Tautan Berbagi</b><br /><br />
+      Buat tautan publik lewat Google Drive atau OneDrive, dan tarik kembali kapan saja.
+    </td>
+    <td width="50%" valign="top">
+      <b>📷 Khusus Android</b><br /><br />
+      Pindai dokumen, widget, tombol cepat, dan buka file RayDrive dari aplikasi lain.
+    </td>
+  </tr>
 </table>
 
 ---

@@ -1,8 +1,5 @@
 package com.drdisagree.teledrive.presentation.components
 
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import com.drdisagree.teledrive.presentation.tools.FileExtras
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,17 +7,24 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import com.drdisagree.teledrive.domain.model.BackupState
+import com.drdisagree.teledrive.domain.model.DriveFile
+import com.drdisagree.teledrive.presentation.common.Formatters
 import com.drdisagree.teledrive.presentation.components.glass.GlassModalBottomSheet
+import com.drdisagree.teledrive.presentation.tools.FileExtras
+import com.drdisagree.teledrive.presentation.tools.FileTags
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.info_added
 import com.drdisagree.teledrive.resources.info_backup
@@ -43,10 +47,8 @@ import com.drdisagree.teledrive.resources.info_sha256
 import com.drdisagree.teledrive.resources.info_size
 import com.drdisagree.teledrive.resources.info_type
 import com.drdisagree.teledrive.resources.info_yes
-import com.drdisagree.teledrive.domain.model.BackupState
-import com.drdisagree.teledrive.domain.model.DriveFile
-import com.drdisagree.teledrive.presentation.common.Formatters
 import java.util.Locale
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,7 +58,10 @@ fun FileInfoSheet(
     folderPath: String? = null,
     onOpenFolder: (() -> Unit)? = null
 ) {
-    GlassModalBottomSheet(onDismissRequest = onDismiss) {
+    GlassModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ) {
         FocusRingHost {
             Column(
                 modifier = Modifier
@@ -68,7 +73,9 @@ fun FileInfoSheet(
                     text = file.name,
                     style = MaterialTheme.typography.titleLarge
                 )
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(8.dp))
+                FileTags(file.id)
+                Spacer(Modifier.height(8.dp))
 
                 InfoRow(stringResource(Res.string.info_size), Formatters.bytes(file.sizeBytes))
                 InfoRow(stringResource(Res.string.info_type), file.mimeType)

@@ -1,5 +1,8 @@
 package com.drdisagree.teledrive.presentation.search
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -82,6 +85,13 @@ class SearchViewModel(
 
     private val route = savedStateHandle.toRoute<Route.Search>()
     private val query = MutableStateFlow(route.text.orEmpty())
+
+    /** Written in the same frame as the key press; going through [uiState] would lose fast typing. */
+    var queryText by mutableStateOf(route.text.orEmpty())
+        private set
+
+    /** Nothing was asked for yet, so the keyboard may as well be open. */
+    val startsEmpty: Boolean = route.text == null && route.category == null
     private val filters = MutableStateFlow(
         SearchFilters(
             category = route.category
@@ -359,6 +369,7 @@ class SearchViewModel(
 
     fun setQuery(value: String) {
         if (query.value != value) clearSelection()
+        queryText = value
         query.update { value }
     }
 

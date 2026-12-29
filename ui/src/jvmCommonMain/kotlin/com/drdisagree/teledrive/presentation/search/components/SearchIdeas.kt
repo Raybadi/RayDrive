@@ -47,9 +47,10 @@ internal fun SearchIdeas(onUse: (String) -> Unit, onAskAssistant: () -> Unit, co
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(contentPadding)
-            .padding(24.dp),
+            .padding(horizontal = 24.dp, vertical = 40.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        // From the top, so the keyboard does not cover the examples.
+        verticalArrangement = Arrangement.Top
     ) {
         Text(
             stringResource(Res.string.search_ideas_title),

@@ -3,6 +3,7 @@ package com.drdisagree.teledrive.presentation.tools
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -88,6 +89,7 @@ internal fun TagsDialog(fileIds: List<String>, viewModel: FileToolsViewModel, on
                 }
                 editing = null
             },
+            suggested = null,
             onDelete = {
                 viewModel.deleteTag(tag.name)
                 chosen = chosen - tag.name
@@ -101,6 +103,7 @@ internal fun TagsDialog(fileIds: List<String>, viewModel: FileToolsViewModel, on
     if (creating) {
         TagEditDialog(
             tag = null,
+            suggested = TagColor.entries.firstOrNull { color -> known.none { it.color == color } },
             onSave = { name, color ->
                 creating = false
                 scope.launch {
@@ -129,24 +132,24 @@ internal fun TagsDialog(fileIds: List<String>, viewModel: FileToolsViewModel, on
         if (known.isEmpty()) {
             Text(stringResource(Res.string.tags_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        known.forEach { tag ->
-            val selected = chosen.any { it.equals(tag.name, ignoreCase = true) }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                TagChip(
-                    name = tag.name,
-                    selected = selected,
-                    onClick = {
-                        chosen = when {
-                            selected -> chosen.filterNot { it.equals(tag.name, ignoreCase = true) }.toSet()
-                            chosen.size < Tags.MAX_PER_FILE -> chosen + tag.name
-                            else -> chosen
+        Column {
+            known.forEach { tag ->
+                val selected = chosen.any { it.equals(tag.name, ignoreCase = true) }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) { TagChip(
+                        name = tag.name,
+                        selected = selected,
+                        onClick = {
+                            chosen = when {
+                                selected -> chosen.filterNot { it.equals(tag.name, ignoreCase = true) }.toSet()
+                                chosen.size < Tags.MAX_PER_FILE -> chosen + tag.name
+                                else -> chosen
+                            }
                         }
-                    },
-                    modifier = Modifier.weight(1f, fill = false)
-                )
-                Spacer(Modifier.weight(1f))
-                IconButton(onClick = { editing = tag }) {
-                    Icon(Icons.Filled.Edit, contentDescription = stringResource(Res.string.tags_edit))
+                    ) }
+                    IconButton(onClick = { editing = tag }) {
+                        Icon(Icons.Filled.Edit, contentDescription = stringResource(Res.string.tags_edit))
+                    }
                 }
             }
         }
@@ -169,6 +172,7 @@ internal fun TagsDialog(fileIds: List<String>, viewModel: FileToolsViewModel, on
 @Composable
 private fun TagEditDialog(
     tag: FileTag?,
+    suggested: TagColor?,
     onSave: (String, TagColor) -> Unit,
     onDelete: (() -> Unit)?,
     onDismiss: () -> Unit
@@ -177,7 +181,7 @@ private fun TagEditDialog(
     var picked by remember { mutableStateOf(tag?.color) }
     var confirmDelete by remember { mutableStateOf(false) }
     val clean = Tags.clean(name)
-    val color = picked ?: TagColor.forName(clean.orEmpty())
+    val color = picked ?: suggested ?: TagColor.forName(clean.orEmpty())
 
     if (confirmDelete && onDelete != null) {
         ConfirmDialog(

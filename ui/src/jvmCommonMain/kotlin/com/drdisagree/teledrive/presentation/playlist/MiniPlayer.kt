@@ -1,7 +1,5 @@
 package com.drdisagree.teledrive.presentation.playlist
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,14 +18,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.drdisagree.teledrive.core.media.queue.AudioQueue
@@ -49,16 +46,16 @@ internal val MiniPlayerHeight = 76.dp
 @Composable
 internal fun MiniPlayer(state: AudioQueueState, queue: AudioQueue, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val track = state.current ?: return
-    Column(
+    Surface(
+        onClick = onOpen,
+        shape = MaterialTheme.shapes.extraLarge,
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        shadowElevation = 6.dp,
         modifier = modifier
             .padding(horizontal = 12.dp)
             .widthIn(max = 560.dp)
             .fillMaxWidth()
-            .shadow(6.dp, MaterialTheme.shapes.extraLarge)
-            .clip(MaterialTheme.shapes.extraLarge)
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-            .clickable(role = Role.Button, onClick = onOpen)
-    ) {
+    ) { Column {
         Row(
             modifier = Modifier.padding(start = 10.dp, top = 8.dp, end = 4.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -104,7 +101,7 @@ internal fun MiniPlayer(state: AudioQueueState, queue: AudioQueue, onOpen: () ->
             modifier = Modifier.fillMaxWidth().height(3.dp),
             drawStopIndicator = {}
         )
-    }
+    } }
 }
 
 internal val AudioQueueState.fraction: Float

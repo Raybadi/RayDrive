@@ -1286,9 +1286,6 @@
         <item quantity="other">Sending %1$d files</item>
     </plurals>
     <string name="ai_title">Assistant</string>
-    <string name="ai_subtitle">Ask it to find, tidy or change anything in your drive</string>
-    <string name="ai_card_title">Ask RayDrive</string>
-    <string name="ai_card_hint">"Tidy my photos by year"</string>
     <string name="ai_input_hint">Type a request</string>
     <string name="ai_send">Send</string>
     <string name="ai_stop">Stop</string>
@@ -1411,7 +1408,6 @@
     <string name="playlists_title">Playlists</string>
     <string name="playlists_new">New playlist</string>
     <string name="playlists_name">Playlist name</string>
-    <string name="playlists_empty">No playlists yet</string>
     <string name="playlists_empty_text">Select audio files, then choose Add to playlist.</string>
     <string name="playlists_tracks">%1$d tracks</string>
     <string name="playlists_added">Added to %1$s</string>
@@ -1443,7 +1439,6 @@
     <string name="versions_split">Very large files keep no history.</string>
     <string name="versions_not_ready">Wait until this file is backed up first.</string>
     <string name="share_link">Share link</string>
-    <string name="share_link_create">Create a link with %1$s</string>
     <string name="share_link_title">Create a public link?</string>
     <string name="share_link_text">The file is copied to your %1$s and anyone with the link can open it until you take it back.</string>
     <string name="share_link_text_encrypted">This file is encrypted in Telegram. The shared copy is not.</string>
@@ -1462,21 +1457,16 @@
     <string name="search_example_2">large videos</string>
     <string name="search_example_3">pdf this year</string>
     <string name="search_example_4">not backed up</string>
-    <string name="search_ask_ai">Ask the assistant: "%1$s"</string>
     <string name="settings_smart_search">Smart search</string>
     <string name="settings_smart_search_text">Understands dates, sizes and kinds of file in everyday words</string>
     <string name="settings_photo_text">Read text in photos</string>
     <string name="settings_photo_text_text">Makes words in photos searchable. Everything happens on this device. %1$d photos read.</string>
     <string name="scan_document">Scan document</string>
     <string name="scan_unavailable">Scanning needs Google Play services on this phone.</string>
-    <string name="scan_saved">Scan saved and uploading</string>
     <string name="common_done">Done</string>
     <string name="common_delete">Delete</string>
-    <string name="ai_shot_none">No files left to show</string>
-    <string name="ai_act_count_names">%1$s</string>
     <string name="ai_target">To: %1$s</string>
     <string name="ai_more_names">and %1$d more</string>
-    <string name="ai_waiting">Waiting for your answer</string>
     <string name="ai_open">Ask the assistant</string>
     <string name="ai_setup_url_hint">https://example.com/v1</string>
     <string name="ai_setup_connect">Start</string>
@@ -1490,10 +1480,22 @@
     <string name="playlists_move_up">Move up</string>
     <string name="playlists_move_down">Move down</string>
     <string name="playlists_close">Close player</string>
-    <string name="playlists_now_playing">Now playing</string>
     <string name="playlists_empty_tracks">This playlist is empty</string>
     <string name="playlists_only_media">Only audio and video files can go in a playlist</string>
     <string name="playlists_track_menu">Track options</string>
     <string name="search_ideas_title">Search in your own words</string>
-    <string name="scan_name">Scan %1$s</string>
+    <string name="ai_target_root">Top of the drive</string>
+    <string name="rename_many_default">{date} {n}</string>
+    <string name="ai_do_start">Start</string>
+    <string name="ai_do_pause">Pause</string>
+    <string name="ai_do_resume">Resume</string>
+    <string name="ai_do_cancel">Cancel</string>
+    <string name="ai_do_refresh">Refresh</string>
+    <string name="ai_do_retry">Retry failed</string>
+    <string name="ai_do_clear">Clear finished</string>
+    <string name="ai_mark_favorite">Favorite</string>
+    <string name="ai_mark_archived">Archived</string>
+    <string name="ai_mark_hidden">Hidden</string>
+    <string name="ai_mark_offline">Available offline</string>
+    <string name="ai_mark_off">%1$s: off</string>
 </resources>

@@ -22,6 +22,7 @@ import com.drdisagree.teledrive.domain.model.DriveFile
 import com.drdisagree.teledrive.presentation.components.dpadExit
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.common_rename
+import com.drdisagree.teledrive.resources.rename_many_default
 import com.drdisagree.teledrive.resources.rename_many_find
 import com.drdisagree.teledrive.resources.rename_many_none
 import com.drdisagree.teledrive.resources.rename_many_pattern
@@ -42,7 +43,8 @@ internal fun RenameManyDialog(fileIds: List<String>, viewModel: FileToolsViewMod
     var files by remember { mutableStateOf<List<DriveFile>>(emptyList()) }
     LaunchedEffect(fileIds) { files = viewModel.filesOf(fileIds) }
     var replacing by remember { mutableStateOf(false) }
-    var pattern by remember { mutableStateOf("{date} {n}") }
+    val usual = stringResource(Res.string.rename_many_default)
+    var pattern by remember { mutableStateOf(usual) }
     var start by remember { mutableStateOf("1") }
     var find by remember { mutableStateOf("") }
     var with by remember { mutableStateOf("") }

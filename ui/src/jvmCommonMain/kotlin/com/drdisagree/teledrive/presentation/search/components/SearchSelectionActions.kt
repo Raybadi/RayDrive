@@ -84,7 +84,7 @@ internal fun searchSelectionActions(
             ),
             icon = if (state.allSelectedArchived) Icons.Filled.Unarchive else Icons.Filled.Archive
         ) { viewModel.archiveSelected(!state.allSelectedArchived) }
-    ) + fileToolActions(state.selection, onUsed = viewModel::clearSelection)
+    ) + fileToolActions(state.selection, state.capabilities.anyPlayable, onUsed = viewModel::clearSelection)
     return buildList {
         if (folderId != null && !selectedFile.isArchived) {
             add(

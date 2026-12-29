@@ -1280,9 +1280,6 @@
         <item quantity="other">Mengirim %1$d file</item>
     </plurals>
     <string name="ai_title">Asisten</string>
-    <string name="ai_subtitle">Minta apa saja: cari, rapikan, atau ubah isi drive</string>
-    <string name="ai_card_title">Tanya RayDrive</string>
-    <string name="ai_card_hint">"Rapikan fotoku per tahun"</string>
     <string name="ai_input_hint">Ketik permintaan</string>
     <string name="ai_send">Kirim</string>
     <string name="ai_stop">Hentikan</string>
@@ -1405,7 +1402,6 @@
     <string name="playlists_title">Daftar putar</string>
     <string name="playlists_new">Daftar putar baru</string>
     <string name="playlists_name">Nama daftar putar</string>
-    <string name="playlists_empty">Belum ada daftar putar</string>
     <string name="playlists_empty_text">Pilih file audio, lalu ketuk Tambah ke daftar putar.</string>
     <string name="playlists_tracks">%1$d lagu</string>
     <string name="playlists_added">Ditambahkan ke %1$s</string>
@@ -1437,7 +1433,6 @@
     <string name="versions_split">File sangat besar tidak punya riwayat versi.</string>
     <string name="versions_not_ready">Tunggu sampai file ini selesai dicadangkan.</string>
     <string name="share_link">Tautan berbagi</string>
-    <string name="share_link_create">Buat tautan lewat %1$s</string>
     <string name="share_link_title">Buat tautan publik?</string>
     <string name="share_link_text">File disalin ke %1$s milikmu, dan siapa pun yang punya tautannya bisa membukanya sampai kamu mencabutnya.</string>
     <string name="share_link_text_encrypted">File ini terenkripsi di Telegram, tetapi salinan yang dibagikan tidak.</string>
@@ -1456,21 +1451,16 @@
     <string name="search_example_2">video lebih dari 100 MB</string>
     <string name="search_example_3">pdf tahun ini</string>
     <string name="search_example_4">belum dicadangkan</string>
-    <string name="search_ask_ai">Tanya asisten: "%1$s"</string>
     <string name="settings_smart_search">Pencarian pintar</string>
     <string name="settings_smart_search_text">Memahami tanggal, ukuran, dan jenis file dari kata sehari-hari</string>
     <string name="settings_photo_text">Baca teks dalam foto</string>
     <string name="settings_photo_text_text">Kata di dalam foto jadi bisa dicari. Semua diproses di perangkat ini. %1$d foto sudah dibaca.</string>
     <string name="scan_document">Pindai dokumen</string>
     <string name="scan_unavailable">Pemindaian memerlukan layanan Google Play di HP ini.</string>
-    <string name="scan_saved">Hasil pindai tersimpan dan sedang diunggah</string>
     <string name="common_done">Selesai</string>
     <string name="common_delete">Hapus</string>
-    <string name="ai_shot_none">Tidak ada file untuk ditampilkan</string>
-    <string name="ai_act_count_names">%1$s</string>
     <string name="ai_target">Tujuan: %1$s</string>
     <string name="ai_more_names">dan %1$d lainnya</string>
-    <string name="ai_waiting">Menunggu jawabanmu</string>
     <string name="ai_open">Tanya asisten</string>
     <string name="ai_setup_url_hint">https://contoh.com/v1</string>
     <string name="ai_setup_connect">Mulai</string>
@@ -1484,10 +1474,22 @@
     <string name="playlists_move_up">Naikkan</string>
     <string name="playlists_move_down">Turunkan</string>
     <string name="playlists_close">Tutup pemutar</string>
-    <string name="playlists_now_playing">Sedang diputar</string>
     <string name="playlists_empty_tracks">Daftar putar ini kosong</string>
     <string name="playlists_only_media">Hanya file audio dan video yang bisa masuk daftar putar</string>
     <string name="playlists_track_menu">Opsi lagu</string>
     <string name="search_ideas_title">Cari dengan kata-katamu sendiri</string>
-    <string name="scan_name">Pindaian %1$s</string>
+    <string name="ai_target_root">Paling atas drive</string>
+    <string name="rename_many_default">{tanggal} {n}</string>
+    <string name="ai_do_start">Mulai</string>
+    <string name="ai_do_pause">Jeda</string>
+    <string name="ai_do_resume">Lanjutkan</string>
+    <string name="ai_do_cancel">Batalkan</string>
+    <string name="ai_do_refresh">Segarkan</string>
+    <string name="ai_do_retry">Ulangi yang gagal</string>
+    <string name="ai_do_clear">Bersihkan yang selesai</string>
+    <string name="ai_mark_favorite">Favorit</string>
+    <string name="ai_mark_archived">Diarsipkan</string>
+    <string name="ai_mark_hidden">Tersembunyi</string>
+    <string name="ai_mark_offline">Tersedia offline</string>
+    <string name="ai_mark_off">%1$s: dilepas</string>
 </resources>

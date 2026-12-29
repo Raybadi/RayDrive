@@ -1,9 +1,12 @@
 package com.drdisagree.teledrive.presentation.assistant
 
 import androidx.compose.runtime.Composable
+import com.drdisagree.teledrive.core.ai.AiAction
 import com.drdisagree.teledrive.core.ai.AiActionKind
 import com.drdisagree.teledrive.core.ai.AiException
 import com.drdisagree.teledrive.domain.model.AiProvider
+import com.drdisagree.teledrive.domain.model.CloudProvider
+import com.drdisagree.teledrive.presentation.cloud.titleRes
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.ai_act_back_up
 import com.drdisagree.teledrive.resources.ai_act_browse
@@ -38,6 +41,13 @@ import com.drdisagree.teledrive.resources.ai_act_undo
 import com.drdisagree.teledrive.resources.ai_act_unshare
 import com.drdisagree.teledrive.resources.ai_act_view_photos
 import com.drdisagree.teledrive.resources.ai_act_write_note
+import com.drdisagree.teledrive.resources.ai_do_cancel
+import com.drdisagree.teledrive.resources.ai_do_clear
+import com.drdisagree.teledrive.resources.ai_do_pause
+import com.drdisagree.teledrive.resources.ai_do_refresh
+import com.drdisagree.teledrive.resources.ai_do_resume
+import com.drdisagree.teledrive.resources.ai_do_retry
+import com.drdisagree.teledrive.resources.ai_do_start
 import com.drdisagree.teledrive.resources.ai_error_address
 import com.drdisagree.teledrive.resources.ai_error_credit
 import com.drdisagree.teledrive.resources.ai_error_key
@@ -47,12 +57,18 @@ import com.drdisagree.teledrive.resources.ai_error_network
 import com.drdisagree.teledrive.resources.ai_error_other
 import com.drdisagree.teledrive.resources.ai_error_rate
 import com.drdisagree.teledrive.resources.ai_error_refused
+import com.drdisagree.teledrive.resources.ai_mark_archived
+import com.drdisagree.teledrive.resources.ai_mark_favorite
+import com.drdisagree.teledrive.resources.ai_mark_hidden
+import com.drdisagree.teledrive.resources.ai_mark_off
+import com.drdisagree.teledrive.resources.ai_mark_offline
 import com.drdisagree.teledrive.resources.ai_provider_claude
 import com.drdisagree.teledrive.resources.ai_provider_custom
 import com.drdisagree.teledrive.resources.ai_provider_gemini
 import com.drdisagree.teledrive.resources.ai_provider_openai
 import com.drdisagree.teledrive.resources.ai_provider_openrouter
 import com.drdisagree.teledrive.resources.ai_setup_needed
+import com.drdisagree.teledrive.resources.ai_target_root
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -123,5 +139,50 @@ internal val AiActionKind.serious: Boolean
         AiActionKind.DELETE_FOREVER,
         AiActionKind.EMPTY_TRASH,
         AiActionKind.FREE_SPACE,
+        AiActionKind.SHARE_LINK
+    )
+
+/** How the tools name the top level of the drive. */
+private const val TOP = "/"
+
+private val Words = mapOf(
+    "start" to Res.string.ai_do_start,
+    "pause" to Res.string.ai_do_pause,
+    "pause_all" to Res.string.ai_do_pause,
+    "resume" to Res.string.ai_do_resume,
+    "resume_all" to Res.string.ai_do_resume,
+    "cancel" to Res.string.ai_do_cancel,
+    "cancel_all" to Res.string.ai_do_cancel,
+    "refresh" to Res.string.ai_do_refresh,
+    "retry_failed" to Res.string.ai_do_retry,
+    "clear_finished" to Res.string.ai_do_clear,
+    "favorite" to Res.string.ai_mark_favorite,
+    "archived" to Res.string.ai_mark_archived,
+    "hidden" to Res.string.ai_mark_hidden,
+    "offline" to Res.string.ai_mark_offline
+)
+
+/** The tools speak in fixed words; this is what a person should read instead. */
+@Composable
+internal fun AiAction.targetLabel(): String? {
+    val raw = target ?: return null
+    CloudProvider.entries.firstOrNull { it.name == raw }?.let { return stringResource(it.titleRes) }
+    return when (kind) {
+        AiActionKind.MARK -> Words[raw.removePrefix("-")]?.let { word ->
+            if (raw.startsWith("-")) stringResource(Res.string.ai_mark_off, stringResource(word)) else stringResource(word)
+        }
+
+        AiActionKind.BACK_UP, AiActionKind.TRANSFERS -> Words[raw]?.let { stringResource(it) }
+        else -> if (raw == TOP) stringResource(Res.string.ai_target_root) else raw
+    }
+}
+
+/** Whether the target is a place things go to, and not a value. */
+internal val AiActionKind.goesSomewhere: Boolean
+    get() = this in setOf(
+        AiActionKind.MOVE,
+        AiActionKind.COPY,
+        AiActionKind.ORGANIZE,
+        AiActionKind.CLOUD_COPY,
         AiActionKind.SHARE_LINK
     )
