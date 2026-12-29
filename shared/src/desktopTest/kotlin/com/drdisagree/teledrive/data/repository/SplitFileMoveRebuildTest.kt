@@ -107,7 +107,10 @@ class SplitFileMoveRebuildTest {
         filePartDao = database.filePartDao(),
         activeChannel = harness.activeChannel,
         transferRepository = unused<TransferRepository>(),
-        tombstoneDao = database.folderTombstoneDao()
+        tombstoneDao = database.folderTombstoneDao(),
+        fileVersionDao = harness.database.fileVersionDao(),
+        fileTextDao = harness.database.fileTextDao(),
+        playlistDao = harness.database.playlistDao()
     )
 
     private suspend fun uploadedUnderOldSub(withFolderId: Boolean = false) {

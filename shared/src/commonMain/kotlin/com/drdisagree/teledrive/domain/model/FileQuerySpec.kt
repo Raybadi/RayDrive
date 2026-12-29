@@ -8,6 +8,7 @@ data class FileQuerySpec(
     val categories: List<FileCategory> = emptyList(),
     val nameQuery: String? = null,
     val extension: String? = null,
+    val content: ContentFilter? = null,
     val minSizeBytes: Long? = null,
     val maxSizeBytes: Long? = null,
     val modifiedAfter: Long? = null,

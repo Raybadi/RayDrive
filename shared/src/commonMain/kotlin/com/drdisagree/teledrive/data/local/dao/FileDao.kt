@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.data.local.dao
 
+import com.drdisagree.teledrive.data.local.entity.FileTextEntity
 import androidx.paging.PagingSource
 import androidx.room.Dao
 import androidx.room.Insert
@@ -102,7 +103,7 @@ interface FileDao {
         chatId: Long?
     ): List<FileEntity>
 
-    @RawQuery(observedEntities = [FileEntity::class, FolderEntity::class])
+    @RawQuery(observedEntities = [FileEntity::class, FolderEntity::class, FileTextEntity::class])
     fun pagingSource(query: RoomRawQuery): PagingSource<Int, FileEntity>
 
     @RawQuery(observedEntities = [FileEntity::class, FolderEntity::class])
@@ -114,8 +115,25 @@ interface FileDao {
     @RawQuery(observedEntities = [FileEntity::class, FolderEntity::class])
     fun observeMediaAlbums(query: RoomRawQuery): Flow<List<AlbumSummary>>
 
-    @RawQuery(observedEntities = [FileEntity::class, FolderEntity::class])
+    @RawQuery(observedEntities = [FileEntity::class, FolderEntity::class, FileTextEntity::class])
     fun observeList(query: RoomRawQuery): Flow<List<FileEntity>>
+
+    /** Photos and videos taken on this day of the year in earlier years, newest year first. */
+    @Query(
+        """WITH RECURSIVE $HIDDEN_TREE, $ARCHIVED_TREE
+           SELECT * FROM files
+           WHERE trashedAt IS NULL AND chatId IS :chatId AND isHidden = 0 AND isArchived = 0
+             AND category IN ('IMAGE', 'VIDEO')
+             AND strftime('%m-%d', createdAt / 1000, 'unixepoch', 'localtime') = :monthDay
+             AND createdAt < :before
+             AND (folderId IS NULL OR folderId NOT IN (SELECT id FROM hidden_folders))
+             AND (folderId IS NULL OR folderId NOT IN (SELECT id FROM archived_folders))
+           ORDER BY createdAt DESC, id ASC LIMIT :limit"""
+    )
+    fun observeOnThisDay(monthDay: String, before: Long, limit: Int, chatId: Long?): Flow<List<FileEntity>>
+
+    @RawQuery
+    suspend fun list(query: RoomRawQuery): List<FileEntity>
 
     @RawQuery
     suspend fun idList(query: RoomRawQuery): List<String>

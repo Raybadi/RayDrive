@@ -1,5 +1,8 @@
 package com.drdisagree.teledrive.data.repository
 
+import com.drdisagree.teledrive.data.local.dao.PlaylistDao
+import com.drdisagree.teledrive.data.local.dao.FileTextDao
+import com.drdisagree.teledrive.data.local.dao.FileVersionDao
 import com.drdisagree.teledrive.core.common.AppError
 import com.drdisagree.teledrive.core.common.AppResult
 import com.drdisagree.teledrive.core.common.SafeLog
@@ -44,7 +47,10 @@ class TrashRepositoryImpl(
     private val filePartDao: FilePartDao,
     private val activeChannel: ActiveChannel,
     private val transferRepository: TransferRepository,
-    private val tombstoneDao: FolderTombstoneDao
+    private val tombstoneDao: FolderTombstoneDao,
+    private val fileVersionDao: FileVersionDao,
+    private val fileTextDao: FileTextDao,
+    private val playlistDao: PlaylistDao
 ) : TrashRepository {
 
     override fun observeTrash(): Flow<List<TrashItem>> =
@@ -184,6 +190,7 @@ class TrashRepositoryImpl(
 
         val parts = ids.chunked(SQL_BATCH).flatMap { filePartDao.partsOfAll(it) }
         val sharedIcons = iconsKeptElsewhere(entities)
+        val versions = ids.chunked(SQL_BATCH).flatMap { fileVersionDao.ofAll(it) }
         val remoteByChat = (
                 entities
                     .filter { it.chatId != null && it.messageId != null }
@@ -191,6 +198,7 @@ class TrashRepositoryImpl(
                         parts
                             .filter { it.chatId != null && it.messageId != null }
                             .map { it.chatId!! to it.messageId!! } +
+                        versions.map { it.chatId to it.messageId } +
                         entities
                             .filter { it.chatId != null && it.iconFileId != null }
                             .filter { it.iconFileId !in sharedIcons }
@@ -237,6 +245,9 @@ class TrashRepositoryImpl(
         ids.chunked(SQL_BATCH).forEach { chunk ->
             backupDao.deleteRecordsForFiles(chunk)
             filePartDao.deleteFor(chunk)
+            fileVersionDao.deleteOf(chunk)
+            fileTextDao.deleteOf(chunk)
+            playlistDao.forgetFiles(chunk)
             fileDao.deleteByIds(chunk)
         }
         for ((chatId, messageIds) in remoteByChat) {

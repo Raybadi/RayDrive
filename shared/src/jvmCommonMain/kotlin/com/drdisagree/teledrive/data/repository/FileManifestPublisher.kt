@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.data.repository
 
+import com.drdisagree.teledrive.domain.model.Tags
 import com.drdisagree.teledrive.core.common.AppError
 import com.drdisagree.teledrive.core.common.AppResult
 import com.drdisagree.teledrive.core.common.SafeLog
@@ -28,7 +29,13 @@ class FileManifestPublisher(
     suspend fun publish(entity: FileEntity, manifest: RemoteFileManifest): AppResult<Unit> {
         val chatId = entity.chatId ?: return AppResult.Success(Unit)
         val messageId = entity.messageId ?: return AppResult.Success(Unit)
-        return publishCaption(chatId, messageId, manifestCodec.encode(manifest, entity.isEncrypted, chatId))
+        val caption = manifestCodec.encode(manifest, entity.isEncrypted, chatId)
+        val fits = caption.length <= CAPTION_LIMIT || manifest.tags.isEmpty()
+        return publishCaption(
+            chatId,
+            messageId,
+            if (fits) caption else manifestCodec.encode(manifest.copy(tags = emptyList()), entity.isEncrypted, chatId)
+        )
     }
 
     suspend fun manifestOf(entity: FileEntity): RemoteFileManifest {
@@ -51,13 +58,14 @@ class FileManifestPublisher(
             height = entity.height,
             durationMs = entity.durationMs,
             iconFileId = entity.iconFileId,
+            tags = Tags.unpack(entity.tags),
             extra = ExtraFields.fromText(entity.manifestExtra)
         )
         val partCount = maxOf(filePartDao.countOf(entity.id), entity.partCount)
         return if (partCount > 1) FileParts.asFirstPart(fileManifest, partCount) else fileManifest
     }
 
-    private suspend fun publishCaption(
+    suspend fun publishCaption(
         chatId: Long,
         messageId: Long,
         caption: String
@@ -108,6 +116,8 @@ class FileManifestPublisher(
     private companion object {
         const val TAG = "ManifestPublisher"
         const val BAD_REQUEST = 400
+        /** Past this Telegram refuses the caption, and the name matters more than the tags. */
+        const val CAPTION_LIMIT = 1024
         const val MESSAGE_ID_INVALID = "MESSAGE_ID_INVALID"
     }
 

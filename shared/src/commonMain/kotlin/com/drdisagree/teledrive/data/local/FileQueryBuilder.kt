@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.data.local
 
+import com.drdisagree.teledrive.domain.model.ContentFilter
 import androidx.room.RoomRawQuery
 import com.drdisagree.teledrive.data.local.FileQueryBuilder.build
 import com.drdisagree.teledrive.domain.model.FileCategory
@@ -215,6 +216,7 @@ object FileQueryBuilder {
             where.append(" AND name LIKE ? ESCAPE '\\'")
             args.add("%${escapeLike(it)}%")
         }
+        spec.content?.takeUnless { it.isEmpty }?.let { appendContent(it, where, args) }
         spec.extension?.takeIf { it.isNotBlank() }?.let {
             where.append(" AND name LIKE ? ESCAPE '\\'")
             args.add("%.${escapeLike(it)}")
@@ -268,6 +270,48 @@ object FileQueryBuilder {
 
         return QueryFilters(trees, where.toString(), args)
     }
+
+    private fun appendContent(filter: ContentFilter, where: StringBuilder, args: MutableList<Any>) {
+        val clauses = mutableListOf<String>()
+        filter.terms.filter { it.isNotBlank() }.forEach { term ->
+            clauses += "(name LIKE ? ESCAPE '\\' OR tags LIKE ? ESCAPE '\\'" +
+                    " OR folderId IN (SELECT id FROM folders WHERE folders.name LIKE ? ESCAPE '\\')" +
+                    " OR id IN (SELECT fileId FROM file_texts WHERE text LIKE ? ESCAPE '\\'))"
+            repeat(TERM_PLACES) { args.add("%${escapeLike(term)}%") }
+        }
+        filter.tags.filter { it.isNotBlank() }.forEach { tag ->
+            clauses += "tags LIKE ? ESCAPE '\\'"
+            args.add("%|${escapeLike(tag)}|%")
+        }
+        // An extension narrows better than its category, and either one names a kind of file.
+        val kinds = mutableListOf<String>()
+        if (filter.categories.isNotEmpty()) {
+            kinds += "category IN (${filter.categories.joinToString(",") { "?" }})"
+            args.addAll(filter.categories.map { it.name })
+        }
+        filter.extensions.forEach { extension ->
+            kinds += "name LIKE ? ESCAPE '\\'"
+            args.add("%.${escapeLike(extension)}")
+        }
+        if (kinds.isNotEmpty()) clauses += kinds.joinToString(" OR ", "(", ")")
+        filter.minSizeBytes?.let { clauses += "sizeBytes >= ?"; args.add(it) }
+        filter.maxSizeBytes?.let { clauses += "sizeBytes <= ?"; args.add(it) }
+        filter.createdAfter?.let { clauses += "createdAt >= ?"; args.add(it) }
+        filter.createdBefore?.let { clauses += "createdAt < ?"; args.add(it) }
+        if (filter.favoritesOnly) clauses += "isFavorite = 1"
+        if (filter.notBackedUpOnly) clauses += "backupState != 'BACKED_UP'"
+
+        val all = clauses.joinToString(" AND ", "(", ")")
+        val literal = filter.literalName?.takeIf { it.isNotBlank() }
+        if (literal == null) {
+            where.append(" AND $all")
+        } else {
+            where.append(" AND ($all OR name LIKE ? ESCAPE '\\')")
+            args.add("%${escapeLike(literal)}%")
+        }
+    }
+
+    private const val TERM_PLACES = 4
 
     private fun escapeLike(value: String): String =
         value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")

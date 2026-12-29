@@ -16,6 +16,10 @@ import com.drdisagree.teledrive.data.local.dao.FolderTombstoneDao
 import com.drdisagree.teledrive.data.local.dao.PendingDeleteDao
 import com.drdisagree.teledrive.data.local.dao.PlaybackPositionDao
 import com.drdisagree.teledrive.data.local.dao.StorageChannelDao
+import com.drdisagree.teledrive.data.local.dao.FileTextDao
+import com.drdisagree.teledrive.data.local.dao.FileVersionDao
+import com.drdisagree.teledrive.data.local.dao.PlaylistDao
+import com.drdisagree.teledrive.data.local.dao.TagDao
 import com.drdisagree.teledrive.data.local.dao.ThumbnailDao
 import com.drdisagree.teledrive.data.local.dao.TransferDao
 import com.drdisagree.teledrive.data.local.entity.BackupRecordEntity
@@ -26,6 +30,11 @@ import com.drdisagree.teledrive.data.local.entity.CloudJobEntity
 import com.drdisagree.teledrive.data.local.entity.CloudMirrorEntity
 import com.drdisagree.teledrive.data.local.entity.ExclusionEntity
 import com.drdisagree.teledrive.data.local.entity.FileEntity
+import com.drdisagree.teledrive.data.local.entity.FileTextEntity
+import com.drdisagree.teledrive.data.local.entity.FileVersionEntity
+import com.drdisagree.teledrive.data.local.entity.PlaylistEntity
+import com.drdisagree.teledrive.data.local.entity.PlaylistItemEntity
+import com.drdisagree.teledrive.data.local.entity.TagEntity
 import com.drdisagree.teledrive.data.local.entity.FilePartEntity
 import com.drdisagree.teledrive.data.local.entity.ProxyEntity
 import com.drdisagree.teledrive.data.local.entity.FolderEntity
@@ -54,9 +63,14 @@ import com.drdisagree.teledrive.data.local.entity.TransferEntity
         PlaybackPositionEntity::class,
         CaptionOverrideEntity::class,
         CloudJobEntity::class,
-        CloudMirrorEntity::class
+        CloudMirrorEntity::class,
+        TagEntity::class,
+        FileVersionEntity::class,
+        FileTextEntity::class,
+        PlaylistEntity::class,
+        PlaylistItemEntity::class
     ],
-    version = 31,
+    version = 32,
     exportSchema = true
 )
 @ConstructedBy(TeleDriveDatabaseConstructor::class)
@@ -76,6 +90,10 @@ abstract class TeleDriveDatabase : RoomDatabase() {
     abstract fun playbackPositionDao(): PlaybackPositionDao
     abstract fun captionOverrideDao(): CaptionOverrideDao
     abstract fun cloudDao(): CloudDao
+    abstract fun tagDao(): TagDao
+    abstract fun fileVersionDao(): FileVersionDao
+    abstract fun fileTextDao(): FileTextDao
+    abstract fun playlistDao(): PlaylistDao
 
     companion object {
         const val NAME = "teledrive.db"

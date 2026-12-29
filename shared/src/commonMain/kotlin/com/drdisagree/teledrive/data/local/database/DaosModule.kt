@@ -18,4 +18,8 @@ val daosModule = module {
     single { get<TeleDriveDatabase>().playbackPositionDao() }
     single { get<TeleDriveDatabase>().captionOverrideDao() }
     single { get<TeleDriveDatabase>().cloudDao() }
+    single { get<TeleDriveDatabase>().tagDao() }
+    single { get<TeleDriveDatabase>().fileVersionDao() }
+    single { get<TeleDriveDatabase>().fileTextDao() }
+    single { get<TeleDriveDatabase>().playlistDao() }
 }

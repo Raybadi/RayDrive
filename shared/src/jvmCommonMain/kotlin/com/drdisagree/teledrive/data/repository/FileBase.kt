@@ -2,6 +2,7 @@ package com.drdisagree.teledrive.data.repository
 
 import com.drdisagree.teledrive.data.local.entity.FileEntity
 import com.drdisagree.teledrive.data.remote.telegram.RemoteFileManifest
+import com.drdisagree.teledrive.domain.model.Tags
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -12,7 +13,8 @@ internal data class FileBase(
     val hidden: Boolean = false,
     val archived: Boolean = false,
     val favorite: Boolean = false,
-    val trashedAt: Long? = null
+    val trashedAt: Long? = null,
+    val tags: List<String> = emptyList()
 ) {
 
     fun toText(): String = Json.encodeToString(serializer(), this)
@@ -24,7 +26,8 @@ internal data class FileBase(
             hidden = manifest.hidden,
             archived = manifest.archived,
             favorite = manifest.favorite,
-            trashedAt = manifest.trashedAt
+            trashedAt = manifest.trashedAt,
+            tags = manifest.tags
         )
 
         fun of(entity: FileEntity) = FileBase(
@@ -33,7 +36,8 @@ internal data class FileBase(
             hidden = entity.isHidden,
             archived = entity.isArchived,
             favorite = entity.isFavorite,
-            trashedAt = entity.trashedAt
+            trashedAt = entity.trashedAt,
+            tags = Tags.unpack(entity.tags)
         )
 
         fun fromText(text: String?): FileBase? =

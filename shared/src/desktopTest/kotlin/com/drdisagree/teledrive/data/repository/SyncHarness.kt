@@ -1,5 +1,7 @@
 package com.drdisagree.teledrive.data.repository
 
+import com.drdisagree.teledrive.core.media.ThumbnailMemoryCache
+import com.drdisagree.teledrive.core.transfer.PreviewUploader
 import com.drdisagree.teledrive.core.files.MergedFolders
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
@@ -63,6 +65,38 @@ internal class SyncHarness(
     )
     val indexSnapshot = IndexSnapshot(storagePaths, telegram, folderState)
     val noteStore = NoteStore(storagePaths)
+    val manifestPublisher = FileManifestPublisher(
+        telegram,
+        codec,
+        folderPaths,
+        database.filePartDao(),
+        database.captionOverrideDao()
+    )
+
+    val previewUploader = PreviewUploader(
+        telegram,
+        driveKeys,
+        StreamCrypto(),
+        unused(),
+        storagePaths,
+        database.fileDao(),
+        database.thumbnailDao(),
+        object : ThumbnailMemoryCache {
+            override fun remove(fileId: String) = Unit
+            override fun clear() = Unit
+        },
+        manifestPublisher
+    )
+    val fileVersions = FileVersions(
+        telegram,
+        codec,
+        manifestPublisher,
+        database.fileVersionDao(),
+        database.fileDao(),
+        database.filePartDao(),
+        previewUploader,
+        noteStore
+    )
 
     fun newSync() = SyncRepositoryImpl(
         telegramClient = telegram,
@@ -87,6 +121,8 @@ internal class SyncHarness(
         noteStore = noteStore,
         transferDao = database.transferDao(),
         captionOverrideDao = database.captionOverrideDao(),
+        fileVersions = fileVersions,
+        fileVersionDao = database.fileVersionDao(),
         database = database
     )
 

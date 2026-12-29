@@ -1,5 +1,9 @@
 package com.drdisagree.teledrive.data.repository
 
+import org.koin.dsl.binds
+import com.drdisagree.teledrive.domain.repository.PlaylistRepository
+import com.drdisagree.teledrive.domain.repository.TagRepository
+import com.drdisagree.teledrive.domain.repository.FileVersionRepository
 import com.drdisagree.teledrive.core.crypto.DriveKeys
 import com.drdisagree.teledrive.core.telegram.TelegramSession
 import com.drdisagree.teledrive.data.remote.telegram.ManifestCodec
@@ -34,6 +38,9 @@ val repositoryModule = module {
     singleOf(::FolderMerger)
     singleOf(::StorageAnalyzer)
     singleOf(::IndexSnapshot)
+    singleOf(::TagRepositoryImpl) bind TagRepository::class
+    singleOf(::PlaylistRepositoryImpl) bind PlaylistRepository::class
+    singleOf(::FileVersions) binds arrayOf(FileVersionRepository::class, VersionKeeper::class)
     singleOf(::FolderStateSynchronizer)
     singleOf(::SettingsRepositoryImpl) bind SettingsRepository::class
     singleOf(::FileRepositoryImpl) bind FileRepository::class
