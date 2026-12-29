@@ -124,6 +124,11 @@ class SettingsRepositoryImpl(
             startPage = enumOrDefault(this[PreferenceKeys.START_PAGE], defaults.startPage),
             cloudMirrorProviders = this[PreferenceKeys.CLOUD_MIRROR_PROVIDERS]
                 ?: defaults.cloudMirrorProviders,
+            showMemories = this[PreferenceKeys.SHOW_MEMORIES] ?: defaults.showMemories,
+            smartSearch = this[PreferenceKeys.SMART_SEARCH] ?: defaults.smartSearch,
+            readPhotoText = this[PreferenceKeys.READ_PHOTO_TEXT] ?: defaults.readPhotoText,
+            aiAutoApply = this[PreferenceKeys.AI_AUTO_APPLY] ?: defaults.aiAutoApply,
+            aiReadContents = this[PreferenceKeys.AI_READ_CONTENTS] ?: defaults.aiReadContents,
             liquidGlass = this[PreferenceKeys.LIQUID_GLASS] ?: defaults.liquidGlass,
             liquidGlassBatterySaver = this[PreferenceKeys.LIQUID_GLASS_BATTERY_SAVER]
                 ?: defaults.liquidGlassBatterySaver,
@@ -253,6 +258,11 @@ class SettingsRepositoryImpl(
         this[PreferenceKeys.ENTRANCE_ANIMATIONS] = prefs.entranceAnimations
         this[PreferenceKeys.START_PAGE] = prefs.startPage.name
         this[PreferenceKeys.CLOUD_MIRROR_PROVIDERS] = prefs.cloudMirrorProviders
+        this[PreferenceKeys.SHOW_MEMORIES] = prefs.showMemories
+        this[PreferenceKeys.SMART_SEARCH] = prefs.smartSearch
+        this[PreferenceKeys.READ_PHOTO_TEXT] = prefs.readPhotoText
+        this[PreferenceKeys.AI_AUTO_APPLY] = prefs.aiAutoApply
+        this[PreferenceKeys.AI_READ_CONTENTS] = prefs.aiReadContents
         this[PreferenceKeys.LIQUID_GLASS] = prefs.liquidGlass
         this[PreferenceKeys.LIQUID_GLASS_BATTERY_SAVER] = prefs.liquidGlassBatterySaver
         this[PreferenceKeys.VIEW_MODE] = prefs.viewMode.name

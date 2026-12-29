@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.core.cloud
 
+import com.drdisagree.teledrive.domain.model.CloudLink
 import com.drdisagree.teledrive.domain.model.CloudEntry
 import com.drdisagree.teledrive.domain.model.CloudPage
 import com.drdisagree.teledrive.domain.model.CloudQuota
@@ -19,6 +20,11 @@ interface CloudDriveClient {
     suspend fun findChild(folderId: String?, name: String): CloudEntry?
 
     suspend fun createFolder(parentId: String?, name: String): CloudEntry
+
+    /** Lets anyone with the returned address read the file, without an account. */
+    suspend fun share(id: String): CloudLink
+
+    suspend fun unshare(id: String, permissionId: String)
 
     /** Replaces the contents of [replaceId] when given, and returns the id of the stored file. */
     suspend fun upload(

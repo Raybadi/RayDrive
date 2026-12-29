@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.core.cloud
 
+import com.drdisagree.teledrive.domain.model.CloudLink
 import com.drdisagree.teledrive.core.cloud.CloudException.Reason
 import com.drdisagree.teledrive.domain.model.CloudEntry
 import com.drdisagree.teledrive.domain.model.CloudPage
@@ -70,6 +71,29 @@ class GoogleDriveClient(
                     headers,
                     body
                 ).json()
+            )
+        }
+    }
+
+    override suspend fun share(id: String): CloudLink {
+        val file = "${endpoints.api}/files/${CloudHttp.encode(id)}"
+        val body = """{"role":"reader","type":"anyone"}""".encodeToByteArray()
+        val headers = authorized()
+        val permission = withContext(Dispatchers.IO) {
+            CloudHttp.request("POST", "$file/permissions?fields=id", headers + JSON, body).json().text("id")
+        } ?: throw CloudException(Reason.OTHER, "The link could not be made")
+        val url = get("/files/${CloudHttp.encode(id)}", "fields" to "webViewLink").text("webViewLink")
+            ?: throw CloudException(Reason.OTHER, "The file has no link")
+        return CloudLink(url, permission)
+    }
+
+    override suspend fun unshare(id: String, permissionId: String) {
+        val headers = authorized()
+        withContext(Dispatchers.IO) {
+            CloudHttp.request(
+                "DELETE",
+                "${endpoints.api}/files/${CloudHttp.encode(id)}/permissions/${CloudHttp.encode(permissionId)}",
+                headers
             )
         }
     }

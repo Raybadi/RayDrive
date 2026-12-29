@@ -1,5 +1,10 @@
 package com.drdisagree.teledrive.core.cloud
 
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.async
+import com.drdisagree.teledrive.domain.model.CloudLink
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import com.drdisagree.teledrive.core.common.AppResult
 import com.drdisagree.teledrive.core.crypto.CredentialCipher
@@ -86,6 +91,37 @@ class CloudSyncEngineTest {
 
         assertTrue(h.cloud.replacements.isEmpty())
         assertFalse(h.engine.hasWork())
+    }
+
+    @Test
+    fun `sharing copies the file first and the link can be taken back`() = harness(mirroring = false) { h ->
+        h.addFile("f", "a.txt", content = "satu")
+
+        val link = async { h.drives.shareLink("f", provider) }
+        while (h.database.cloudDao().waitingJobs() == 0) delay(5)
+        h.engine.run()
+
+        assertEquals("https://link/RayDrive/a.txt", link.await())
+        assertEquals("satu", h.cloud.files.getValue("RayDrive/a.txt").decodeToString())
+        assertEquals("https://link/RayDrive/a.txt", h.drives.shareLink("f", provider))
+        h.drives.unshare("f", provider)
+        assertTrue(h.cloud.shared.isEmpty())
+        assertTrue(h.drives.observeLinks("f").first().isEmpty())
+    }
+
+    @Test
+    fun `a request nobody waits for never makes a link`() = harness(mirroring = false) { h ->
+        h.addFile("f", "a.txt")
+        val link = async { h.drives.shareLink("f", provider) }
+        while (h.database.cloudDao().waitingJobs() == 0) delay(5)
+        val job = h.database.cloudDao().nextJob()!!
+        link.cancelAndJoin()
+        h.database.cloudDao().addJobs(listOf(job))
+
+        h.engine.run()
+
+        assertTrue(h.cloud.shared.isEmpty())
+        assertEquals(0, h.database.cloudDao().waitingJobs())
     }
 
     @Test
@@ -237,7 +273,7 @@ class CloudSyncEngineTest {
         prefs: UserPreferences? = null,
         network: NetworkStatus = NetworkStatus.UNMETERED,
         mirroring: Boolean = true,
-        block: suspend (Harness) -> Unit
+        block: suspend CoroutineScope.(Harness) -> Unit
     ) = runBlocking {
         val root = Files.createTempDirectory("cloud-engine").toFile()
         val database = openMigrated(File(root, "test.db"))
@@ -301,13 +337,14 @@ class CloudSyncEngineTest {
                 FolderPathResolver(database.folderDao(), channel, database.folderTombstoneDao()),
                 MediaSourceFactory(unused(), com.drdisagree.teledrive.core.crypto.StreamCrypto(), com.drdisagree.teledrive.core.crypto.DriveKeys(unused(), database.storageChannelDao(), settings), database.filePartDao()),
                 TelegramSession(unused<TelegramAuthRepository>()), settings,
-                FakeNetworkMonitor(network), FakePowerMonitor(false), channel
+                FakeNetworkMonitor(network), FakePowerMonitor(false), channel, database.fileDao()
             )
             val drives = CloudDrives(
                 store, CloudAuthenticator(store, CloudEndpoints::of), clients, dao, folders, unused<FileImporter>(), settings, channel,
                 object : CloudWorkScheduler {
                     override fun kick() = Unit
-                }
+                },
+                lazy { engine }
             )
             block(Harness(database, engine, drives, cloud, other, settings, paths, imported, queued, root))
         } finally {
@@ -369,6 +406,12 @@ class CloudSyncEngineTest {
             val path = replaceId ?: join(parentId, name)
             files[path] = source.read(0, source.length.toInt())
             return path
+        }
+
+        val shared = mutableSetOf<String>()
+        override suspend fun share(id: String) = CloudLink("https://link/$id", "p").also { shared += id }
+        override suspend fun unshare(id: String, permissionId: String) {
+            shared -= id
         }
 
         private fun join(parent: String?, name: String) = if (parent == null) name else "$parent/$name"

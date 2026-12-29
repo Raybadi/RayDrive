@@ -1,5 +1,7 @@
 package com.drdisagree.teledrive.core.cloud
 
+import kotlinx.coroutines.NonCancellable
+import com.drdisagree.teledrive.domain.model.SharedLink
 import com.drdisagree.teledrive.core.cloud.CloudException.Reason
 import com.drdisagree.teledrive.core.files.FileImporter
 import com.drdisagree.teledrive.data.local.dao.CloudDao
@@ -32,7 +34,8 @@ class CloudDrives(
     private val fileImporter: FileImporter,
     private val settingsRepository: SettingsRepository,
     private val activeChannel: ActiveChannel,
-    private val scheduler: CloudWorkScheduler
+    private val scheduler: CloudWorkScheduler,
+    private val engine: Lazy<CloudSyncEngine>
 ) {
 
     fun observeAccount(provider: CloudProvider): Flow<CloudAccount?> = store.observe(provider)
@@ -80,6 +83,7 @@ class CloudDrives(
         forget(provider)
         discard(cloudDao.jobsOf(provider))
         cloudDao.clearMirror(provider)
+        cloudDao.clearLinks(provider)
     }
 
     suspend fun setMirroring(provider: CloudProvider, enabled: Boolean) {
@@ -143,6 +147,51 @@ class CloudDrives(
             }
         }
         return submit(jobs)
+    }
+
+    fun observeLinks(fileId: String): Flow<List<SharedLink>> = cloudDao.observeLinks(fileId)
+        .map { rows -> rows.map { SharedLink(it.provider, it.url, it.createdAt) } }
+
+    /** Copies the file to [provider] first when it is not there yet, then makes a public link. */
+    suspend fun shareLink(fileId: String, provider: CloudProvider): String {
+        cloudDao.linkOf(fileId, provider)?.let { return it.url }
+        if (!engine.value.reachable()) throw CloudException(Reason.NETWORK, "Not connected")
+        val id = UUID.randomUUID().toString()
+        val result = engine.value.expectShare(id)
+        val job = CloudJobEntity(
+            id = id,
+            kind = CloudJobKind.SHARE,
+            provider = provider,
+            remoteId = fileId,
+            name = "",
+            mimeType = "",
+            exportMimeType = null,
+            sizeBytes = UNKNOWN_SIZE,
+            relativeFolder = "",
+            targetFolderId = null,
+            targetProvider = null,
+            localPath = null,
+            failed = false,
+            error = null,
+            createdAt = 0
+        )
+        try {
+            submit(listOf(job))
+            return result.await()
+        } finally {
+            result.cancel()
+            withContext(NonCancellable) { cloudDao.deleteJobs(listOf(id)) }
+        }
+    }
+
+    suspend fun unshare(fileId: String, provider: CloudProvider) {
+        val link = cloudDao.linkOf(fileId, provider) ?: return
+        try {
+            clients[provider].unshare(link.remoteId, link.permissionId)
+        } catch (e: CloudException) {
+            if (e.reason != Reason.NOT_FOUND) throw e
+        }
+        cloudDao.deleteLink(fileId, provider)
     }
 
     suspend fun retryFailed(provider: CloudProvider) {

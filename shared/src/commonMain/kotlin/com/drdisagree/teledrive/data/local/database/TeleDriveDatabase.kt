@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.data.local.database
 
+import com.drdisagree.teledrive.data.local.entity.ShareLinkEntity
 import androidx.room.ConstructedBy
 import androidx.room.Database
 import androidx.room.RoomDatabase
@@ -68,7 +69,8 @@ import com.drdisagree.teledrive.data.local.entity.TransferEntity
         FileVersionEntity::class,
         FileTextEntity::class,
         PlaylistEntity::class,
-        PlaylistItemEntity::class
+        PlaylistItemEntity::class,
+        ShareLinkEntity::class
     ],
     version = 32,
     exportSchema = true

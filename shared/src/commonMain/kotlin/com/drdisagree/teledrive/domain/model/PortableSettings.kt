@@ -63,7 +63,9 @@ data class PortableSettings(
     val transferConcurrency: Int? = null,
     val transferRetryCount: Int? = null,
     val allowMeteredTransfers: Boolean? = null,
-    val updateCheckEnabled: Boolean? = null
+    val updateCheckEnabled: Boolean? = null,
+    val showMemories: Boolean? = null,
+    val smartSearch: Boolean? = null
 ) {
     fun applyTo(prefs: UserPreferences): UserPreferences = prefs.copy(
         theme = parse(theme, prefs.theme),
@@ -117,7 +119,9 @@ data class PortableSettings(
         transferConcurrency = transferConcurrency?.coerceIn(1, 6) ?: prefs.transferConcurrency,
         transferRetryCount = transferRetryCount?.coerceIn(0, 10) ?: prefs.transferRetryCount,
         allowMeteredTransfers = allowMeteredTransfers ?: prefs.allowMeteredTransfers,
-        updateCheckEnabled = updateCheckEnabled ?: prefs.updateCheckEnabled
+        updateCheckEnabled = updateCheckEnabled ?: prefs.updateCheckEnabled,
+        showMemories = showMemories ?: prefs.showMemories,
+        smartSearch = smartSearch ?: prefs.smartSearch
     )
 
     fun encode(): String = json.encodeToString(serializer(), this)
@@ -185,7 +189,9 @@ data class PortableSettings(
             transferConcurrency = prefs.transferConcurrency,
             transferRetryCount = prefs.transferRetryCount,
             allowMeteredTransfers = prefs.allowMeteredTransfers,
-            updateCheckEnabled = prefs.updateCheckEnabled
+            updateCheckEnabled = prefs.updateCheckEnabled,
+            showMemories = prefs.showMemories,
+            smartSearch = prefs.smartSearch
         )
 
         /** Null when the text is not a settings file of this app. */

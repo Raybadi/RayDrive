@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.di
 
+import com.drdisagree.teledrive.core.ai.aiModule
 import com.drdisagree.teledrive.core.cloud.androidCloudModule
 import com.drdisagree.teledrive.core.cloud.cloudModule
 import com.drdisagree.teledrive.core.common.commonModule
@@ -52,6 +53,7 @@ val appModules = listOf(
     transferEngineModule,
     cloudModule,
     androidCloudModule,
+    aiModule,
     useCaseModule,
     presentationModule
 )

@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.desktop.di
 
+import com.drdisagree.teledrive.core.ai.aiModule
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
@@ -139,6 +140,7 @@ val desktopModule = module {
         debugLogModule,
         transferEngineModule,
         cloudModule,
+        aiModule,
         sharedUiModule
     )
 

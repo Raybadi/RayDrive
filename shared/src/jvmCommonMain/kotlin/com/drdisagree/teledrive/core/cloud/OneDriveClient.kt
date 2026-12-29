@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.core.cloud
 
+import com.drdisagree.teledrive.domain.model.CloudLink
 import com.drdisagree.teledrive.core.cloud.CloudException.Reason
 import com.drdisagree.teledrive.domain.model.CloudEntry
 import com.drdisagree.teledrive.domain.model.CloudPage
@@ -63,6 +64,24 @@ class OneDriveClient(
         val headers = authorized() + JSON
         return withContext(Dispatchers.IO) {
             entryOf(CloudHttp.request("POST", "${item(parentId)}/children", headers, body).json())
+        }
+    }
+
+    override suspend fun share(id: String): CloudLink {
+        val body = """{"type":"view","scope":"anonymous"}""".encodeToByteArray()
+        val headers = authorized() + JSON
+        val answer = withContext(Dispatchers.IO) {
+            CloudHttp.request("POST", "${item(id)}/createLink", headers, body).json()
+        }
+        val url = answer.child("link")?.text("webUrl")
+            ?: throw CloudException(Reason.OTHER, "The link could not be made")
+        return CloudLink(url, answer.text("id").orEmpty())
+    }
+
+    override suspend fun unshare(id: String, permissionId: String) {
+        val headers = authorized()
+        withContext(Dispatchers.IO) {
+            CloudHttp.request("DELETE", "${item(id)}/permissions/${CloudHttp.encode(permissionId)}", headers)
         }
     }
 

@@ -83,5 +83,13 @@ data class UserPreferences(
     val proxyEnabled: Boolean = false,
     val activeProxyId: String = "",
 
-    val cloudMirrorProviders: Set<String> = emptySet()
+    val cloudMirrorProviders: Set<String> = emptySet(),
+
+    val showMemories: Boolean = true,
+    val smartSearch: Boolean = true,
+    val readPhotoText: Boolean = false,
+    /** Lets the assistant make changes that can be undone without asking each time. */
+    val aiAutoApply: Boolean = true,
+    /** Lets the assistant send what is inside files and photos to the AI provider. */
+    val aiReadContents: Boolean = false
 )

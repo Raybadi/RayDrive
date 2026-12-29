@@ -59,6 +59,17 @@ val MIGRATION_31_32 = object : Migration(31, 32) {
                )"""
         )
         connection.execSQL("CREATE INDEX IF NOT EXISTS index_playlist_items_fileId ON playlist_items(fileId)")
+        connection.execSQL(
+            """CREATE TABLE IF NOT EXISTS share_links (
+                   fileId TEXT NOT NULL,
+                   provider TEXT NOT NULL,
+                   remoteId TEXT NOT NULL,
+                   permissionId TEXT NOT NULL,
+                   url TEXT NOT NULL,
+                   createdAt INTEGER NOT NULL,
+                   PRIMARY KEY(fileId, provider)
+               )"""
+        )
     }
 }
 

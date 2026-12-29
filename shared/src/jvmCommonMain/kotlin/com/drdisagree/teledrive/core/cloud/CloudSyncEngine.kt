@@ -1,5 +1,10 @@
 package com.drdisagree.teledrive.core.cloud
 
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.CompletableDeferred
+import java.util.concurrent.ConcurrentHashMap
+import com.drdisagree.teledrive.data.local.entity.ShareLinkEntity
+import com.drdisagree.teledrive.data.local.dao.FileDao
 import com.drdisagree.teledrive.core.cloud.CloudException.Reason
 import com.drdisagree.teledrive.core.common.AppResult
 import com.drdisagree.teledrive.core.common.SafeLog
@@ -58,7 +63,8 @@ class CloudSyncEngine(
     private val settingsRepository: SettingsRepository,
     private val networkMonitor: NetworkMonitor,
     private val powerMonitor: PowerMonitor,
-    private val activeChannel: ActiveChannel
+    private val activeChannel: ActiveChannel,
+    private val fileDao: FileDao
 ) {
 
     private val running = Mutex()
@@ -77,15 +83,20 @@ class CloudSyncEngine(
 
     suspend fun run(): CloudSyncResult {
         if (!running.tryLock()) return CloudSyncResult.DONE
+        var settled = false
         return try {
             withContext(Dispatchers.IO) { folders.incoming.listFiles()?.forEach { it.delete() } }
             _problems.value = emptyMap()
-            if (drainJobs()) mirrorAll() else CloudSyncResult.RETRY
+            settled = drainJobs()
+            if (settled) mirrorAll() else CloudSyncResult.RETRY
         } finally {
+            if (!settled) withContext(NonCancellable) { abandonShares() }
             _progress.value = null
             running.unlock()
         }
     }
+
+    suspend fun reachable(): Boolean = !blocked()
 
     private suspend fun drainJobs(): Boolean {
         while (true) {
@@ -97,12 +108,17 @@ class CloudSyncEngine(
                     CloudJobKind.DOWNLOAD -> download(job)
                     CloudJobKind.UPLOAD -> upload(job)
                     CloudJobKind.TRANSFER -> transfer(job)
+                    CloudJobKind.SHARE -> share(job)
                     CloudJobKind.MIRROR -> Unit
                 }
                 cloudDao.deleteJobs(listOf(job.id))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: CloudException) {
+                if (job.kind == CloudJobKind.SHARE) {
+                    endShare(job, e)
+                    continue
+                }
                 val side = failedSide(job)
                 if (e.transient) {
                     report(side, e)
@@ -110,6 +126,10 @@ class CloudSyncEngine(
                 }
                 fail(job, e, side)
             } catch (e: Exception) {
+                if (job.kind == CloudJobKind.SHARE) {
+                    endShare(job, CloudException(Reason.OTHER, e.message, e))
+                    continue
+                }
                 fail(job, CloudException(Reason.OTHER, e.message, e))
             }
         }
@@ -127,6 +147,39 @@ class CloudSyncEngine(
     private fun report(provider: CloudProvider, e: CloudException) {
         SafeLog.w(TAG, "Cloud work failed: ${e.reason}", e)
         _problems.update { it + (provider to e.reason) }
+    }
+
+    private val shares = ConcurrentHashMap<String, CompletableDeferred<String>>()
+
+    /** The caller waits on the result; a request nobody waits for any more never makes a link public. */
+    internal fun expectShare(jobId: String): CompletableDeferred<String> =
+        CompletableDeferred<String>().also { shares[jobId] = it }
+
+    private suspend fun share(job: CloudJobEntity) {
+        val waiting = shares[job.id]?.takeIf { it.isActive } ?: return
+        val file = fileDao.byId(job.remoteId) ?: throw CloudException(Reason.NOT_FOUND, "The file is gone")
+        val client = clients[job.provider]
+        val remoteId = mirror(job.provider, file, HashMap())
+        if (!waiting.isActive) return
+        val link = client.share(remoteId)
+        cloudDao.upsertLink(
+            ShareLinkEntity(file.id, job.provider, remoteId, link.permissionId, link.url, System.currentTimeMillis())
+        )
+        shares.remove(job.id)
+        waiting.complete(link.url)
+    }
+
+    private suspend fun endShare(job: CloudJobEntity, e: CloudException) {
+        shares.remove(job.id)?.completeExceptionally(e)
+        cloudDao.deleteJobs(listOf(job.id))
+    }
+
+    /** Whatever stopped the pass, nobody should keep waiting for a link. */
+    private suspend fun abandonShares() {
+        val left = shares.keys.toList()
+        if (left.isEmpty()) return
+        cloudDao.deleteJobs(left)
+        left.forEach { shares.remove(it)?.completeExceptionally(CloudException(Reason.NETWORK, "Not connected")) }
     }
 
     private suspend fun import(job: CloudJobEntity) {
@@ -309,7 +362,7 @@ class CloudSyncEngine(
         provider: CloudProvider,
         file: FileEntity,
         remoteFolders: MutableMap<String, String?>
-    ) {
+    ): String {
         show(provider, CloudJobKind.MIRROR, file.name, 0, file.sizeBytes)
         val client = clients[provider]
         val path = folderPathResolver.pathOf(file.folderId)
@@ -349,6 +402,7 @@ class CloudSyncEngine(
                 mirroredAt = System.currentTimeMillis()
             )
         )
+        return remoteId
     }
 
     private suspend fun withContents(file: FileEntity, use: suspend (File) -> String): String {

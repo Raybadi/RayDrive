@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.data.local.dao
 
+import com.drdisagree.teledrive.data.local.entity.ShareLinkEntity
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
@@ -88,6 +89,21 @@ interface CloudDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertMirror(mirror: CloudMirrorEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertLink(link: ShareLinkEntity)
+
+    @Query("SELECT * FROM share_links WHERE fileId = :fileId")
+    fun observeLinks(fileId: String): Flow<List<ShareLinkEntity>>
+
+    @Query("SELECT * FROM share_links WHERE fileId = :fileId AND provider = :provider")
+    suspend fun linkOf(fileId: String, provider: CloudProvider): ShareLinkEntity?
+
+    @Query("DELETE FROM share_links WHERE fileId = :fileId AND provider = :provider")
+    suspend fun deleteLink(fileId: String, provider: CloudProvider)
+
+    @Query("DELETE FROM share_links WHERE provider = :provider")
+    suspend fun clearLinks(provider: CloudProvider)
 
     @Query("DELETE FROM cloud_mirror WHERE provider = :provider")
     suspend fun clearMirror(provider: CloudProvider)

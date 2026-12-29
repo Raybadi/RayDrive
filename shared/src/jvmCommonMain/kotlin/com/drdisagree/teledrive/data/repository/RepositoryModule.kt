@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.data.repository
 
+import com.drdisagree.teledrive.domain.repository.FileTextRepository
 import org.koin.dsl.binds
 import com.drdisagree.teledrive.domain.repository.PlaylistRepository
 import com.drdisagree.teledrive.domain.repository.TagRepository
@@ -39,6 +40,7 @@ val repositoryModule = module {
     singleOf(::StorageAnalyzer)
     singleOf(::IndexSnapshot)
     singleOf(::TagRepositoryImpl) bind TagRepository::class
+    singleOf(::FileTextRepositoryImpl) bind FileTextRepository::class
     singleOf(::PlaylistRepositoryImpl) bind PlaylistRepository::class
     singleOf(::FileVersions) binds arrayOf(FileVersionRepository::class, VersionKeeper::class)
     singleOf(::FolderStateSynchronizer)

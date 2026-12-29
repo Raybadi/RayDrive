@@ -10,6 +10,11 @@ val cloudModule = module {
     singleOf(::CloudAuthenticator)
     singleOf(::SignedInCloudClients) bind CloudClients::class
     singleOf(::CloudFolders)
-    singleOf(::CloudDrives)
+    single {
+        CloudDrives(
+            get(), get(), get(), get(), get(), get(), get(), get(), get(),
+            lazy { get<CloudSyncEngine>() }
+        )
+    }
     singleOf(::CloudSyncEngine)
 }

@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 32,
-    "identityHash": "88e8e1bb7c4b574398d4f05432490086",
+    "identityHash": "4fe5700d58d7ac681cf3301604c2ecba",
     "entities": [
       {
         "tableName": "files",
@@ -1750,11 +1750,60 @@
             "createSql": "CREATE INDEX IF NOT EXISTS `index_playlist_items_fileId` ON `${TABLE_NAME}` (`fileId`)"
           }
         ]
+      },
+      {
+        "tableName": "share_links",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`fileId` TEXT NOT NULL, `provider` TEXT NOT NULL, `remoteId` TEXT NOT NULL, `permissionId` TEXT NOT NULL, `url` TEXT NOT NULL, `createdAt` INTEGER NOT NULL, PRIMARY KEY(`fileId`, `provider`))",
+        "fields": [
+          {
+            "fieldPath": "fileId",
+            "columnName": "fileId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "provider",
+            "columnName": "provider",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "remoteId",
+            "columnName": "remoteId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "permissionId",
+            "columnName": "permissionId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "url",
+            "columnName": "url",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "createdAt",
+            "columnName": "createdAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "fileId",
+            "provider"
+          ]
+        }
       }
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '88e8e1bb7c4b574398d4f05432490086')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '4fe5700d58d7ac681cf3301604c2ecba')"
     ]
   }
 }

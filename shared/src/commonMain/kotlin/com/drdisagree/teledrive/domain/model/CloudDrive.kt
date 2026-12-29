@@ -37,7 +37,7 @@ data class CloudEntry(
 
 data class CloudPage(val entries: List<CloudEntry>, val nextPage: String?)
 
-enum class CloudJobKind { IMPORT, DOWNLOAD, UPLOAD, TRANSFER, MIRROR }
+enum class CloudJobKind { IMPORT, DOWNLOAD, UPLOAD, TRANSFER, MIRROR, SHARE }
 
 data class CloudProgress(
     val provider: CloudProvider,
@@ -49,6 +49,11 @@ data class CloudProgress(
     val fraction: Float
         get() = if (totalBytes <= 0) 0f else (doneBytes.toFloat() / totalBytes).coerceIn(0f, 1f)
 }
+
+/** Anyone holding [url] can open the file until the link is taken back. */
+data class CloudLink(val url: String, val permissionId: String)
+
+data class SharedLink(val provider: CloudProvider, val url: String, val createdAt: Long)
 
 data class CloudJobCounts(val waiting: Int, val failed: Int)
 
