@@ -94,7 +94,8 @@ class SearchPagingTest {
             UserNotices(),
             settings,
             tags,
-            lists
+            lists,
+            unused()
         )
         rule.setContent {
             CompositionLocalProvider(LocalPlatformCapabilities provides FakeCapabilities) {
@@ -124,7 +125,8 @@ class SearchPagingTest {
             UserNotices(),
             settings,
             tags,
-            PreviewLists()
+            PreviewLists(),
+            unused()
         )
         rule.setContent {
             CompositionLocalProvider(

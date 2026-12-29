@@ -3,14 +3,32 @@ package com.drdisagree.teledrive.presentation.tools
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.DriveFileRenameOutline
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Handyman
 import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.NotificationAdd
+import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import com.drdisagree.teledrive.domain.model.DriveFile
+import com.drdisagree.teledrive.domain.model.FileCategory
 import com.drdisagree.teledrive.presentation.components.MenuAction
+import com.drdisagree.teledrive.presentation.navigation.Route
 import com.drdisagree.teledrive.resources.Res
+import com.drdisagree.teledrive.resources.ai_open
+import com.drdisagree.teledrive.resources.edit_photo
+import com.drdisagree.teledrive.resources.pdf_arrange
+import com.drdisagree.teledrive.resources.pdf_from_photos
+import com.drdisagree.teledrive.resources.pdf_merge
+import com.drdisagree.teledrive.resources.reminder_set
 import com.drdisagree.teledrive.resources.share_link
 import com.drdisagree.teledrive.resources.tags_title
 import com.drdisagree.teledrive.resources.tool_add_playlist
+import com.drdisagree.teledrive.resources.tool_more
 import com.drdisagree.teledrive.resources.tool_rename_many
 import org.jetbrains.compose.resources.stringResource
 
@@ -46,3 +64,51 @@ fun fileToolActions(fileIds: Collection<String>, playable: Boolean = true, onUse
         )
     }
 }
+
+/** The [specialActions] as one menu entry; null when there are none for these files. */
+@Composable
+fun toolsMenu(fileIds: Collection<String>, onUsed: () -> Unit): MenuAction? =
+    specialActions(fileIds.toList(), onUsed).takeIf { it.isNotEmpty() }
+        ?.let { MenuAction(stringResource(Res.string.tool_more), Icons.Filled.Handyman, children = it) }
+
+/** What only makes sense for some kinds of file: photos, PDFs, or a single file. */
+@Composable
+internal fun specialActions(ids: List<String>, onUsed: () -> Unit): List<MenuAction> {
+    val tools = LocalFileTools.current
+    val files by produceState(emptyList<DriveFile>(), ids) { value = tools.filesOf(ids) }
+    if (files.isEmpty()) return emptyList()
+    val pdfs = files.all { it.extension.equals("pdf", ignoreCase = true) }
+    val photos = files.all { it.category == FileCategory.IMAGE && it.extension.lowercase() !in NOT_EDITABLE }
+    val sole = files.singleOrNull()
+    fun open(request: FileToolRequest) {
+        tools.open(request)
+        onUsed()
+    }
+
+    fun go(route: Route) {
+        tools.go(route)
+        onUsed()
+    }
+    return buildList {
+        if (sole != null) {
+            add(MenuAction(stringResource(Res.string.ai_open), Icons.Filled.AutoAwesome) { go(Route.Assistant(fileId = sole.id)) })
+        }
+        if (sole != null && photos) {
+            add(MenuAction(stringResource(Res.string.edit_photo), Icons.Filled.Edit) { go(Route.PhotoEditor(sole.id)) })
+        }
+        if (photos) {
+            add(MenuAction(stringResource(Res.string.pdf_from_photos), Icons.Filled.PictureAsPdf) { open(FileToolRequest.PhotosToPdf(ids)) })
+        }
+        if (pdfs && sole != null) {
+            add(MenuAction(stringResource(Res.string.pdf_arrange), Icons.Filled.ContentCut) { open(FileToolRequest.ArrangePdf(sole.id)) })
+        }
+        if (pdfs && sole == null) {
+            add(MenuAction(stringResource(Res.string.pdf_merge), Icons.Filled.PictureAsPdf) { open(FileToolRequest.MergePdfs(ids)) })
+        }
+        if (sole != null) {
+            add(MenuAction(stringResource(Res.string.reminder_set), Icons.Filled.NotificationAdd) { open(FileToolRequest.Remind(sole.id)) })
+        }
+    }
+}
+
+private val NOT_EDITABLE = setOf("svg", "gif")

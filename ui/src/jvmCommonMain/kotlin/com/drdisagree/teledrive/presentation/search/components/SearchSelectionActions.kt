@@ -1,6 +1,5 @@
 package com.drdisagree.teledrive.presentation.search.components
 
-import com.drdisagree.teledrive.presentation.tools.fileToolActions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DriveFileMove
 import androidx.compose.material.icons.filled.Archive
@@ -22,6 +21,8 @@ import androidx.compose.runtime.Composable
 import com.drdisagree.teledrive.presentation.components.MenuAction
 import com.drdisagree.teledrive.presentation.search.SearchUiState
 import com.drdisagree.teledrive.presentation.search.SearchViewModel
+import com.drdisagree.teledrive.presentation.tools.fileToolActions
+import com.drdisagree.teledrive.presentation.tools.toolsMenu
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.common_add_favorites
 import com.drdisagree.teledrive.resources.common_download
@@ -86,6 +87,7 @@ internal fun searchSelectionActions(
         ) { viewModel.archiveSelected(!state.allSelectedArchived) }
     ) + fileToolActions(state.selection, state.capabilities.anyPlayable, onUsed = viewModel::clearSelection)
     return buildList {
+        toolsMenu(state.selection, onUsed = viewModel::clearSelection)?.let { add(it) }
         if (folderId != null && !selectedFile.isArchived) {
             add(
                 MenuAction(

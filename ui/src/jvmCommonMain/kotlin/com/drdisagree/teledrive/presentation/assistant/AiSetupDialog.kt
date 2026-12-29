@@ -63,19 +63,20 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun AiSetupDialog(onDismiss: () -> Unit, viewModel: AiSetupViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val saved by viewModel.account.collectAsStateWithLifecycle()
+    val accounts by viewModel.accounts.collectAsStateWithLifecycle()
     val urlOpener = LocalUrlOpener.current
     var picked by remember { mutableStateOf<AiProvider?>(null) }
-    val provider = picked ?: saved?.provider ?: AiProvider.CLAUDE
+    val provider = picked ?: accounts.active?.provider ?: AiProvider.CLAUDE
+    val saved = accounts.all.firstOrNull { it.provider == provider }
     // The stored key is never shown again; leaving the field empty keeps it.
     var typedKey by remember { mutableStateOf("") }
     var typedUrl by remember { mutableStateOf<String?>(null) }
     var model by remember { mutableStateOf<String?>(null) }
     val url = typedUrl ?: saved?.customUrl.orEmpty()
-    val key = typedKey.trim().ifEmpty { saved?.takeIf { it.provider == provider }?.apiKey.orEmpty() }
+    val key = typedKey.trim().ifEmpty { saved?.apiKey.orEmpty() }
     val complete = if (provider == AiProvider.CUSTOM) url.isNotBlank() else key.isNotEmpty()
     val models = state.models
-    val chosen = model ?: saved?.takeIf { it.provider == provider }?.model?.takeIf { models != null && it in models }
+    val chosen = model ?: saved?.model?.takeIf { models != null && it in models }
         ?: models?.firstOrNull()
 
     fun account(model: String) = AiAccount(provider, key, model, url.trim())
@@ -138,7 +139,7 @@ fun AiSetupDialog(onDismiss: () -> Unit, viewModel: AiSetupViewModel = koinViewM
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
             label = { Text(stringResource(Res.string.ai_setup_key)) },
-            placeholder = { if (saved?.provider == provider && key.isNotEmpty()) Text(HIDDEN_KEY) },
+            placeholder = { if (key.isNotEmpty()) Text(HIDDEN_KEY) },
             modifier = Modifier.fillMaxWidth().dpadExit()
         )
         provider.keyPage?.let { page ->
@@ -161,7 +162,7 @@ fun AiSetupDialog(onDismiss: () -> Unit, viewModel: AiSetupViewModel = koinViewM
 }
 
 @Composable
-private fun ModelPicker(models: List<String>, chosen: String?, onPick: (String) -> Unit) {
+internal fun ModelPicker(models: List<String>, chosen: String?, onPick: (String) -> Unit) {
     var filter by remember { mutableStateOf("") }
     val shown = remember(models, filter) { models.filter { it.contains(filter.trim(), ignoreCase = true) } }
     Text(stringResource(Res.string.ai_setup_model), style = MaterialTheme.typography.titleSmall)

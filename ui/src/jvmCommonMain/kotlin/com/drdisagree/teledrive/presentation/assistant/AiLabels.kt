@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import com.drdisagree.teledrive.core.ai.AiAction
 import com.drdisagree.teledrive.core.ai.AiActionKind
 import com.drdisagree.teledrive.core.ai.AiException
+import com.drdisagree.teledrive.core.ai.tools.AutomationTools
 import com.drdisagree.teledrive.domain.model.AiProvider
 import com.drdisagree.teledrive.domain.model.CloudProvider
 import com.drdisagree.teledrive.presentation.cloud.titleRes
@@ -11,6 +12,7 @@ import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.ai_act_back_up
 import com.drdisagree.teledrive.resources.ai_act_browse
 import com.drdisagree.teledrive.resources.ai_act_check_app
+import com.drdisagree.teledrive.resources.ai_act_check_backup
 import com.drdisagree.teledrive.resources.ai_act_check_storage
 import com.drdisagree.teledrive.resources.ai_act_cloud_copy
 import com.drdisagree.teledrive.resources.ai_act_copy
@@ -24,15 +26,19 @@ import com.drdisagree.teledrive.resources.ai_act_mark
 import com.drdisagree.teledrive.resources.ai_act_move
 import com.drdisagree.teledrive.resources.ai_act_open
 import com.drdisagree.teledrive.resources.ai_act_organize
+import com.drdisagree.teledrive.resources.ai_act_pdf
 import com.drdisagree.teledrive.resources.ai_act_playlist
 import com.drdisagree.teledrive.resources.ai_act_read_text
 import com.drdisagree.teledrive.resources.ai_act_remember_text
+import com.drdisagree.teledrive.resources.ai_act_reminder
 import com.drdisagree.teledrive.resources.ai_act_rename
 import com.drdisagree.teledrive.resources.ai_act_restore
 import com.drdisagree.teledrive.resources.ai_act_restore_version
+import com.drdisagree.teledrive.resources.ai_act_rule
 import com.drdisagree.teledrive.resources.ai_act_search
 import com.drdisagree.teledrive.resources.ai_act_settings
 import com.drdisagree.teledrive.resources.ai_act_share_link
+import com.drdisagree.teledrive.resources.ai_act_smart_folder
 import com.drdisagree.teledrive.resources.ai_act_switch_drive
 import com.drdisagree.teledrive.resources.ai_act_tag
 import com.drdisagree.teledrive.resources.ai_act_transfers
@@ -67,6 +73,7 @@ import com.drdisagree.teledrive.resources.ai_provider_custom
 import com.drdisagree.teledrive.resources.ai_provider_gemini
 import com.drdisagree.teledrive.resources.ai_provider_openai
 import com.drdisagree.teledrive.resources.ai_provider_openrouter
+import com.drdisagree.teledrive.resources.ai_removed
 import com.drdisagree.teledrive.resources.ai_setup_needed
 import com.drdisagree.teledrive.resources.ai_target_root
 import org.jetbrains.compose.resources.StringResource
@@ -128,6 +135,11 @@ internal val AiActionKind.titleRes: StringResource
         AiActionKind.SWITCH_DRIVE -> Res.string.ai_act_switch_drive
         AiActionKind.CREATE_DRIVE -> Res.string.ai_act_create_drive
         AiActionKind.REMEMBER_TEXT -> Res.string.ai_act_remember_text
+        AiActionKind.SMART_FOLDER -> Res.string.ai_act_smart_folder
+        AiActionKind.RULE -> Res.string.ai_act_rule
+        AiActionKind.REMINDER -> Res.string.ai_act_reminder
+        AiActionKind.CHECK_BACKUP -> Res.string.ai_act_check_backup
+        AiActionKind.PDF -> Res.string.ai_act_pdf
         AiActionKind.OPEN -> Res.string.ai_act_open
         AiActionKind.UNDO -> Res.string.ai_act_undo
     }
@@ -173,6 +185,9 @@ internal fun AiAction.targetLabel(): String? {
         }
 
         AiActionKind.BACK_UP, AiActionKind.TRANSFERS -> Words[raw]?.let { stringResource(it) }
+        AiActionKind.SMART_FOLDER, AiActionKind.RULE, AiActionKind.REMINDER ->
+            if (raw == AutomationTools.REMOVED) stringResource(Res.string.ai_removed) else raw.ifEmpty { null }
+
         else -> if (raw == TOP) stringResource(Res.string.ai_target_root) else raw
     }
 }

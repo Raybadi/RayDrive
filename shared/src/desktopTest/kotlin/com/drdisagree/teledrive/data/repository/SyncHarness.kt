@@ -1,13 +1,15 @@
 package com.drdisagree.teledrive.data.repository
 
-import com.drdisagree.teledrive.core.media.ThumbnailMemoryCache
-import com.drdisagree.teledrive.core.transfer.PreviewUploader
-import com.drdisagree.teledrive.core.files.MergedFolders
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.drdisagree.teledrive.core.crypto.StreamCrypto
 import com.drdisagree.teledrive.core.crypto.WrappedKeyRepository
+import com.drdisagree.teledrive.core.files.FileFetcher
+import com.drdisagree.teledrive.core.files.MergedFolders
 import com.drdisagree.teledrive.core.files.NoteStore
+import com.drdisagree.teledrive.core.media.MediaSourceFactory
+import com.drdisagree.teledrive.core.media.ThumbnailMemoryCache
+import com.drdisagree.teledrive.core.transfer.PreviewUploader
 import com.drdisagree.teledrive.data.local.database.TeleDriveDatabase
 import com.drdisagree.teledrive.data.remote.telegram.ManifestCodec
 import com.drdisagree.teledrive.data.remote.telegram.RemoteFileManifest
@@ -97,6 +99,8 @@ internal class SyncHarness(
         previewUploader,
         noteStore
     )
+
+    val fetcher = FileFetcher(MediaSourceFactory(telegram, StreamCrypto(), driveKeys, database.filePartDao()), storagePaths)
 
     fun newSync() = SyncRepositoryImpl(
         telegramClient = telegram,

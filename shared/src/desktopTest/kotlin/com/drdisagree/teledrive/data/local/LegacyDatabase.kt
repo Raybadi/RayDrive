@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.data.local
 
+import com.drdisagree.teledrive.data.local.database.MIGRATION_32_33
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
@@ -81,7 +82,8 @@ fun openMigrated(file: File): TeleDriveDatabase =
             MIGRATION_28_29,
             MIGRATION_29_30,
             MIGRATION_30_31,
-            MIGRATION_31_32
+            MIGRATION_31_32,
+            MIGRATION_32_33
         )
         .setDriver(BundledSQLiteDriver())
         .setQueryCoroutineContext(Dispatchers.IO)

@@ -25,6 +25,8 @@ import coil3.compose.setSingletonImageLoaderFactory
 import coil3.key.Keyer
 import coil3.request.Options
 import coil3.request.crossfade
+import com.drdisagree.teledrive.core.automation.Reminders
+import com.drdisagree.teledrive.core.automation.RuleRunner
 import com.drdisagree.teledrive.core.cloud.CloudWorkScheduler
 import com.drdisagree.teledrive.core.files.AppStoragePaths
 import com.drdisagree.teledrive.core.files.PendingShare
@@ -37,6 +39,7 @@ import com.drdisagree.teledrive.core.publish.PublishScheduler
 import com.drdisagree.teledrive.core.transfer.MaintenanceScheduler
 import com.drdisagree.teledrive.core.update.UpdateNotices
 import com.drdisagree.teledrive.data.repository.FolderOwnershipRepair
+import com.drdisagree.teledrive.desktop.automation.DesktopReminderAlarm
 import com.drdisagree.teledrive.desktop.di.desktopModule
 import com.drdisagree.teledrive.desktop.resources.Res as DesktopRes
 import com.drdisagree.teledrive.desktop.resources.app_already_running
@@ -65,9 +68,13 @@ import com.drdisagree.teledrive.domain.repository.SettingsRepository
 import com.drdisagree.teledrive.domain.repository.TransferRepository
 import com.drdisagree.teledrive.domain.repository.TrashRepository
 import com.drdisagree.teledrive.presentation.TeleDriveApp
+import com.drdisagree.teledrive.presentation.common.Formatters
+import com.drdisagree.teledrive.presentation.common.UiText
+import com.drdisagree.teledrive.presentation.common.UserNotices
 import com.drdisagree.teledrive.presentation.theme.systemDarkTheme
 import com.drdisagree.teledrive.resources.Res as SharedRes
 import com.drdisagree.teledrive.resources.app_name
+import com.drdisagree.teledrive.resources.reminders_title
 import com.sun.jna.Platform
 import java.awt.Dimension
 import java.awt.Taskbar
@@ -132,6 +139,7 @@ fun main(args: Array<String>) {
             updateChecks = prefs.updateCheckEnabled
         )
     }
+    getKoin().get<RuleRunner>().start(backgroundScope)
     val autoStart = getKoin().get<DesktopAutoStart>()
     settingsRepository.preferences
         .map { it.onboardingComplete && it.autoBackupEnabled && it.startWithComputer }
@@ -169,6 +177,22 @@ fun main(args: Array<String>) {
                         )
                     )
                 }
+            }
+        }
+        val reminderTitle = stringResource(SharedRes.string.reminders_title)
+        LaunchedEffect(Unit) {
+            val reminders = getKoin().get<Reminders>()
+            reminders.plan()
+            getKoin().get<DesktopReminderAlarm>().run {
+                reminders.takeDue(System.currentTimeMillis()).forEach { reminder ->
+                    val text = reminder.note.ifEmpty { reminder.fileName } + " · " + Formatters.date(reminder.dueAt)
+                    if (windowVisible) {
+                        getKoin().get<UserNotices>().post(UiText.Plain("$reminderTitle: $text"))
+                    } else {
+                        trayState.sendNotification(Notification(reminderTitle, text))
+                    }
+                }
+                reminders.plan()
             }
         }
         LaunchedEffect(windowVisible, keepRunning) {

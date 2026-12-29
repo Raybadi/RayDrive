@@ -12,6 +12,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.unit.Density
 import com.mikepenz.markdown.m3.Markdown
+import com.mikepenz.markdown.model.rememberMarkdownState
 
 @Composable
 fun MarkdownText(
@@ -31,6 +32,7 @@ fun MarkdownText(
         LocalUriHandler provides uriHandler,
         LocalDensity provides Density(density.density, density.fontScale * textScale)
     ) {
-        Markdown(content = text, modifier = modifier.fillMaxWidth())
+        // Text that grows keeps showing while the longer one is read.
+        Markdown(rememberMarkdownState(text, retainState = true), modifier = modifier.fillMaxWidth())
     }
 }

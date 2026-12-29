@@ -4,6 +4,9 @@ import android.app.Application
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
+import com.drdisagree.teledrive.core.automation.AssistantNotifier
+import com.drdisagree.teledrive.core.automation.Reminders
+import com.drdisagree.teledrive.core.automation.RuleRunner
 import com.drdisagree.teledrive.core.cloud.CloudWorkScheduler
 import com.drdisagree.teledrive.core.common.AppNotifications
 import com.drdisagree.teledrive.core.common.SafeLog
@@ -64,6 +67,12 @@ class TeleDriveApplication : Application(), SingletonImageLoader.Factory {
 
     private val telegramClient: TelegramClient by inject()
 
+    private val ruleRunner: RuleRunner by inject()
+
+    private val reminders: Reminders by inject()
+
+    private val assistantNotifier: AssistantNotifier by inject()
+
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override fun newImageLoader(context: PlatformContext): ImageLoader = imageLoader
@@ -85,6 +94,8 @@ class TeleDriveApplication : Application(), SingletonImageLoader.Factory {
             reconnect = telegramClient::reconnect
         ).register(this)
         debugLogController.start(applicationScope, alwaysVerbose = BuildConfig.DEBUG)
+        ruleRunner.start(applicationScope)
+        assistantNotifier.start(this, applicationScope)
         applicationScope.launch {
             transferRepository.recoverOrphanedTransfers()
             fileRepository.sweepImportOrphans()
@@ -93,6 +104,7 @@ class TeleDriveApplication : Application(), SingletonImageLoader.Factory {
             publishScheduler.kick()
             cloudWorkScheduler.kick()
             trashRepository.repairTrashTree()
+            reminders.plan()
             val prefs = settingsRepository.preferences.first()
             maintenanceScheduler.scheduleAll(
                 backupEnabled = prefs.autoBackupEnabled && prefs.backupIntervalHours > 0,

@@ -18,9 +18,11 @@ import com.drdisagree.teledrive.domain.model.DriveFolder
 import com.drdisagree.teledrive.domain.model.FileCategory
 import com.drdisagree.teledrive.domain.model.FileQuerySpec
 import com.drdisagree.teledrive.domain.model.FileSortField
+import com.drdisagree.teledrive.domain.model.SmartFolder
 import com.drdisagree.teledrive.domain.model.SortDirection
 import com.drdisagree.teledrive.domain.repository.FileRepository
 import com.drdisagree.teledrive.domain.repository.SettingsRepository
+import com.drdisagree.teledrive.domain.repository.SmartFolderRepository
 import com.drdisagree.teledrive.domain.repository.TagRepository
 import com.drdisagree.teledrive.domain.repository.TransferRepository
 import com.drdisagree.teledrive.domain.repository.TrashRepository
@@ -40,6 +42,7 @@ import com.drdisagree.teledrive.resources.files_copied_all
 import com.drdisagree.teledrive.resources.files_copied_partial
 import com.drdisagree.teledrive.resources.files_share_needs_local
 import com.drdisagree.teledrive.resources.message_moved_count
+import com.drdisagree.teledrive.resources.smart_folder_saved
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
@@ -76,7 +79,8 @@ class SearchViewModel(
     private val notices: UserNotices,
     settingsRepository: SettingsRepository,
     tagRepository: TagRepository,
-    private val previewLists: PreviewLists
+    private val previewLists: PreviewLists,
+    private val smartFolders: SmartFolderRepository
 ) : ViewModel() {
 
     private val selection = MutableStateFlow<Set<String>>(emptySet())
@@ -91,11 +95,12 @@ class SearchViewModel(
         private set
 
     /** Nothing was asked for yet, so the keyboard may as well be open. */
-    val startsEmpty: Boolean = route.text == null && route.category == null
+    val startsEmpty: Boolean = route.text == null && route.category == null && route.tag == null
     private val filters = MutableStateFlow(
         SearchFilters(
             category = route.category
-                ?.let { name -> FileCategory.entries.firstOrNull { it.name == name } }
+                ?.let { name -> FileCategory.entries.firstOrNull { it.name == name } },
+            tag = route.tag
         )
     )
     private val scoped = MutableStateFlow(route.folderId != null)
@@ -371,6 +376,15 @@ class SearchViewModel(
         if (query.value != value) clearSelection()
         queryText = value
         query.update { value }
+    }
+
+    /** Saves the words, kind and tag that are being searched for right now. */
+    fun saveSmartFolder(name: String) {
+        val state = uiState.value
+        viewModelScope.launch {
+            smartFolders.save(SmartFolder("", name, state.query, state.filters.category, state.filters.tag))
+            notices.post(UiText.Resource(Res.string.smart_folder_saved))
+        }
     }
 
     fun toggleScope() {

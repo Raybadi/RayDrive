@@ -1,6 +1,6 @@
-# Memakai asisten AI
+# Memakai Raybot, asisten AI
 
-Asisten memakai API key milikmu sendiri, jadi tidak ada kunci rahasia di repo ini. Kuncinya disimpan terenkripsi di perangkat, tidak ikut diekspor bersama pengaturan, dan terhapus saat kamu keluar dari akun. Biaya pemakaian ditagih oleh layanan AI yang kamu pilih.
+Raybot memakai API key milikmu sendiri, jadi tidak ada kunci rahasia di repo ini. Kuncinya disimpan terenkripsi di perangkat, tidak ikut diekspor bersama pengaturan, dan terhapus saat kamu keluar dari akun. Biaya pemakaian ditagih oleh layanan AI yang kamu pilih.
 
 ## Memasang API key
 
@@ -18,24 +18,38 @@ Asisten memakai API key milikmu sendiri, jadi tidak ada kunci rahasia di repo in
 
 Alamat harus memakai `https`. Alamat `http` hanya diterima untuk perangkat sendiri dan jaringan lokal.
 
+Kamu bisa menyimpan beberapa layanan sekaligus. Ganti layanan atau model kapan saja dari tombol nama model di atas kolom ketik.
+
+## Mengobrol
+
+- Obrolan disimpan di perangkat ini saja, paling banyak 30. Yang disematkan tidak ikut terhapus. Semuanya hilang saat keluar dari akun.
+- Tekan bintang di bawah pertanyaanmu untuk menyimpannya sebagai favorit.
+- Tombol foto melampirkan gambar. Di Android ada tombol mikrofon yang memakai layar suara bawaan ponsel, jadi RayDrive tidak meminta izin mikrofon.
+- Untuk bertanya soal satu file, buka menu file itu, lalu **Alat > Tanya Raybot**.
+- Raybot tetap bekerja saat kamu pindah layar, dan kamu diberi tahu begitu jawabannya siap.
+- **Jawaban singkat** menghemat token.
+
 ## Yang bisa diminta
 
 - **Mencari:** "foto pantai tahun lalu", "file terbesar", "duplikat"
 - **Merapikan:** membuat folder, memindah, menyalin, mengganti nama banyak file, memberi tag, menata per tahun atau per jenis
 - **Mengolah:** menulis dan mengubah catatan, membaca catatan, melihat pratinjau foto untuk memberi nama atau tag
 - **Menghapus dan memulihkan:** tempat sampah, hapus permanen, versi lama, salinan di perangkat
+- **Membaca dokumen:** PDF, Word, Excel, PowerPoint, OpenDocument, dan EPUB. PDF hasil pindaian yang isinya hanya gambar tidak bisa dibaca
+- **Mengotomatiskan:** folder pintar, aturan otomatis, pengingat file, cek cadangan
+- **Mengolah PDF:** gabung, ambil atau urutkan halaman, putar, dan foto jadi PDF
 - **Mengatur aplikasi:** cadangan, transfer, tema dan pengaturan lain, drive, daftar putar, Google Drive dan OneDrive, tautan berbagi
 
 ## Batas yang dijaga aplikasi
 
 - Menghapus, mengosongkan sampah, membuat tautan publik, dan menghapus salinan di perangkat **selalu** meminta persetujuan. Daftar file di kartu persetujuan dibuat oleh aplikasi, bukan oleh AI.
 - Memindah, mengganti nama, dan memberi tag langsung dilakukan dan bisa **diurungkan**. Matikan **Langsung mengubah tanpa bertanya** kalau mau ditanya dulu.
-- Isi catatan dan pratinjau foto baru dikirim setelah kamu setuju, kecuali **Membaca isi file** dinyalakan.
+- Isi dokumen, catatan, dan pratinjau foto baru dikirim setelah kamu setuju, kecuali **Membaca isi file** dinyalakan.
 - File tersembunyi tidak pernah dikirim.
 
 ## Yang dikirim ke layanan AI
 
-Permintaanmu, isi percakapan, serta nama, folder, ukuran, tanggal, dan tag file yang cocok. File aslinya tidak dikirim. Cara layanan menyimpan data itu mengikuti ketentuan layanan yang kamu pilih.
+Permintaanmu, isi obrolan yang sedang dibuka, serta nama, folder, ukuran, tanggal, dan tag file yang cocok. Foto yang kamu lampirkan dan teks dokumen yang kamu izinkan dibaca juga dikirim. Selain itu, file aslinya tidak dikirim. Cara layanan menyimpan data itu mengikuti ketentuan layanan yang kamu pilih.
 
 ## Tanpa API key
 

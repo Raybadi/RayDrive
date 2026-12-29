@@ -55,11 +55,32 @@ sealed interface Route {
     data class Search(
         val category: String? = null,
         val folderId: String? = null,
-        val text: String? = null
+        val text: String? = null,
+        val tag: String? = null
     ) : Route
 
     @Serializable
-    data class Assistant(val prompt: String? = null) : Route
+    data class Assistant(
+        val prompt: String? = null,
+        /** The file to ask about. */
+        val fileId: String? = null,
+        val chatId: String? = null
+    ) : Route
+
+    @Serializable
+    data object Rules : Route
+
+    @Serializable
+    data object Reminders : Route
+
+    @Serializable
+    data object BackupCheck : Route
+
+    @Serializable
+    data object PhotoMap : Route
+
+    @Serializable
+    data class PhotoEditor(val fileId: String) : Route
 
     @Serializable
     data object Playlists : Route

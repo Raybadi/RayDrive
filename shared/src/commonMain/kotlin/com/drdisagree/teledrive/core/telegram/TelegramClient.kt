@@ -140,6 +140,10 @@ interface TelegramClient {
 
     suspend fun getDocument(chatId: Long, messageId: Long): RemoteDocument?
 
+    /** False only when Telegram says the message is gone; null when that is unclear. */
+    suspend fun messageExists(chatId: Long, messageId: Long): Boolean? =
+        if (getDocument(chatId, messageId) != null) true else null
+
     suspend fun editCaption(chatId: Long, messageId: Long, caption: String)
 
     suspend fun deleteMessages(chatId: Long, messageIds: List<Long>)

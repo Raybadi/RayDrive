@@ -49,6 +49,7 @@ import com.drdisagree.teledrive.presentation.settings.sections.AccountSection
 import com.drdisagree.teledrive.presentation.settings.sections.AdvancedSection
 import com.drdisagree.teledrive.presentation.settings.sections.AppearanceSection
 import com.drdisagree.teledrive.presentation.settings.sections.AssistantSection
+import com.drdisagree.teledrive.presentation.settings.sections.AutomationSection
 import com.drdisagree.teledrive.presentation.settings.sections.BackupSection
 import com.drdisagree.teledrive.presentation.settings.sections.NotificationsSection
 import com.drdisagree.teledrive.presentation.settings.sections.PlaybackSection
@@ -173,6 +174,8 @@ fun SettingsSectionScreen(
                     )
 
                     SettingsSectionType.ASSISTANT -> AssistantSection(state, viewModel)
+
+                    SettingsSectionType.AUTOMATION -> AutomationSection()
 
                     SettingsSectionType.STORAGE -> StorageSection(
                         state = state,

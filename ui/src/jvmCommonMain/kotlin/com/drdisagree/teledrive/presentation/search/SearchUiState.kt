@@ -18,6 +18,7 @@ data class SearchUiState(
     val tags: List<String> = emptyList(),
     val smart: Boolean = true
 ) {
+    val canSave: Boolean get() = query.isNotBlank() || filters.category != null || filters.tag != null
     val selectionMode: Boolean get() = selection.isNotEmpty()
     val capabilities: SelectionCapabilities get() = SelectionCapabilities.of(selectedFiles)
     val allSelectedAvailableOffline: Boolean get() = selectionMode && !capabilities.anyNotAvailableOffline

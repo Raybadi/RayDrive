@@ -2,12 +2,17 @@ package com.drdisagree.teledrive.presentation.settings.sections
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ShortText
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.drdisagree.teledrive.domain.model.AiProvider
 import com.drdisagree.teledrive.presentation.assistant.AiSetupDialog
 import com.drdisagree.teledrive.presentation.assistant.AiSetupViewModel
 import com.drdisagree.teledrive.presentation.assistant.titleRes
@@ -31,6 +37,7 @@ import com.drdisagree.teledrive.presentation.settings.SettingsSwitchRow
 import com.drdisagree.teledrive.presentation.settings.SettingsUiState
 import com.drdisagree.teledrive.presentation.settings.SettingsViewModel
 import com.drdisagree.teledrive.resources.Res
+import com.drdisagree.teledrive.resources.ai_add_service
 import com.drdisagree.teledrive.resources.ai_settings_auto
 import com.drdisagree.teledrive.resources.ai_settings_auto_text
 import com.drdisagree.teledrive.resources.ai_settings_not_connected
@@ -42,6 +49,9 @@ import com.drdisagree.teledrive.resources.ai_settings_remove
 import com.drdisagree.teledrive.resources.ai_settings_remove_text
 import com.drdisagree.teledrive.resources.ai_settings_remove_title
 import com.drdisagree.teledrive.resources.ai_settings_service
+import com.drdisagree.teledrive.resources.ai_settings_using
+import com.drdisagree.teledrive.resources.ai_short_answers
+import com.drdisagree.teledrive.resources.ai_short_answers_text
 import com.drdisagree.teledrive.resources.settings_photo_text
 import com.drdisagree.teledrive.resources.settings_photo_text_text
 import com.drdisagree.teledrive.resources.settings_smart_search
@@ -55,32 +65,54 @@ internal fun AssistantSection(
     viewModel: SettingsViewModel,
     setup: AiSetupViewModel = koinViewModel()
 ) {
-    val account by setup.account.collectAsStateWithLifecycle()
+    val accounts by setup.accounts.collectAsStateWithLifecycle()
     val prefs = state.preferences
     var settingUp by rememberSaveable { mutableStateOf(false) }
-    var confirmRemove by remember { mutableStateOf(false) }
+    var removing by remember { mutableStateOf<AiProvider?>(null) }
 
     SettingsGroup {
+        accounts.all.forEach { account ->
+            add {
+                val using = account == accounts.active
+                SettingsClickRow(
+                    icon = if (using) Icons.Filled.CheckCircle else Icons.Filled.Key,
+                    title = stringResource(account.provider.titleRes),
+                    subtitle = if (using) stringResource(Res.string.ai_settings_using, account.model) else account.model,
+                    onClick = { setup.use(account.provider) },
+                    trailing = {
+                        IconButton(onClick = { removing = account.provider }) {
+                            Icon(
+                                Icons.Filled.DeleteOutline,
+                                contentDescription = stringResource(Res.string.ai_settings_remove),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                )
+            }
+        }
         add {
             SettingsClickRow(
-                icon = Icons.Filled.Key,
-                title = stringResource(Res.string.ai_settings_service),
-                subtitle = account?.let { stringResource(it.provider.titleRes) + " · " + it.model }
-                    ?: stringResource(Res.string.ai_settings_not_connected),
+                icon = Icons.Filled.Add,
+                title = stringResource(
+                    if (accounts.all.isEmpty()) Res.string.ai_settings_service else Res.string.ai_add_service
+                ),
+                subtitle = if (accounts.all.isEmpty()) stringResource(Res.string.ai_settings_not_connected) else null,
                 onClick = { settingUp = true }
-            )
-        }
-        add(visible = account != null) {
-            SettingsClickRow(
-                icon = Icons.Filled.DeleteOutline,
-                title = stringResource(Res.string.ai_settings_remove),
-                titleColor = MaterialTheme.colorScheme.error,
-                onClick = { confirmRemove = true }
             )
         }
     }
     SettingsSectionTitle(stringResource(Res.string.ai_settings_permissions))
     SettingsGroup {
+        add {
+            SettingsSwitchRow(
+                icon = Icons.AutoMirrored.Filled.ShortText,
+                title = stringResource(Res.string.ai_short_answers),
+                subtitle = stringResource(Res.string.ai_short_answers_text),
+                checked = prefs.aiShortAnswers,
+                onChange = { value -> viewModel.update { it.copy(aiShortAnswers = value) } }
+            )
+        }
         add {
             SettingsSwitchRow(
                 icon = Icons.Filled.Bolt,
@@ -132,17 +164,17 @@ internal fun AssistantSection(
     }
 
     if (settingUp) AiSetupDialog(onDismiss = { settingUp = false }, viewModel = setup)
-    if (confirmRemove) {
+    removing?.let { provider ->
         ConfirmDialog(
             title = stringResource(Res.string.ai_settings_remove_title),
             message = stringResource(Res.string.ai_settings_remove_text),
             confirmLabel = stringResource(Res.string.ai_settings_remove),
             destructive = true,
             onConfirm = {
-                confirmRemove = false
-                setup.remove()
+                removing = null
+                setup.remove(provider)
             },
-            onDismiss = { confirmRemove = false }
+            onDismiss = { removing = null }
         )
     }
 }

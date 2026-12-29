@@ -1,7 +1,8 @@
 package com.drdisagree.teledrive.di
 
-import com.drdisagree.teledrive.core.media.queue.audioQueueModule
 import com.drdisagree.teledrive.core.ai.aiModule
+import com.drdisagree.teledrive.core.automation.androidAutomationModule
+import com.drdisagree.teledrive.core.automation.automationModule
 import com.drdisagree.teledrive.core.cloud.androidCloudModule
 import com.drdisagree.teledrive.core.cloud.cloudModule
 import com.drdisagree.teledrive.core.common.commonModule
@@ -11,9 +12,10 @@ import com.drdisagree.teledrive.core.files.filesModule
 import com.drdisagree.teledrive.core.files.sharedFilesModule
 import com.drdisagree.teledrive.core.logging.debugLogModule
 import com.drdisagree.teledrive.core.media.mediaModule
+import com.drdisagree.teledrive.core.media.queue.audioQueueModule
 import com.drdisagree.teledrive.core.network.networkModule
-import com.drdisagree.teledrive.core.power.powerModule
 import com.drdisagree.teledrive.core.permissions.permissionsModule
+import com.drdisagree.teledrive.core.power.powerModule
 import com.drdisagree.teledrive.core.proxy.proxyModule
 import com.drdisagree.teledrive.core.publish.publishModule
 import com.drdisagree.teledrive.core.security.securityModule
@@ -55,6 +57,8 @@ val appModules = listOf(
     cloudModule,
     androidCloudModule,
     aiModule,
+    automationModule,
+    androidAutomationModule,
     audioQueueModule,
     useCaseModule,
     presentationModule

@@ -1,9 +1,8 @@
 package com.drdisagree.teledrive.presentation.settings
 
-import com.drdisagree.teledrive.core.ai.AiAccountStore
-import com.drdisagree.teledrive.core.settings.SettingsChanges
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.drdisagree.teledrive.core.ai.AssistantSession
 import com.drdisagree.teledrive.core.cloud.CloudDrives
 import com.drdisagree.teledrive.core.common.AppError
 import com.drdisagree.teledrive.core.common.AppResult
@@ -14,6 +13,7 @@ import com.drdisagree.teledrive.core.logging.DebugLogRecorder
 import com.drdisagree.teledrive.core.network.NetworkMonitor
 import com.drdisagree.teledrive.core.permissions.PermissionChecker
 import com.drdisagree.teledrive.core.power.PowerMonitor
+import com.drdisagree.teledrive.core.settings.SettingsChanges
 import com.drdisagree.teledrive.core.telegram.TelegramConnectionState
 import com.drdisagree.teledrive.core.telegram.TelegramUser
 import com.drdisagree.teledrive.core.transfer.MaintenanceScheduler
@@ -60,6 +60,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -98,7 +99,7 @@ class SettingsViewModel(
     private val settingsFile: SettingsFile,
     private val cloudDrives: CloudDrives,
     private val settingsChanges: SettingsChanges,
-    private val aiAccounts: AiAccountStore
+    private val assistant: AssistantSession
 ) : ViewModel() {
 
     private val user = MutableStateFlow<TelegramUser?>(null)
@@ -464,7 +465,7 @@ class SettingsViewModel(
                     is AppResult.Success -> {
                         withContext(NonCancellable) {
                             CloudProvider.entries.forEach { cloudDrives.disconnect(it) }
-                            aiAccounts.remove()
+                            assistant.forgetAll()
                             localDataWiper.wipe()
                             settingsRepository.clearTelegramCredentials()
                             settingsRepository.update {

@@ -1,14 +1,13 @@
 package com.drdisagree.teledrive.desktop.di
 
-import com.drdisagree.teledrive.desktop.media.player.VlcAudioEngine
-import com.drdisagree.teledrive.core.media.queue.AudioEngine
-import com.drdisagree.teledrive.core.media.queue.audioQueueModule
-import com.drdisagree.teledrive.core.ai.aiModule
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import com.drdisagree.teledrive.core.ai.aiModule
+import com.drdisagree.teledrive.core.automation.ReminderAlarm
+import com.drdisagree.teledrive.core.automation.automationModule
 import com.drdisagree.teledrive.core.cloud.CloudSyncEngine
 import com.drdisagree.teledrive.core.cloud.CloudWorkScheduler
 import com.drdisagree.teledrive.core.cloud.cloudModule
@@ -22,6 +21,7 @@ import com.drdisagree.teledrive.core.crypto.TdlibDatabaseKeyProviderImpl
 import com.drdisagree.teledrive.core.crypto.WrappedKeyRepository
 import com.drdisagree.teledrive.core.dispatchers.DefaultDispatcherProvider
 import com.drdisagree.teledrive.core.dispatchers.DispatcherProvider
+import com.drdisagree.teledrive.core.documents.PhotoCodec
 import com.drdisagree.teledrive.core.files.AppStoragePaths
 import com.drdisagree.teledrive.core.files.DownloadWriter
 import com.drdisagree.teledrive.core.files.FileImporter
@@ -34,6 +34,8 @@ import com.drdisagree.teledrive.core.media.ChannelPhotoPreparer
 import com.drdisagree.teledrive.core.media.MediaMetadataExtractor
 import com.drdisagree.teledrive.core.media.ThumbnailMemoryCache
 import com.drdisagree.teledrive.core.media.ThumbnailStore
+import com.drdisagree.teledrive.core.media.queue.AudioEngine
+import com.drdisagree.teledrive.core.media.queue.audioQueueModule
 import com.drdisagree.teledrive.core.network.NetworkMonitor
 import com.drdisagree.teledrive.core.permissions.PermissionChecker
 import com.drdisagree.teledrive.core.power.PowerMonitor
@@ -65,6 +67,7 @@ import com.drdisagree.teledrive.data.local.database.MIGRATION_16_17
 import com.drdisagree.teledrive.data.local.database.MIGRATION_17_18
 import com.drdisagree.teledrive.data.local.database.MIGRATION_18_19
 import com.drdisagree.teledrive.data.local.database.MIGRATION_19_20
+import com.drdisagree.teledrive.data.local.database.MIGRATION_1_2
 import com.drdisagree.teledrive.data.local.database.MIGRATION_20_21
 import com.drdisagree.teledrive.data.local.database.MIGRATION_21_22
 import com.drdisagree.teledrive.data.local.database.MIGRATION_22_23
@@ -74,11 +77,11 @@ import com.drdisagree.teledrive.data.local.database.MIGRATION_25_26
 import com.drdisagree.teledrive.data.local.database.MIGRATION_26_27
 import com.drdisagree.teledrive.data.local.database.MIGRATION_27_28
 import com.drdisagree.teledrive.data.local.database.MIGRATION_28_29
-import com.drdisagree.teledrive.data.local.database.MIGRATION_1_2
 import com.drdisagree.teledrive.data.local.database.MIGRATION_29_30
 import com.drdisagree.teledrive.data.local.database.MIGRATION_2_3
 import com.drdisagree.teledrive.data.local.database.MIGRATION_30_31
 import com.drdisagree.teledrive.data.local.database.MIGRATION_31_32
+import com.drdisagree.teledrive.data.local.database.MIGRATION_32_33
 import com.drdisagree.teledrive.data.local.database.MIGRATION_3_4
 import com.drdisagree.teledrive.data.local.database.MIGRATION_4_5
 import com.drdisagree.teledrive.data.local.database.MIGRATION_5_6
@@ -92,8 +95,8 @@ import com.drdisagree.teledrive.data.repository.LocalDataWiper
 import com.drdisagree.teledrive.data.repository.repositoryModule
 import com.drdisagree.teledrive.desktop.BuildInfo
 import com.drdisagree.teledrive.desktop.DesktopPlatformCapabilities
+import com.drdisagree.teledrive.desktop.automation.DesktopReminderAlarm
 import com.drdisagree.teledrive.desktop.cloud.DesktopCloudWorkScheduler
-import com.drdisagree.teledrive.desktop.power.DesktopPowerSaveMonitor
 import com.drdisagree.teledrive.desktop.crypto.DpapiCredentialCipher
 import com.drdisagree.teledrive.desktop.crypto.LocalKeyCredentialCipher
 import com.drdisagree.teledrive.desktop.data.DesktopLocalDataWiper
@@ -106,13 +109,16 @@ import com.drdisagree.teledrive.desktop.files.DesktopStandardFolderPaths
 import com.drdisagree.teledrive.desktop.files.DesktopStoragePaths
 import com.drdisagree.teledrive.desktop.media.DesktopChannelPhotoPreparer
 import com.drdisagree.teledrive.desktop.media.DesktopMediaMetadataExtractor
+import com.drdisagree.teledrive.desktop.media.DesktopPhotoCodec
 import com.drdisagree.teledrive.desktop.media.DesktopThumbnailStore
 import com.drdisagree.teledrive.desktop.media.ExternalMediaPlayer
 import com.drdisagree.teledrive.desktop.media.MediaStreamServer
 import com.drdisagree.teledrive.desktop.media.NoopThumbnailMemoryCache
+import com.drdisagree.teledrive.desktop.media.player.VlcAudioEngine
 import com.drdisagree.teledrive.desktop.network.DesktopNetworkMonitor
 import com.drdisagree.teledrive.desktop.permissions.DesktopPermissionChecker
 import com.drdisagree.teledrive.desktop.power.DesktopPowerMonitor
+import com.drdisagree.teledrive.desktop.power.DesktopPowerSaveMonitor
 import com.drdisagree.teledrive.desktop.publish.DesktopPublishScheduler
 import com.drdisagree.teledrive.desktop.startup.DesktopAutoStart
 import com.drdisagree.teledrive.desktop.transfer.DesktopBackupResumeScheduler
@@ -144,6 +150,7 @@ val desktopModule = module {
         transferEngineModule,
         cloudModule,
         aiModule,
+        automationModule,
         audioQueueModule,
         sharedUiModule
     )
@@ -193,6 +200,8 @@ val desktopModule = module {
     single<CloudWorkScheduler> {
         DesktopCloudWorkScheduler(lazy { get<CloudSyncEngine>() }, get())
     }
+    singleOf(::DesktopReminderAlarm) bind ReminderAlarm::class
+    singleOf(::DesktopPhotoCodec) bind PhotoCodec::class
     singleOf(::DesktopFolderWatcher)
     singleOf(::DesktopAutoStart)
     singleOf(::DesktopBackgroundPolicy)
@@ -245,7 +254,8 @@ val desktopModule = module {
                 MIGRATION_28_29,
                 MIGRATION_29_30,
                 MIGRATION_30_31,
-                MIGRATION_31_32
+                MIGRATION_31_32,
+                MIGRATION_32_33
             )
             .setDriver(BundledSQLiteDriver())
             .setQueryCoroutineContext(Dispatchers.IO)

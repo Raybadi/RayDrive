@@ -14,18 +14,23 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.toRoute
 import com.drdisagree.teledrive.presentation.analysis.StorageAnalysisScreen
 import com.drdisagree.teledrive.presentation.assistant.AssistantScreen
+import com.drdisagree.teledrive.presentation.automation.BackupCheckScreen
+import com.drdisagree.teledrive.presentation.automation.RemindersScreen
+import com.drdisagree.teledrive.presentation.automation.RulesScreen
 import com.drdisagree.teledrive.presentation.channels.ChannelsScreen
 import com.drdisagree.teledrive.presentation.cloud.CloudBrowserScreen
 import com.drdisagree.teledrive.presentation.collection.CollectionScreen
 import com.drdisagree.teledrive.presentation.files.FilesScreen
 import com.drdisagree.teledrive.presentation.gallery.GalleryScreen
 import com.drdisagree.teledrive.presentation.home.HomeScreen
+import com.drdisagree.teledrive.presentation.map.PhotoMapScreen
 import com.drdisagree.teledrive.presentation.navigateTopLevel
 import com.drdisagree.teledrive.presentation.navigation.NavigationTransitions.isPeerSwitch
 import com.drdisagree.teledrive.presentation.navigation.NavigationTransitions.movesForward
 import com.drdisagree.teledrive.presentation.navigation.components.UnderBottomBar
 import com.drdisagree.teledrive.presentation.note.NoteEditorScreen
 import com.drdisagree.teledrive.presentation.onboarding.OnboardingScreen
+import com.drdisagree.teledrive.presentation.photoedit.PhotoEditorScreen
 import com.drdisagree.teledrive.presentation.platform.LocalPlatformScreens
 import com.drdisagree.teledrive.presentation.playlist.PlaylistScreen
 import com.drdisagree.teledrive.presentation.playlist.PlaylistsScreen
@@ -138,6 +143,12 @@ fun AppNavHost(
                     },
                     onOpenPlaylists = { navController.navigateOnce(Route.Playlists) },
                     onOpenSearch = { navController.navigateOnce(Route.Search()) },
+                    onOpenSmartFolder = { folder ->
+                        navController.navigateOnce(
+                            Route.Search(category = folder.category?.name, text = folder.query, tag = folder.tag)
+                        )
+                    },
+                    onOpenReminders = { navController.navigateOnce(Route.Reminders) },
                     onOpenAssistant = { navController.navigateOnce(Route.Assistant()) }
                 )
             }
@@ -251,6 +262,26 @@ fun AppNavHost(
                 }
             )
         }
+        composable<Route.Rules> { RulesScreen(onBack = { navController.popBackStackOnce() }) }
+        composable<Route.Reminders> {
+            RemindersScreen(
+                onBack = { navController.popBackStackOnce() },
+                onOpenFile = { id, sequence -> navController.navigateOnce(sequence.routeFor(id)) }
+            )
+        }
+        composable<Route.BackupCheck> {
+            BackupCheckScreen(
+                onBack = { navController.popBackStackOnce() },
+                onOpenFile = { id, sequence -> navController.navigateOnce(sequence.routeFor(id)) }
+            )
+        }
+        composable<Route.PhotoMap> {
+            PhotoMapScreen(
+                onBack = { navController.popBackStackOnce() },
+                onOpenFile = { id, sequence -> navController.navigateOnce(sequence.routeFor(id)) }
+            )
+        }
+        composable<Route.PhotoEditor> { PhotoEditorScreen(onBack = { navController.popBackStackOnce() }) }
         composable<Route.Playlists> {
             PlaylistsScreen(
                 onBack = { navController.popBackStackOnce() },

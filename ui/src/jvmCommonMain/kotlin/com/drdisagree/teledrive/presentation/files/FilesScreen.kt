@@ -131,6 +131,7 @@ import com.drdisagree.teledrive.presentation.platform.LocalPlatformCapabilities
 import com.drdisagree.teledrive.presentation.platform.PickResult
 import com.drdisagree.teledrive.presentation.preview.PreviewSequence
 import com.drdisagree.teledrive.presentation.tools.fileToolActions
+import com.drdisagree.teledrive.presentation.tools.toolsMenu
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.common_actions
 import com.drdisagree.teledrive.resources.common_add_favorites
@@ -418,6 +419,7 @@ fun FilesScreen(
                     children = organize
                 )
             )
+            if (filesOnly) toolsMenu(state.selection, onUsed = viewModel::clearSelection)?.let { add(it) }
             if (editableNote) {
                 add(
                     MenuAction(

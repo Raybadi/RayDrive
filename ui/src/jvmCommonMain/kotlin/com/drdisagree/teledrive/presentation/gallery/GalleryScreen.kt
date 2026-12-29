@@ -126,6 +126,7 @@ import com.drdisagree.teledrive.presentation.navigation.TopLevelDestination
 import com.drdisagree.teledrive.presentation.platform.LocalPlatformCapabilities
 import com.drdisagree.teledrive.presentation.preview.PreviewSequence
 import com.drdisagree.teledrive.presentation.tools.fileToolActions
+import com.drdisagree.teledrive.presentation.tools.toolsMenu
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.common_actions
 import com.drdisagree.teledrive.resources.common_add_favorites
@@ -355,6 +356,7 @@ fun GalleryScreen(
                     children = organize
                 )
             )
+            toolsMenu(state.selection, onUsed = viewModel::clearSelection)?.let { add(it) }
             val containingFolder = state.capabilities.soleFolderId
             val selectedId = state.selection.singleOrNull()
             if (onOpenFolder != null && containingFolder != null && selectedId != null) {

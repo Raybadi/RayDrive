@@ -1,11 +1,15 @@
 package com.drdisagree.teledrive.presentation.tools
 
+import androidx.compose.material.icons.filled.Map
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.drdisagree.teledrive.core.cloud.CloudDrives
 import com.drdisagree.teledrive.core.cloud.CloudException
 import com.drdisagree.teledrive.core.common.AppError
 import com.drdisagree.teledrive.core.common.AppResult
+import com.drdisagree.teledrive.core.common.SafeLog
+import com.drdisagree.teledrive.core.documents.PdfJobs
+import com.drdisagree.teledrive.core.documents.PdfTools
 import com.drdisagree.teledrive.core.files.FileImporter
 import com.drdisagree.teledrive.core.media.queue.SleepTimer
 import com.drdisagree.teledrive.domain.model.CloudProvider
@@ -27,6 +31,9 @@ import com.drdisagree.teledrive.presentation.common.UserNotices
 import com.drdisagree.teledrive.presentation.common.toUiText
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.cloud_error_network
+import com.drdisagree.teledrive.resources.pdf_failed
+import com.drdisagree.teledrive.resources.pdf_made
+import com.drdisagree.teledrive.resources.pdf_making
 import com.drdisagree.teledrive.resources.playlists_added
 import com.drdisagree.teledrive.resources.playlists_only_media
 import com.drdisagree.teledrive.resources.rename_many_done
@@ -36,6 +43,7 @@ import com.drdisagree.teledrive.resources.share_link_removed
 import com.drdisagree.teledrive.resources.versions_replaced
 import com.drdisagree.teledrive.resources.versions_restored
 import com.drdisagree.teledrive.resources.versions_split
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
@@ -60,6 +68,7 @@ class FileToolsViewModel(
     private val clouds: CloudDrives,
     private val importer: FileImporter,
     private val notices: UserNotices,
+    private val pdfs: PdfJobs,
     val sleepTimer: SleepTimer
 ) : ViewModel() {
 
@@ -147,6 +156,38 @@ class FileToolsViewModel(
         }
     }
 
+    suspend fun pageCount(fileId: String): Int? = try {
+        files.getFile(fileId)?.let { pdfs.pageCount(it) }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        SafeLog.w(TAG, "The PDF could not be read", e)
+        null
+    }
+
+    fun mergePdfs(chosen: List<DriveFile>, name: String) =
+        makePdf { pdfs.merge(chosen, name, chosen.first().folderId) }
+
+    fun photosToPdf(chosen: List<DriveFile>, name: String) =
+        makePdf { pdfs.fromPhotos(chosen, name, chosen.first().folderId) }
+
+    fun arrangePdf(file: DriveFile, pages: List<PdfTools.PagePick>, name: String) =
+        makePdf { pdfs.arrange(file, pages, name, file.folderId) }
+
+    private fun makePdf(make: suspend () -> AppResult<DriveFile>) = quietly {
+        notices.post(UiText.Resource(Res.string.pdf_making))
+        val message = try {
+            when (val result = make()) {
+                is AppResult.Success -> UiText.Resource(Res.string.pdf_made, result.value.name)
+                is AppResult.Failure -> result.error.toUiText()
+            }
+        } catch (e: Exception) {
+            SafeLog.w(TAG, "The PDF could not be made", e)
+            UiText.Resource(Res.string.pdf_failed)
+        }
+        notices.post(message)
+    }
+
     fun shareLink(fileId: String, provider: CloudProvider, onReady: (String) -> Unit) {
         if (!_sharing.compareAndSet(null, provider)) return
         viewModelScope.launch {
@@ -170,6 +211,10 @@ class FileToolsViewModel(
                 notices.post(UiText.Resource(Res.string.cloud_error_network))
             }
         }
+    }
+
+    private companion object {
+        const val TAG = "FileTools"
     }
 
     /** Closing the dialog must not stop half way through a list of files. */

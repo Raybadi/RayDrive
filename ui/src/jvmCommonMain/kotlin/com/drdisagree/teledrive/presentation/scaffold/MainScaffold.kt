@@ -63,6 +63,8 @@ import com.drdisagree.teledrive.core.media.queue.AudioQueue
 import com.drdisagree.teledrive.domain.model.StartPage
 import com.drdisagree.teledrive.domain.repository.FileRepository
 import com.drdisagree.teledrive.presentation.DpRect
+import com.drdisagree.teledrive.presentation.common.UiText
+import com.drdisagree.teledrive.presentation.common.UserNotices
 import com.drdisagree.teledrive.presentation.components.enterFromSideOnly
 import com.drdisagree.teledrive.presentation.components.glass.LocalLiquidGlass
 import com.drdisagree.teledrive.presentation.components.glass.glassSource
@@ -83,6 +85,10 @@ import com.drdisagree.teledrive.presentation.playlist.LocalMiniPlayerHeight
 import com.drdisagree.teledrive.presentation.playlist.MiniPlayer
 import com.drdisagree.teledrive.presentation.playlist.MiniPlayerHeight
 import com.drdisagree.teledrive.presentation.playlist.NowPlayingSheet
+import com.drdisagree.teledrive.presentation.tools.LocalFileTools
+import com.drdisagree.teledrive.resources.Res
+import com.drdisagree.teledrive.resources.ai_answered
+import com.drdisagree.teledrive.resources.ai_view
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -148,6 +154,17 @@ internal fun MainScaffold(
             if (navController.currentBackStackEntry != null) navController.navigate(route) { launchSingleTop = true }
         }
     }
+    val tools = LocalFileTools.current
+    LaunchedEffect(tools) { tools.routes.collect { navController.navigate(it) { launchSingleTop = true } } }
+    val notices = koinInject<UserNotices>()
+    LaunchedEffect(assistant) {
+        assistant.finished.collect { chatId ->
+            if (navController.currentDestination?.hasRoute(Route.Assistant::class) == true) return@collect
+            notices.offer(UiText.Resource(Res.string.ai_answered), UiText.Resource(Res.string.ai_view)) {
+                navController.navigate(Route.Assistant(chatId = chatId)) { launchSingleTop = true }
+            }
+        }
+    }
     val queue = koinInject<AudioQueue>()
     val audio by queue.state.collectAsStateWithLifecycle()
     var nowPlayingOpen by rememberSaveable { mutableStateOf(false) }
@@ -187,6 +204,7 @@ internal fun MainScaffold(
             NotificationDestinations.UPDATE -> onUpdateRequested()
             NotificationDestinations.PLAYLISTS -> navController.navigate(Route.Playlists)
             NotificationDestinations.ASSISTANT -> navController.navigate(Route.Assistant())
+            NotificationDestinations.REMINDERS -> navController.navigate(Route.Reminders)
             NotificationDestinations.SEARCH -> navController.navigate(Route.Search())
             // The files screen asks where whatever was picked should go.
             NotificationDestinations.UPLOAD -> {

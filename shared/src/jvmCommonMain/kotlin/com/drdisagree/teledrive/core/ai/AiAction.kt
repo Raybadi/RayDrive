@@ -1,6 +1,9 @@
 package com.drdisagree.teledrive.core.ai
 
+import kotlinx.serialization.Serializable
+
 /** What one tool call does, in a form the app can word for the user before and after it runs. */
+@Serializable
 data class AiAction(
     val kind: AiActionKind,
     val count: Int? = null,
@@ -9,6 +12,7 @@ data class AiAction(
     val target: String? = null
 )
 
+@Serializable
 enum class AiActionKind {
     SEARCH,
     BROWSE,
@@ -41,6 +45,11 @@ enum class AiActionKind {
     SWITCH_DRIVE,
     CREATE_DRIVE,
     REMEMBER_TEXT,
+    SMART_FOLDER,
+    RULE,
+    REMINDER,
+    CHECK_BACKUP,
+    PDF,
     OPEN,
     UNDO
 }

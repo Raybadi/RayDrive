@@ -75,7 +75,13 @@ internal class ClaudeClient(private val account: AiAccount) : AiClient {
         is AiTurn.Assistant -> turn.raw
         is AiTurn.User -> buildJsonObject {
             put("role", "user")
-            put("content", turn.text)
+            putJsonArray("content") {
+                turn.images.forEach { add(picture(it)) }
+                addJsonObject {
+                    put("type", "text")
+                    put("text", turn.text)
+                }
+            }
         }
 
         is AiTurn.Results -> buildJsonObject {
@@ -91,20 +97,20 @@ internal class ClaudeClient(private val account: AiAccount) : AiClient {
                                 put("type", "text")
                                 put("text", result.text)
                             }
-                            result.images.forEach { image ->
-                                addJsonObject {
-                                    put("type", "image")
-                                    putJsonObject("source") {
-                                        put("type", "base64")
-                                        put("media_type", "image/jpeg")
-                                        put("data", Base64.encode(image))
-                                    }
-                                }
-                            }
+                            result.images.forEach { add(picture(it)) }
                         }
                     }
                 }
             }
+        }
+    }
+
+    private fun picture(jpeg: ByteArray): JsonObject = buildJsonObject {
+        put("type", "image")
+        putJsonObject("source") {
+            put("type", "base64")
+            put("media_type", "image/jpeg")
+            put("data", Base64.encode(jpeg))
         }
     }
 

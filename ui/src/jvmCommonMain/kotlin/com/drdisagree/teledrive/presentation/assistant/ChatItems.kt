@@ -1,5 +1,11 @@
 package com.drdisagree.teledrive.presentation.assistant
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.StartOffset
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -13,15 +19,20 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -35,6 +46,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -42,25 +54,36 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil3.compose.AsyncImage
 import com.drdisagree.teledrive.core.ai.AiAction
 import com.drdisagree.teledrive.core.ai.AiException
 import com.drdisagree.teledrive.core.ai.ChatItem
 import com.drdisagree.teledrive.core.ai.StepStatus
 import com.drdisagree.teledrive.presentation.common.MarkdownText
 import com.drdisagree.teledrive.presentation.components.FileListItem
+import com.drdisagree.teledrive.presentation.components.LocalEntranceAnimations
 import com.drdisagree.teledrive.presentation.platform.LocalUrlOpener
 import com.drdisagree.teledrive.presentation.preview.PreviewSequence
 import com.drdisagree.teledrive.presentation.theme.LocalBrandColors
 import com.drdisagree.teledrive.presentation.tools.rememberTextCopier
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.ai_allow
+import com.drdisagree.teledrive.resources.ai_answer_note
+import com.drdisagree.teledrive.resources.ai_change_model
 import com.drdisagree.teledrive.resources.ai_copy
 import com.drdisagree.teledrive.resources.ai_decline
 import com.drdisagree.teledrive.resources.ai_declined
 import com.drdisagree.teledrive.resources.ai_failed
+import com.drdisagree.teledrive.resources.ai_favorite_add
+import com.drdisagree.teledrive.resources.ai_favorite_remove
 import com.drdisagree.teledrive.resources.ai_files_count
 import com.drdisagree.teledrive.resources.ai_more_names
 import com.drdisagree.teledrive.resources.ai_retry
@@ -68,43 +91,165 @@ import com.drdisagree.teledrive.resources.ai_setup
 import com.drdisagree.teledrive.resources.ai_show_all
 import com.drdisagree.teledrive.resources.ai_show_less
 import com.drdisagree.teledrive.resources.ai_target
+import com.drdisagree.teledrive.resources.ai_thinking
 import com.drdisagree.teledrive.resources.ai_undo
 import com.drdisagree.teledrive.resources.ai_undone
+import java.io.File
+import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.delay
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun QuestionBubble(text: String) {
+internal fun QuestionBubble(item: ChatItem.Question, photo: File?, favorite: Boolean, onFavorite: () -> Unit) {
     val brand = LocalBrandColors.current
-    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+    val color = if (brand == null) MaterialTheme.colorScheme.onPrimaryContainer else Color.White
+    val copy = rememberTextCopier()
+    Column(Modifier.fillMaxWidth().padding(start = 48.dp), horizontalAlignment = Alignment.End) {
         val shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp, bottomStart = 22.dp, bottomEnd = 6.dp)
-        Text(
-            text,
-            color = if (brand == null) MaterialTheme.colorScheme.onPrimaryContainer else Color.White,
-            modifier = Modifier
-                .padding(start = 48.dp)
+        Column(
+            Modifier
                 .clip(shape)
                 .then(
                     if (brand == null) Modifier.background(MaterialTheme.colorScheme.primaryContainer)
                     else Modifier.background(brand.brush)
                 )
-                .padding(horizontal = 16.dp, vertical = 10.dp)
+        ) {
+            photo?.let {
+                AsyncImage(
+                    model = it,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.padding(4.dp).size(200.dp, 160.dp).clip(RoundedCornerShape(18.dp))
+                )
+            }
+            item.fileName?.let { name ->
+                Row(
+                    Modifier.padding(start = 14.dp, top = 10.dp, end = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        Icons.AutoMirrored.Filled.InsertDriveFile,
+                        contentDescription = null,
+                        tint = color,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        name, color = color, style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1, overflow = TextOverflow.MiddleEllipsis
+                    )
+                }
+            }
+            if (item.text.isNotEmpty()) {
+                SelectionContainer {
+                    Text(item.text, color = color, modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
+                }
+            }
+        }
+        if (item.text.isNotEmpty()) {
+            Row {
+                SmallAction(
+                    if (favorite) Icons.Filled.Star else Icons.Outlined.StarOutline,
+                    if (favorite) Res.string.ai_favorite_remove else Res.string.ai_favorite_add,
+                    onFavorite
+                )
+                SmallAction(Icons.Filled.ContentCopy, Res.string.ai_copy) { copy(item.text) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SmallAction(icon: ImageVector, label: StringResource, onClick: () -> Unit) {
+    IconButton(onClick = onClick, modifier = Modifier.size(36.dp)) {
+        Icon(
+            icon,
+            contentDescription = stringResource(label),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(16.dp)
         )
     }
 }
 
 @Composable
-internal fun AnswerText(text: String) {
+internal fun AnswerText(item: ChatItem.Answer, fresh: Boolean) {
     val urlOpener = LocalUrlOpener.current
     val copy = rememberTextCopier()
-    Column {
-        MarkdownText(text = text, onOpenUrl = urlOpener::open)
-        IconButton(onClick = { copy(text) }, modifier = Modifier.size(36.dp)) {
-            Icon(
-                Icons.Filled.ContentCopy,
-                contentDescription = stringResource(Res.string.ai_copy),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(16.dp)
-            )
+    val shown = revealed(item.text, fresh)
+    Row {
+        Raybot(Modifier.padding(top = 2.dp).size(28.dp), if (shown < item.text.length) RaybotMood.HAPPY else RaybotMood.IDLE)
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            MarkdownText(text = item.text.take(shown), onOpenUrl = urlOpener::open)
+            if (shown < item.text.length) return@Column
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                SmallAction(Icons.Filled.ContentCopy, Res.string.ai_copy) { copy(item.text) }
+                item.by?.let {
+                    Text(
+                        stringResource(Res.string.ai_answer_note, it, (item.text.length / LETTERS_PER_TOKEN).coerceAtLeast(1)),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** How many letters to show: a new answer appears word by word, but never keeps the reader waiting. */
+@Composable
+private fun revealed(text: String, fresh: Boolean): Int {
+    val animate = LocalEntranceAnimations.current
+    var done by rememberSaveable { mutableStateOf(!fresh || !animate) }
+    val shown by produceState(if (done) text.length else 0, text) {
+        if (done) return@produceState
+        // A dash alone below a line would turn that line into a headline for a moment.
+        val words = WORD.findAll(text).filterNot { MARKER.matches(it.value.trim()) }.map { it.range.last + 1 }.toList()
+        val perStep = (words.size * STEP_MS / MAX_REVEAL_MS + 1).toInt()
+        words.chunked(perStep).forEach {
+            value = it.last()
+            delay(STEP_MS.milliseconds)
+        }
+        value = text.length
+        done = true
+    }
+    return if (done) text.length else shown
+}
+
+@Composable
+internal fun ThinkingRow(modifier: Modifier = Modifier) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        Raybot(Modifier.size(28.dp), RaybotMood.THINKING)
+        Spacer(Modifier.width(10.dp))
+        val label = stringResource(Res.string.ai_thinking)
+        val time = rememberInfiniteTransition(label = "dots")
+        Row(
+            modifier = Modifier
+                .clip(RoundedCornerShape(18.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .padding(horizontal = 14.dp, vertical = 12.dp)
+                .semantics { contentDescription = label },
+            horizontalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            repeat(3) { index ->
+                val strength by time.animateFloat(
+                    0.25f, 1f,
+                    infiniteRepeatable(tween(480), RepeatMode.Reverse, StartOffset(index * 160)),
+                    label = "dot"
+                )
+                Box(
+                    Modifier
+                        .size(8.dp)
+                        .graphicsLayer {
+                            alpha = strength
+                            translationY = -strength * 3.dp.toPx()
+                        }
+                        .background(MaterialTheme.colorScheme.primary, CircleShape)
+                )
+            }
         }
     }
 }
@@ -244,7 +389,12 @@ private fun headline(action: AiAction): String {
 }
 
 @Composable
-internal fun ProblemCard(item: ChatItem.Problem, onRetry: () -> Unit, onSetUp: () -> Unit) {
+internal fun ProblemCard(
+    item: ChatItem.Problem,
+    onRetry: () -> Unit,
+    onSetUp: () -> Unit,
+    onChangeModel: () -> Unit
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -258,6 +408,9 @@ internal fun ProblemCard(item: ChatItem.Problem, onRetry: () -> Unit, onSetUp: (
             TextButton(onClick = onRetry, colors = colors) { Text(stringResource(Res.string.ai_retry)) }
             if (item.reason in NEEDS_SETUP) {
                 TextButton(onClick = onSetUp, colors = colors) { Text(stringResource(Res.string.ai_setup)) }
+            }
+            if (item.reason != AiException.Reason.NOT_SET_UP) {
+                TextButton(onClick = onChangeModel, colors = colors) { Text(stringResource(Res.string.ai_change_model)) }
             }
         }
     }
@@ -301,10 +454,14 @@ internal fun FoundFiles(
 }
 
 private const val COLLAPSED = 4
+private const val LETTERS_PER_TOKEN = 4
+private const val STEP_MS = 32L
+private const val MAX_REVEAL_MS = 1_600L
+private val WORD = Regex("\\S+\\s*")
+private val MARKER = Regex("[-=*+#>|]+")
 private const val MAX_EXPANDED = 100
 private val NEEDS_SETUP = setOf(
     AiException.Reason.NOT_SET_UP,
     AiException.Reason.KEY_REFUSED,
-    AiException.Reason.MODEL_MISSING,
     AiException.Reason.UNSAFE_ADDRESS
 )

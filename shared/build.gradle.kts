@@ -38,6 +38,9 @@ kotlin {
         }
         val jvmCommonMain = create("jvmCommonMain") {
             dependsOn(commonMain.get())
+            dependencies {
+                implementation(libs.kitepdf.pdf)
+            }
         }
         val jvmCommonTest = create("jvmCommonTest") {
             dependsOn(commonTest.get())

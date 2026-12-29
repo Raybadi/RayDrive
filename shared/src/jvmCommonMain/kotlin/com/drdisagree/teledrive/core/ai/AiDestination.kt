@@ -10,6 +10,10 @@ sealed interface AiDestination {
     data object StorageAnalysis : AiDestination
     data object Drives : AiDestination
     data object Playlists : AiDestination
+    data object Rules : AiDestination
+    data object Reminders : AiDestination
+    data object PhotoMap : AiDestination
+    data object BackupCheck : AiDestination
     data class Folder(val folderId: String?) : AiDestination
     data class File(val fileId: String) : AiDestination
     data class Search(val text: String) : AiDestination

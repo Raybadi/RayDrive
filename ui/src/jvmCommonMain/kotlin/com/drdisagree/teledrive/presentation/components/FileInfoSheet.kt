@@ -148,7 +148,7 @@ fun FileInfoSheet(
                     )
                 }
 
-                FileExtras(file.id)
+                FileExtras(file.id, onLeave = onDismiss)
 
                 Spacer(Modifier.height(24.dp))
             }

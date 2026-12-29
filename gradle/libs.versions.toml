@@ -149,6 +149,7 @@ jna-platform = { group = "net.java.dev.jna", name = "jna-platform", version.ref 
 vlcj = { group = "uk.co.caprica", name = "vlcj", version.ref = "vlcj" }
 metadata-extractor = { group = "com.drewnoakes", name = "metadata-extractor", version.ref = "metadataExtractor" }
 pdfbox = { group = "org.apache.pdfbox", name = "pdfbox", version.ref = "pdfbox" }
+kitepdf-pdf = { group = "io.github.yuroyami", name = "kitepdf-pdf", version.ref = "kitepdf" }
 kitepdf-compose-viewer = { group = "io.github.yuroyami", name = "kitepdf-compose-viewer", version.ref = "kitepdf" }
 
 junit = { group = "junit", name = "junit", version.ref = "junit" }

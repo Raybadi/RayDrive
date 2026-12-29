@@ -7,6 +7,7 @@ object NotificationDestinations {
     const val UPDATE = "update"
     const val PLAYLISTS = "playlists"
     const val ASSISTANT = "assistant"
+    const val REMINDERS = "reminders"
     const val SEARCH = "search"
     const val UPLOAD = "upload"
     const val SCAN = "scan"

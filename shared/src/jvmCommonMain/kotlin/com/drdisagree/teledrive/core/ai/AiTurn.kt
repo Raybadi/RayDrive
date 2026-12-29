@@ -5,7 +5,8 @@ import kotlinx.serialization.json.JsonObject
 /** One step of the conversation as the provider sees it. */
 sealed interface AiTurn {
 
-    data class User(val text: String) : AiTurn
+    /** [images] are JPEG pictures the user attached. */
+    class User(val text: String, val images: List<ByteArray> = emptyList()) : AiTurn
 
     /**
      * [raw] is the answer exactly as it came. It is sent back unchanged because models sign the

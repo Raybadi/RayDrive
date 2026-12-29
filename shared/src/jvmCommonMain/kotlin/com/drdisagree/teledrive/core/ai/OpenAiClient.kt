@@ -98,9 +98,13 @@ internal class OpenAiClient(private val account: AiAccount) : AiClient {
     private fun JsonArrayBuilder.addTurn(turn: AiTurn) {
         when (turn) {
             is AiTurn.Assistant -> add(turn.raw)
-            is AiTurn.User -> addJsonObject {
-                put("role", "user")
-                put("content", turn.text)
+            is AiTurn.User -> if (turn.images.isEmpty()) {
+                addJsonObject {
+                    put("role", "user")
+                    put("content", turn.text)
+                }
+            } else {
+                addImages(turn.text, turn.images)
             }
 
             is AiTurn.Results -> {
@@ -113,17 +117,17 @@ internal class OpenAiClient(private val account: AiAccount) : AiClient {
                 }
                 // Tool messages only carry text here, so pictures follow as a user message.
                 val images = turn.results.flatMap { it.images }
-                if (images.isNotEmpty()) addImages(images)
+                if (images.isNotEmpty()) addImages("The pictures the tool returned, in order:", images)
             }
         }
     }
 
-    private fun JsonArrayBuilder.addImages(images: List<ByteArray>) = addJsonObject {
+    private fun JsonArrayBuilder.addImages(text: String, images: List<ByteArray>) = addJsonObject {
         put("role", "user")
         putJsonArray("content") {
             addJsonObject {
                 put("type", "text")
-                put("text", "The pictures the tool returned, in order:")
+                put("text", text)
             }
             images.forEach { image ->
                 addJsonObject {

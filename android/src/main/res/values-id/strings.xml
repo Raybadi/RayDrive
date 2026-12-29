@@ -78,4 +78,10 @@
     <string name="quick_scan">Pindai dokumen</string>
     <string name="quick_widget">Pencarian RayDrive</string>
     <string name="quick_widget_description">Cari, tanya asisten, unggah, atau pindai</string>
+    <string name="notification_channel_reminders">Pengingat</string>
+    <string name="notification_channel_reminders_desc">Pengingat file yang kamu buat dan jawaban Raybot</string>
+    <string name="notification_reminder_title">Pengingat</string>
+    <string name="notification_reminder_due">%1$s, jatuh tempo %2$s</string>
+    <string name="notification_answered">Raybot sudah menjawab</string>
+    <string name="voice_prompt">Mau dibantu apa?</string>
 </resources>

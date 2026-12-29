@@ -91,5 +91,9 @@ data class UserPreferences(
     /** Lets the assistant make changes that can be undone without asking each time. */
     val aiAutoApply: Boolean = true,
     /** Lets the assistant send what is inside files and photos to the AI provider. */
-    val aiReadContents: Boolean = false
+    val aiReadContents: Boolean = false,
+    val aiShortAnswers: Boolean = false,
+    /** Requests the user keeps for the chat's first screen. */
+    val aiFavorites: List<String> = emptyList(),
+    val mapNoticeSeen: Boolean = false
 )

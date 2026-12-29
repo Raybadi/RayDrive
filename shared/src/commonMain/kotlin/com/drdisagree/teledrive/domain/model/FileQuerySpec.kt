@@ -13,6 +13,7 @@ data class FileQuerySpec(
     val maxSizeBytes: Long? = null,
     val modifiedAfter: Long? = null,
     val modifiedBefore: Long? = null,
+    val addedAfter: Long? = null,
     val backedUpOnly: Boolean = false,
     val notBackedUpOnly: Boolean = false,
     val favoritesOnly: Boolean = false,

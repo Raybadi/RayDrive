@@ -387,6 +387,10 @@ class AppControlTools(
             "storage_analysis" -> AiDestination.StorageAnalysis
             "drives" -> AiDestination.Drives
             "playlists" -> AiDestination.Playlists
+            "rules" -> AiDestination.Rules
+            "reminders" -> AiDestination.Reminders
+            "photo_map" -> AiDestination.PhotoMap
+            "backup_check" -> AiDestination.BackupCheck
             "folder" -> AiDestination.Folder(ids.folderId(args.need("id")))
             "file" -> AiDestination.File(ids.fileId(args.need("id")))
             "search" -> AiDestination.Search(args.text("text").orEmpty())
@@ -404,6 +408,7 @@ class AppControlTools(
         val PROVIDERS = CloudProvider.entries.map { it.name.lowercase() }
         val SCREENS = listOf(
             "home", "gallery", "transfers", "trash", "settings", "storage_analysis", "drives", "playlists",
+            "rules", "reminders", "photo_map", "backup_check",
             "folder", "file", "search"
         )
     }

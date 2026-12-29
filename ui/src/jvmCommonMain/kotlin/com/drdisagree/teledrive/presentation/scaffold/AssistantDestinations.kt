@@ -8,6 +8,10 @@ import com.drdisagree.teledrive.presentation.preview.PreviewSequence
 
 /** Where the assistant asked to go, turned into this app's screens. */
 internal suspend fun AiDestination.route(files: FileRepository): Route = when (this) {
+    AiDestination.Rules -> Route.Rules
+    AiDestination.Reminders -> Route.Reminders
+    AiDestination.PhotoMap -> Route.PhotoMap
+    AiDestination.BackupCheck -> Route.BackupCheck
     AiDestination.Home -> Route.Home
     AiDestination.Gallery -> Route.Gallery
     AiDestination.Transfers -> Route.Transfers

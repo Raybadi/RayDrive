@@ -22,4 +22,8 @@ val daosModule = module {
     single { get<TeleDriveDatabase>().fileVersionDao() }
     single { get<TeleDriveDatabase>().fileTextDao() }
     single { get<TeleDriveDatabase>().playlistDao() }
+    single { get<TeleDriveDatabase>().assistantChatDao() }
+    single { get<TeleDriveDatabase>().automationDao() }
+    single { get<TeleDriveDatabase>().photoPlaceDao() }
+    single { get<TeleDriveDatabase>().fileCheckDao() }
 }

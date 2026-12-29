@@ -222,6 +222,9 @@ fun ProvidePlatformActions(content: @Composable () -> Unit) {
 
     val documentScanner = rememberDocumentScanner().takeUnless { capabilities.usesRemoteControl }
 
+    val voiceInput = rememberVoiceInput().takeUnless { capabilities.usesRemoteControl }
+    val photoLocationAccess = rememberPhotoLocationAccess()
+
     CompositionLocalProvider(
         LocalAppIcon provides appIcon,
         LocalStandardFolders provides standardFolders,
@@ -232,6 +235,8 @@ fun ProvidePlatformActions(content: @Composable () -> Unit) {
         LocalImagePicker provides imagePicker,
         LocalMultiFilePicker provides multiFilePicker,
         LocalDocumentScanner provides documentScanner,
+        LocalVoiceInput provides voiceInput,
+        LocalPhotoLocationAccess provides photoLocationAccess,
         LocalFileSharer provides fileSharer,
         LocalImageClipboard provides imageClipboard,
         LocalDeleteConsentLauncher provides deleteConsentLauncher,

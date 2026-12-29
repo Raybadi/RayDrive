@@ -1217,6 +1217,13 @@ class TdLibTelegramClient(
         runCatching { send(TdApi.GetMessage(chatId, messageId)).toRemoteDocument() }
             .getOrNull()
 
+    override suspend fun messageExists(chatId: Long, messageId: Long): Boolean? = try {
+        send(TdApi.GetMessage(chatId, messageId))
+        true
+    } catch (e: TelegramException) {
+        if (e.isNotFound) false else null
+    }
+
     override suspend fun editCaption(chatId: Long, messageId: Long, caption: String) {
         ownWrites.wroteCaption(messageId, caption)
         paced {

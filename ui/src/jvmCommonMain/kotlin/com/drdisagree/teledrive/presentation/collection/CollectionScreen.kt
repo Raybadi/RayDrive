@@ -68,6 +68,7 @@ import com.drdisagree.teledrive.presentation.components.skeleton.CollectionSkele
 import com.drdisagree.teledrive.presentation.navigation.TopLevelDestination
 import com.drdisagree.teledrive.presentation.preview.PreviewSequence
 import com.drdisagree.teledrive.presentation.tools.fileToolActions
+import com.drdisagree.teledrive.presentation.tools.toolsMenu
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.collection_empty_title
 import com.drdisagree.teledrive.resources.collection_offline_download_missing
@@ -289,7 +290,10 @@ private fun CollectionFiles(
                                         }
                                     }
                                     if (folderSelection.isEmpty() && selection.isNotEmpty()) {
-                                        ToolsMenu(fileToolActions(selection, onUsed = viewModel::clearSelection))
+                                        ToolsMenu(
+                                            listOfNotNull(toolsMenu(selection, onUsed = viewModel::clearSelection)) +
+                                                    fileToolActions(selection, onUsed = viewModel::clearSelection)
+                                        )
                                     }
                                     IconTooltip(label = stringResource(Res.string.common_move_trash)) {
                                         IconButton(onClick = { confirmTrash = true }) {

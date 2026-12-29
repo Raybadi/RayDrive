@@ -1,11 +1,13 @@
 package com.drdisagree.teledrive.core.ai
 
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import com.drdisagree.teledrive.core.ai.tools.AppTool
 import com.drdisagree.teledrive.core.ai.tools.FileSelector
 import com.drdisagree.teledrive.core.ai.tools.IdBook
 import com.drdisagree.teledrive.core.ai.tools.LookTools
 import com.drdisagree.teledrive.core.ai.tools.OrganizeTools
 import com.drdisagree.teledrive.core.crypto.CredentialCipher
+import com.drdisagree.teledrive.core.crypto.SecureFileDeleter
 import com.drdisagree.teledrive.core.search.SmartQueryParser
 import com.drdisagree.teledrive.data.repository.FileRepositoryImpl
 import com.drdisagree.teledrive.data.repository.FileTextRepositoryImpl
@@ -17,15 +19,15 @@ import com.drdisagree.teledrive.data.repository.TagRepositoryImpl
 import com.drdisagree.teledrive.data.repository.TrashRepositoryImpl
 import com.drdisagree.teledrive.data.repository.document
 import com.drdisagree.teledrive.data.repository.manifest
-import com.drdisagree.teledrive.core.crypto.SecureFileDeleter
 import com.drdisagree.teledrive.domain.model.AiProvider
 import com.drdisagree.teledrive.domain.model.DriveChannel
 import com.drdisagree.teledrive.domain.repository.ChannelRepository
 import com.drdisagree.teledrive.domain.repository.TransferRepository
 import com.drdisagree.teledrive.domain.usecase.MakeAvailableOfflineUseCase
 import com.drdisagree.teledrive.testing.unused
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import java.io.File
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
@@ -44,6 +46,9 @@ class AssistantSessionTest {
     private val harness = SyncHarness()
     private val rows = harness.database.fileDao()
     private val root = File.createTempFile("assistant", "").apply { delete(); mkdirs() }
+    private val photos = ChatPhotos(harness.storagePaths)
+    private val chatStore = ChatStore(harness.database.assistantChatDao(), photos)
+    private lateinit var store: AiAccountStore
 
     /** Says the next scripted thing, whatever it is asked. */
     private class Script(private val answers: ArrayDeque<(List<AiTurn>) -> Any>) : AiClient {
@@ -111,14 +116,17 @@ class AssistantSessionTest {
             tombstoneDao = database.folderTombstoneDao(),
             fileVersionDao = database.fileVersionDao(),
             fileTextDao = database.fileTextDao(),
-            playlistDao = database.playlistDao()
+            playlistDao = database.playlistDao(),
+            automationDao = database.automationDao(),
+            photoPlaceDao = database.photoPlaceDao(),
+            fileCheckDao = database.fileCheckDao()
         )
         val tags = TagRepositoryImpl(database.tagDao(), rows, harness.activeChannel, harness.scheduler)
         val texts = FileTextRepositoryImpl(database.fileTextDao(), harness.activeChannel)
         val select = FileSelector(files, harness.folderPaths, ids)
         return LookTools(
             files, harness.fileVersions, texts, tags,
-            StorageAnalyzer(rows, database.folderDao(), harness.activeChannel), unused(), select, SmartQueryParser()
+            StorageAnalyzer(rows, database.folderDao(), harness.activeChannel), unused(), select, SmartQueryParser(), harness.fetcher
         ).all() + OrganizeTools(
             files, trash, transfers, tags, PlaylistRepositoryImpl(database.playlistDao()), harness.fileVersions, texts,
             MakeAvailableOfflineUseCase(files, transfers), select
@@ -132,7 +140,7 @@ class AssistantSessionTest {
             document(22, harness.caption(manifest("c", "rahasia.jpg", size = 5).copy(mimeType = "image/jpeg", hidden = true)))
         )
         harness.newSync().fullResync()
-        val store = AiAccountStore(
+        store = AiAccountStore(
             PreferenceDataStoreFactory.create { File(root, "s.preferences_pb") },
             object : CredentialCipher {
                 override fun encrypt(plaintext: ByteArray) = plaintext.reversedArray()
@@ -146,7 +154,8 @@ class AssistantSessionTest {
             store, { script }, tools(ids), ids, harness.settings,
             object : ChannelRepository by unused() {
                 override fun observeChannels() = flowOf(emptyList<DriveChannel>())
-            }
+            },
+            chatStore, photos
         )
         return session to script
     }
@@ -285,6 +294,83 @@ class AssistantSessionTest {
         assertTrue(turns[turns.size - 2] is AiTurn.Results)
         assertEquals(null, rows.byId("a")!!.trashedAt)
         assertEquals("Lanjut.", (session.state.value.items.last() as ChatItem.Answer).text)
+    }
+
+    @Test
+    fun `a chat is kept, can be opened after a restart and is retold to the model`() = runBlocking {
+        val (first, _) = session({ "Hai juga." })
+        first.send("halo dunia")
+        first.idle()
+        withTimeout(10_000) { while (chatStore.load().singleOrNull()?.items?.size != 2) kotlinx.coroutines.delay(20) }
+
+        val script = Script(ArrayDeque(listOf({ _: List<AiTurn> -> "Lanjut." })))
+        val ids = IdBook()
+        val second = AssistantSession(
+            store, { script }, tools(ids), ids, harness.settings,
+            object : ChannelRepository by unused() {
+                override fun observeChannels() = flowOf(emptyList<DriveChannel>())
+            },
+            chatStore, photos
+        )
+        val chat = withTimeout(10_000) { second.state.first { it.chats.isNotEmpty() } }.chats.single()
+        assertEquals("halo dunia", chat.title)
+        second.openChat(chat.id)
+        second.send("terus?")
+        second.idle()
+
+        val told = script.asked.single()
+        assertEquals("halo dunia", (told[0] as AiTurn.User).text)
+        assertEquals("Hai juga.", (told[1] as AiTurn.Assistant).reply.text)
+        assertEquals("terus?", (told[2] as AiTurn.User).text)
+        assertEquals(4, second.state.value.items.size)
+        assertEquals(4, second.state.value.items.map { it.id }.distinct().size)
+    }
+
+    @Test
+    fun `an answer lands in its own chat even when another one is open`() = runBlocking {
+        val gate = CompletableDeferred<Unit>()
+        val (session, _) = session({ runBlocking { gate.await() }; "Ini." })
+        session.send("satu")
+        withTimeout(10_000) { session.state.first { it.items.size == 1 } }
+        val firstChat = session.state.value.chatId!!
+        session.newChat()
+        withTimeout(10_000) { session.state.first { it.chatId == null } }
+        gate.complete(Unit)
+        session.idle()
+
+        assertTrue(session.state.value.items.isEmpty())
+        session.openChat(firstChat)
+        val items = withTimeout(10_000) { session.state.first { it.items.isNotEmpty() } }.items
+        assertEquals("Ini.", (items.last() as ChatItem.Answer).text)
+    }
+
+    @Test
+    fun `a sent picture reaches the model once and goes with its chat`() = runBlocking {
+        val (session, script) = session({ "Kucing." }, { "Ya." })
+        session.send("ini apa", photo = byteArrayOf(1, 2, 3))
+        session.idle()
+        session.send("yakin?")
+        session.idle()
+
+        assertEquals(1, (script.asked[0].last() as AiTurn.User).images.size)
+        assertTrue(script.asked[1].filterIsInstance<AiTurn.User>().all { it.images.isEmpty() })
+        val name = (session.state.value.items.first() as ChatItem.Question).photo!!
+        assertTrue(photos.file(name).isFile)
+        session.deleteChat(session.state.value.chatId!!)
+        withTimeout(10_000) { while (photos.file(name).exists()) kotlinx.coroutines.delay(20) }
+        assertTrue(session.state.value.chats.isEmpty())
+    }
+
+    @Test
+    fun `one account per provider, and switching keeps both`() = runBlocking {
+        session()
+        store.save(AiAccount(AiProvider.OPENAI, "o", "g"))
+        assertEquals(AiProvider.OPENAI, store.get()!!.provider)
+        store.use(AiProvider.CLAUDE)
+        assertEquals("k", store.get()!!.apiKey)
+        assertEquals(2, store.observeAll().first().all.size)
+        store.remove(AiProvider.CLAUDE)
+        assertEquals("o", store.get()!!.apiKey)
     }
 
     @Test

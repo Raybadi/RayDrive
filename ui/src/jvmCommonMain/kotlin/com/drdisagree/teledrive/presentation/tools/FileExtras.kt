@@ -44,6 +44,7 @@ import com.drdisagree.teledrive.resources.photo_text_title
 import com.drdisagree.teledrive.resources.share_link
 import com.drdisagree.teledrive.resources.share_link_action
 import com.drdisagree.teledrive.resources.tags_add
+import com.drdisagree.teledrive.resources.tool_more
 import com.drdisagree.teledrive.resources.versions_none
 import com.drdisagree.teledrive.resources.versions_not_ready
 import com.drdisagree.teledrive.resources.versions_restore
@@ -73,9 +74,10 @@ fun FileTags(fileId: String) {
     }
 }
 
-/** Links, words in the photo and earlier versions, below the plain facts about a file. */
+/** Tools, links, words in the photo and earlier versions, below the plain facts about a file. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun FileExtras(fileId: String) {
+fun FileExtras(fileId: String, onLeave: () -> Unit = {}) {
     val viewModel = koinViewModel<FileToolsViewModel>()
     val tools = LocalFileTools.current
     val latest by remember(fileId) { viewModel.observeFile(fileId) }.collectAsStateWithLifecycle(null)
@@ -86,6 +88,21 @@ fun FileExtras(fileId: String) {
     val picker = LocalMultiFilePicker.current
     var restoring by remember { mutableStateOf<FileVersion?>(null) }
     val file = latest ?: return
+
+    val special = specialActions(listOf(fileId), onUsed = onLeave)
+    if (special.isNotEmpty()) {
+        HorizontalDivider(Modifier.padding(vertical = 12.dp))
+        Title(Res.string.tool_more)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            special.forEach { action ->
+                AssistChip(
+                    onClick = action.onClick,
+                    label = { Text(action.label) },
+                    leadingIcon = action.icon?.let { { Icon(it, contentDescription = null, modifier = Modifier.size(18.dp)) } }
+                )
+            }
+        }
+    }
 
     HorizontalDivider(Modifier.padding(vertical = 12.dp))
     Title(Res.string.share_link)

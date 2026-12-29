@@ -1,8 +1,5 @@
 package com.drdisagree.teledrive.data.repository
 
-import com.drdisagree.teledrive.data.local.dao.PlaylistDao
-import com.drdisagree.teledrive.data.local.dao.FileTextDao
-import com.drdisagree.teledrive.data.local.dao.FileVersionDao
 import com.drdisagree.teledrive.core.common.AppError
 import com.drdisagree.teledrive.core.common.AppResult
 import com.drdisagree.teledrive.core.common.SafeLog
@@ -13,12 +10,18 @@ import com.drdisagree.teledrive.core.telegram.TelegramClient
 import com.drdisagree.teledrive.core.telegram.TelegramException
 import com.drdisagree.teledrive.core.transfer.PreviewUploader
 import com.drdisagree.teledrive.data.local.NameSortKey
+import com.drdisagree.teledrive.data.local.dao.AutomationDao
 import com.drdisagree.teledrive.data.local.dao.BackupDao
+import com.drdisagree.teledrive.data.local.dao.FileCheckDao
 import com.drdisagree.teledrive.data.local.dao.FileDao
 import com.drdisagree.teledrive.data.local.dao.FilePartDao
+import com.drdisagree.teledrive.data.local.dao.FileTextDao
+import com.drdisagree.teledrive.data.local.dao.FileVersionDao
 import com.drdisagree.teledrive.data.local.dao.FolderDao
 import com.drdisagree.teledrive.data.local.dao.FolderTombstoneDao
 import com.drdisagree.teledrive.data.local.dao.PendingDeleteDao
+import com.drdisagree.teledrive.data.local.dao.PhotoPlaceDao
+import com.drdisagree.teledrive.data.local.dao.PlaylistDao
 import com.drdisagree.teledrive.data.local.dao.ThumbnailDao
 import com.drdisagree.teledrive.data.local.entity.FileEntity
 import com.drdisagree.teledrive.data.local.entity.FolderTombstoneEntity
@@ -32,6 +35,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.mapNotNull
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TrashRepositoryImpl(
@@ -50,7 +54,10 @@ class TrashRepositoryImpl(
     private val tombstoneDao: FolderTombstoneDao,
     private val fileVersionDao: FileVersionDao,
     private val fileTextDao: FileTextDao,
-    private val playlistDao: PlaylistDao
+    private val playlistDao: PlaylistDao,
+    private val automationDao: AutomationDao,
+    private val photoPlaceDao: PhotoPlaceDao,
+    private val fileCheckDao: FileCheckDao
 ) : TrashRepository {
 
     override fun observeTrash(): Flow<List<TrashItem>> =
@@ -248,6 +255,9 @@ class TrashRepositoryImpl(
             fileVersionDao.deleteOf(chunk)
             fileTextDao.deleteOf(chunk)
             playlistDao.forgetFiles(chunk)
+            automationDao.forgetFiles(chunk)
+            photoPlaceDao.forgetFiles(chunk)
+            fileCheckDao.forgetFiles(chunk)
             fileDao.deleteByIds(chunk)
         }
         for ((chatId, messageIds) in remoteByChat) {

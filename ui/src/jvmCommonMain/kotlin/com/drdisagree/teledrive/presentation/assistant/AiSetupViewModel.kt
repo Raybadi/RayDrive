@@ -4,8 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.drdisagree.teledrive.core.ai.AiAccount
 import com.drdisagree.teledrive.core.ai.AiAccountStore
+import com.drdisagree.teledrive.core.ai.AiAccounts
 import com.drdisagree.teledrive.core.ai.AiClients
 import com.drdisagree.teledrive.core.ai.AiException
+import com.drdisagree.teledrive.domain.model.AiProvider
 import com.drdisagree.teledrive.domain.repository.FileTextRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -19,7 +21,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class AiSetupViewModel(
-    private val accounts: AiAccountStore,
+    private val store: AiAccountStore,
     private val clients: AiClients,
     texts: FileTextRepository
 ) : ViewModel() {
@@ -34,8 +36,8 @@ class AiSetupViewModel(
     private val _state = MutableStateFlow(State())
     val state: StateFlow<State> = _state.asStateFlow()
 
-    val account: StateFlow<AiAccount?> = accounts.observe()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    val accounts: StateFlow<AiAccounts> = store.observeAll()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AiAccounts())
 
     val readPhotos: StateFlow<Int> = texts.observeReadCount()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
@@ -60,10 +62,14 @@ class AiSetupViewModel(
     }
 
     fun save(account: AiAccount) {
-        viewModelScope.launch { withContext(NonCancellable) { accounts.save(account) } }
+        viewModelScope.launch { withContext(NonCancellable) { store.save(account) } }
     }
 
-    fun remove() {
-        viewModelScope.launch { withContext(NonCancellable) { accounts.remove() } }
+    fun use(provider: AiProvider) {
+        viewModelScope.launch { store.use(provider) }
+    }
+
+    fun remove(provider: AiProvider) {
+        viewModelScope.launch { withContext(NonCancellable) { store.remove(provider) } }
     }
 }

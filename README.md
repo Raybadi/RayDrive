@@ -85,8 +85,8 @@
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <b>✨ Asisten AI</b><br /><br />
-      Suruh mencari, merapikan, menghapus, dan mengatur aplikasi dengan bahasa sehari-hari memakai API key sendiri. Lihat <a href="docs/AI_SETUP.md">panduan asisten</a>.
+      <b>✨ Raybot, Asisten AI</b><br /><br />
+      Ngobrol, suruh merapikan, tanya isi dokumen, atau kirim foto, dengan API key sendiri. Lihat <a href="docs/AI_SETUP.md">panduan asisten</a>.
     </td>
     <td width="50%" valign="top">
       <b>🔎 Pencarian Pintar</b><br /><br />
@@ -101,6 +101,26 @@
     <td width="50%" valign="top">
       <b>🎵 Daftar Putar & Kenangan</b><br /><br />
       Putar audio berurutan dengan timer tidur, dan lihat foto dari tanggal yang sama di tahun lalu.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>🪄 Aturan, Folder Pintar & Pengingat</b><br /><br />
+      File baru tertata dan bertag sendiri, pencarian tersimpan tampil di Beranda, dan kamu diingatkan sebelum tanggal pada file jatuh tempo.
+    </td>
+    <td width="50%" valign="top">
+      <b>✂️ Edit Foto & Alat PDF</b><br /><br />
+      Potong, putar, coret, tutup, atau buramkan foto. Gabung, pisah, dan urutkan halaman PDF, atau ubah foto jadi PDF.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>🗺️ Peta Foto</b><br /><br />
+      Lihat foto di tempat ia diambil. Petanya dari OpenStreetMap, dan lokasi fotomu tetap di perangkat.
+    </td>
+    <td width="50%" valign="top">
+      <b>🩺 Cek Cadangan</b><br /><br />
+      Memastikan file benar-benar masih ada di Telegram dan mengunggah ulang yang hilang dari salinan di perangkat.
     </td>
   </tr>
   <tr>

@@ -1,28 +1,32 @@
 package com.drdisagree.teledrive.data.local.database
 
-import com.drdisagree.teledrive.data.local.entity.ShareLinkEntity
 import androidx.room.ConstructedBy
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import com.drdisagree.teledrive.data.local.dao.AssistantChatDao
+import com.drdisagree.teledrive.data.local.dao.AutomationDao
 import com.drdisagree.teledrive.data.local.dao.BackupDao
 import com.drdisagree.teledrive.data.local.dao.CacheDao
 import com.drdisagree.teledrive.data.local.dao.CaptionOverrideDao
 import com.drdisagree.teledrive.data.local.dao.CloudDao
 import com.drdisagree.teledrive.data.local.dao.ExclusionDao
+import com.drdisagree.teledrive.data.local.dao.FileCheckDao
 import com.drdisagree.teledrive.data.local.dao.FileDao
 import com.drdisagree.teledrive.data.local.dao.FilePartDao
-import com.drdisagree.teledrive.data.local.dao.ProxyDao
+import com.drdisagree.teledrive.data.local.dao.FileTextDao
+import com.drdisagree.teledrive.data.local.dao.FileVersionDao
 import com.drdisagree.teledrive.data.local.dao.FolderDao
 import com.drdisagree.teledrive.data.local.dao.FolderTombstoneDao
 import com.drdisagree.teledrive.data.local.dao.PendingDeleteDao
+import com.drdisagree.teledrive.data.local.dao.PhotoPlaceDao
 import com.drdisagree.teledrive.data.local.dao.PlaybackPositionDao
-import com.drdisagree.teledrive.data.local.dao.StorageChannelDao
-import com.drdisagree.teledrive.data.local.dao.FileTextDao
-import com.drdisagree.teledrive.data.local.dao.FileVersionDao
 import com.drdisagree.teledrive.data.local.dao.PlaylistDao
+import com.drdisagree.teledrive.data.local.dao.ProxyDao
+import com.drdisagree.teledrive.data.local.dao.StorageChannelDao
 import com.drdisagree.teledrive.data.local.dao.TagDao
 import com.drdisagree.teledrive.data.local.dao.ThumbnailDao
 import com.drdisagree.teledrive.data.local.dao.TransferDao
+import com.drdisagree.teledrive.data.local.entity.AssistantChatEntity
 import com.drdisagree.teledrive.data.local.entity.BackupRecordEntity
 import com.drdisagree.teledrive.data.local.entity.BackupSessionEntity
 import com.drdisagree.teledrive.data.local.entity.CacheEntryEntity
@@ -30,19 +34,25 @@ import com.drdisagree.teledrive.data.local.entity.CaptionOverrideEntity
 import com.drdisagree.teledrive.data.local.entity.CloudJobEntity
 import com.drdisagree.teledrive.data.local.entity.CloudMirrorEntity
 import com.drdisagree.teledrive.data.local.entity.ExclusionEntity
+import com.drdisagree.teledrive.data.local.entity.FileCheckEntity
 import com.drdisagree.teledrive.data.local.entity.FileEntity
+import com.drdisagree.teledrive.data.local.entity.FilePartEntity
+import com.drdisagree.teledrive.data.local.entity.FileRuleEntity
 import com.drdisagree.teledrive.data.local.entity.FileTextEntity
 import com.drdisagree.teledrive.data.local.entity.FileVersionEntity
-import com.drdisagree.teledrive.data.local.entity.PlaylistEntity
-import com.drdisagree.teledrive.data.local.entity.PlaylistItemEntity
-import com.drdisagree.teledrive.data.local.entity.TagEntity
-import com.drdisagree.teledrive.data.local.entity.FilePartEntity
-import com.drdisagree.teledrive.data.local.entity.ProxyEntity
 import com.drdisagree.teledrive.data.local.entity.FolderEntity
 import com.drdisagree.teledrive.data.local.entity.FolderTombstoneEntity
 import com.drdisagree.teledrive.data.local.entity.PendingDeleteEntity
+import com.drdisagree.teledrive.data.local.entity.PhotoPlaceEntity
 import com.drdisagree.teledrive.data.local.entity.PlaybackPositionEntity
+import com.drdisagree.teledrive.data.local.entity.PlaylistEntity
+import com.drdisagree.teledrive.data.local.entity.PlaylistItemEntity
+import com.drdisagree.teledrive.data.local.entity.ProxyEntity
+import com.drdisagree.teledrive.data.local.entity.ReminderEntity
+import com.drdisagree.teledrive.data.local.entity.ShareLinkEntity
+import com.drdisagree.teledrive.data.local.entity.SmartFolderEntity
 import com.drdisagree.teledrive.data.local.entity.StorageChannelEntity
+import com.drdisagree.teledrive.data.local.entity.TagEntity
 import com.drdisagree.teledrive.data.local.entity.ThumbnailEntity
 import com.drdisagree.teledrive.data.local.entity.TransferEntity
 
@@ -70,9 +80,15 @@ import com.drdisagree.teledrive.data.local.entity.TransferEntity
         FileTextEntity::class,
         PlaylistEntity::class,
         PlaylistItemEntity::class,
-        ShareLinkEntity::class
+        ShareLinkEntity::class,
+        AssistantChatEntity::class,
+        SmartFolderEntity::class,
+        FileRuleEntity::class,
+        ReminderEntity::class,
+        PhotoPlaceEntity::class,
+        FileCheckEntity::class
     ],
-    version = 32,
+    version = 33,
     exportSchema = true
 )
 @ConstructedBy(TeleDriveDatabaseConstructor::class)
@@ -96,6 +112,10 @@ abstract class TeleDriveDatabase : RoomDatabase() {
     abstract fun fileVersionDao(): FileVersionDao
     abstract fun fileTextDao(): FileTextDao
     abstract fun playlistDao(): PlaylistDao
+    abstract fun assistantChatDao(): AssistantChatDao
+    abstract fun automationDao(): AutomationDao
+    abstract fun photoPlaceDao(): PhotoPlaceDao
+    abstract fun fileCheckDao(): FileCheckDao
 
     companion object {
         const val NAME = "teledrive.db"

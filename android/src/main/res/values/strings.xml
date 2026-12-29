@@ -78,4 +78,10 @@
     <string name="quick_scan">Scan document</string>
     <string name="quick_widget">RayDrive search</string>
     <string name="quick_widget_description">Search, ask the assistant, upload or scan</string>
+    <string name="notification_channel_reminders">Reminders</string>
+    <string name="notification_channel_reminders_desc">File reminders you set, and answers from Raybot</string>
+    <string name="notification_reminder_title">Reminder</string>
+    <string name="notification_reminder_due">%1$s, due %2$s</string>
+    <string name="notification_answered">Raybot has answered</string>
+    <string name="voice_prompt">Tell Raybot what you need</string>
 </resources>

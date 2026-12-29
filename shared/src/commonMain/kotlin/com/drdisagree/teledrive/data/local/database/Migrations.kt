@@ -7,6 +7,71 @@ import com.drdisagree.teledrive.core.files.MimeTypes
 import com.drdisagree.teledrive.data.local.NameSortKey
 import com.drdisagree.teledrive.domain.model.FileCategory
 
+val MIGRATION_32_33 = object : Migration(32, 33) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL(
+            """CREATE TABLE IF NOT EXISTS assistant_chats (
+                   id TEXT NOT NULL PRIMARY KEY,
+                   title TEXT NOT NULL,
+                   pinned INTEGER NOT NULL,
+                   updatedAt INTEGER NOT NULL,
+                   items TEXT NOT NULL
+               )"""
+        )
+        connection.execSQL(
+            """CREATE TABLE IF NOT EXISTS smart_folders (
+                   id TEXT NOT NULL PRIMARY KEY,
+                   name TEXT NOT NULL,
+                   query TEXT NOT NULL,
+                   category TEXT,
+                   tag TEXT,
+                   createdAt INTEGER NOT NULL
+               )"""
+        )
+        connection.execSQL(
+            """CREATE TABLE IF NOT EXISTS file_rules (
+                   id TEXT NOT NULL PRIMARY KEY,
+                   chatId INTEGER,
+                   condition TEXT NOT NULL,
+                   targetFolderId TEXT,
+                   tags TEXT NOT NULL,
+                   favorite INTEGER NOT NULL,
+                   enabled INTEGER NOT NULL,
+                   handledThrough INTEGER NOT NULL,
+                   createdAt INTEGER NOT NULL
+               )"""
+        )
+        connection.execSQL(
+            """CREATE TABLE IF NOT EXISTS reminders (
+                   id TEXT NOT NULL PRIMARY KEY,
+                   fileId TEXT NOT NULL,
+                   note TEXT NOT NULL,
+                   dueAt INTEGER NOT NULL,
+                   daysBefore INTEGER NOT NULL,
+                   repeats TEXT NOT NULL,
+                   notifiedFor INTEGER,
+                   createdAt INTEGER NOT NULL
+               )"""
+        )
+        connection.execSQL("CREATE INDEX IF NOT EXISTS index_reminders_fileId ON reminders(fileId)")
+        connection.execSQL(
+            """CREATE TABLE IF NOT EXISTS photo_places (
+                   fileId TEXT NOT NULL PRIMARY KEY,
+                   latitude REAL,
+                   longitude REAL,
+                   readAt INTEGER NOT NULL
+               )"""
+        )
+        connection.execSQL(
+            """CREATE TABLE IF NOT EXISTS file_checks (
+                   fileId TEXT NOT NULL PRIMARY KEY,
+                   result TEXT NOT NULL,
+                   checkedAt INTEGER NOT NULL
+               )"""
+        )
+    }
+}
+
 val MIGRATION_31_32 = object : Migration(31, 32) {
     override fun migrate(connection: SQLiteConnection) {
         connection.execSQL("ALTER TABLE files ADD COLUMN tags TEXT NOT NULL DEFAULT ''")

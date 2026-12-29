@@ -110,7 +110,10 @@ class SplitFileMoveRebuildTest {
         tombstoneDao = database.folderTombstoneDao(),
         fileVersionDao = harness.database.fileVersionDao(),
         fileTextDao = harness.database.fileTextDao(),
-        playlistDao = harness.database.playlistDao()
+        playlistDao = harness.database.playlistDao(),
+        automationDao = harness.database.automationDao(),
+        photoPlaceDao = harness.database.photoPlaceDao(),
+        fileCheckDao = harness.database.fileCheckDao()
     )
 
     private suspend fun uploadedUnderOldSub(withFolderId: Boolean = false) {

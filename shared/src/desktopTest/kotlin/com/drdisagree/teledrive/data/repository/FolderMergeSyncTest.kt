@@ -236,7 +236,10 @@ class FolderMergeSyncTest {
             tombstoneDao = tombstones,
             fileVersionDao = harness.database.fileVersionDao(),
             fileTextDao = harness.database.fileTextDao(),
-            playlistDao = harness.database.playlistDao()
+            playlistDao = harness.database.playlistDao(),
+            automationDao = harness.database.automationDao(),
+            photoPlaceDao = harness.database.photoPlaceDao(),
+            fileCheckDao = harness.database.fileCheckDao()
         )
 
         trash.emptyTrash()

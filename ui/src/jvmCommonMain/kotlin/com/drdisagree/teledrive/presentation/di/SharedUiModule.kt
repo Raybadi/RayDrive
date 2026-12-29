@@ -4,6 +4,8 @@ import com.drdisagree.teledrive.presentation.AppViewModel
 import com.drdisagree.teledrive.presentation.analysis.StorageAnalysisViewModel
 import com.drdisagree.teledrive.presentation.assistant.AiSetupViewModel
 import com.drdisagree.teledrive.presentation.assistant.AssistantViewModel
+import com.drdisagree.teledrive.presentation.automation.AutomationViewModel
+import com.drdisagree.teledrive.presentation.automation.BackupCheckViewModel
 import com.drdisagree.teledrive.presentation.channels.ChannelsViewModel
 import com.drdisagree.teledrive.presentation.cloud.CloudAccountsViewModel
 import com.drdisagree.teledrive.presentation.cloud.CloudBrowserViewModel
@@ -13,8 +15,10 @@ import com.drdisagree.teledrive.presentation.files.FileClipboard
 import com.drdisagree.teledrive.presentation.files.FilesViewModel
 import com.drdisagree.teledrive.presentation.gallery.GalleryViewModel
 import com.drdisagree.teledrive.presentation.home.HomeViewModel
+import com.drdisagree.teledrive.presentation.map.PhotoMapViewModel
 import com.drdisagree.teledrive.presentation.note.NoteEditorViewModel
 import com.drdisagree.teledrive.presentation.onboarding.OnboardingViewModel
+import com.drdisagree.teledrive.presentation.photoedit.PhotoEditorViewModel
 import com.drdisagree.teledrive.presentation.playlist.PlaylistViewModel
 import com.drdisagree.teledrive.presentation.playlist.PlaylistsViewModel
 import com.drdisagree.teledrive.presentation.preview.PreviewContentResolver
@@ -52,6 +56,10 @@ val sharedUiModule = module {
     viewModelOf(::PlaylistViewModel)
     viewModelOf(::AssistantViewModel)
     viewModelOf(::AiSetupViewModel)
+    viewModelOf(::AutomationViewModel)
+    viewModelOf(::BackupCheckViewModel)
+    viewModelOf(::PhotoMapViewModel)
+    viewModelOf(::PhotoEditorViewModel)
     viewModelOf(::SettingsViewModel)
     viewModelOf(::ExclusionsViewModel)
     viewModelOf(::TransfersViewModel)

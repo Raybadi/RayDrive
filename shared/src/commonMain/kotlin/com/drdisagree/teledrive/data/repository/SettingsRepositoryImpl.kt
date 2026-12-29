@@ -129,6 +129,9 @@ class SettingsRepositoryImpl(
             readPhotoText = this[PreferenceKeys.READ_PHOTO_TEXT] ?: defaults.readPhotoText,
             aiAutoApply = this[PreferenceKeys.AI_AUTO_APPLY] ?: defaults.aiAutoApply,
             aiReadContents = this[PreferenceKeys.AI_READ_CONTENTS] ?: defaults.aiReadContents,
+            aiShortAnswers = this[PreferenceKeys.AI_SHORT_ANSWERS] ?: defaults.aiShortAnswers,
+            aiFavorites = this[PreferenceKeys.AI_FAVORITES]?.split('\n')?.filter { it.isNotEmpty() } ?: defaults.aiFavorites,
+            mapNoticeSeen = this[PreferenceKeys.MAP_NOTICE_SEEN] ?: defaults.mapNoticeSeen,
             liquidGlass = this[PreferenceKeys.LIQUID_GLASS] ?: defaults.liquidGlass,
             liquidGlassBatterySaver = this[PreferenceKeys.LIQUID_GLASS_BATTERY_SAVER]
                 ?: defaults.liquidGlassBatterySaver,
@@ -263,6 +266,9 @@ class SettingsRepositoryImpl(
         this[PreferenceKeys.READ_PHOTO_TEXT] = prefs.readPhotoText
         this[PreferenceKeys.AI_AUTO_APPLY] = prefs.aiAutoApply
         this[PreferenceKeys.AI_READ_CONTENTS] = prefs.aiReadContents
+        this[PreferenceKeys.AI_SHORT_ANSWERS] = prefs.aiShortAnswers
+        this[PreferenceKeys.AI_FAVORITES] = prefs.aiFavorites.joinToString("\n") { it.replace('\n', ' ') }
+        this[PreferenceKeys.MAP_NOTICE_SEEN] = prefs.mapNoticeSeen
         this[PreferenceKeys.LIQUID_GLASS] = prefs.liquidGlass
         this[PreferenceKeys.LIQUID_GLASS_BATTERY_SAVER] = prefs.liquidGlassBatterySaver
         this[PreferenceKeys.VIEW_MODE] = prefs.viewMode.name

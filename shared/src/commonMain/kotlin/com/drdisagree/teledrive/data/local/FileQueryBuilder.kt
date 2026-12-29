@@ -237,6 +237,10 @@ object FileQueryBuilder {
             where.append(" AND modifiedAt <= ?")
             args.add(it)
         }
+        spec.addedAfter?.let {
+            where.append(" AND addedAt > ?")
+            args.add(it)
+        }
         if (spec.backedUpOnly) where.append(" AND backupState = 'BACKED_UP'")
         if (spec.notBackedUpOnly) where.append(" AND backupState != 'BACKED_UP'")
         if (spec.favoritesOnly) where.append(" AND isFavorite = 1")

@@ -24,6 +24,15 @@ class IdBook {
     fun playlist(id: String): String = name(PLAYLIST, id)
 
     @Synchronized
+    fun smartFolder(id: String): String = name(SMART, id)
+
+    @Synchronized
+    fun rule(id: String): String = name(RULE, id)
+
+    @Synchronized
+    fun reminder(id: String): String = name(REMINDER, id)
+
+    @Synchronized
     fun cloudEntry(provider: CloudProvider, entry: CloudEntry): String =
         "$CLOUD${next++}".also { cloud[it] = provider to entry }
 
@@ -37,6 +46,15 @@ class IdBook {
 
     @Synchronized
     fun playlistId(name: String): String = realId(PLAYLIST, name, "playlist")
+
+    @Synchronized
+    fun smartFolderId(name: String): String = realId(SMART, name, "smart folder")
+
+    @Synchronized
+    fun ruleId(name: String): String = realId(RULE, name, "rule")
+
+    @Synchronized
+    fun reminderId(name: String): String = realId(REMINDER, name, "reminder")
 
     @Synchronized
     fun cloudEntry(name: String): Pair<CloudProvider, CloudEntry> =
@@ -62,6 +80,9 @@ class IdBook {
         const val FOLDER = 'd'
         const val PLAYLIST = 'p'
         const val CLOUD = 'c'
+        const val SMART = 's'
+        const val RULE = 'r'
+        const val REMINDER = 'm'
         val ROOTS = setOf("root", "/", "top")
     }
 }

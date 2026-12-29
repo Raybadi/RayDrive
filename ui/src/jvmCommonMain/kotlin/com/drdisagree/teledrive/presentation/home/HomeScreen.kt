@@ -32,11 +32,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeFlexibleTopAppBar
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -59,7 +58,9 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.drdisagree.teledrive.domain.model.FileCategory
 import com.drdisagree.teledrive.domain.model.FileSortField
+import com.drdisagree.teledrive.domain.model.SmartFolder
 import com.drdisagree.teledrive.domain.model.SortDirection
+import com.drdisagree.teledrive.presentation.automation.ReminderItem
 import com.drdisagree.teledrive.presentation.collection.CollectionType
 import com.drdisagree.teledrive.presentation.common.CollectSnackbarMessages
 import com.drdisagree.teledrive.presentation.common.add
@@ -69,6 +70,7 @@ import com.drdisagree.teledrive.presentation.components.ConnectionDot
 import com.drdisagree.teledrive.presentation.components.DriveAvatarSwitcher
 import com.drdisagree.teledrive.presentation.components.EmptyState
 import com.drdisagree.teledrive.presentation.components.FileThumbnail
+import com.drdisagree.teledrive.presentation.components.GroupedList
 import com.drdisagree.teledrive.presentation.components.HorizontalScrollbar
 import com.drdisagree.teledrive.presentation.components.IconTooltip
 import com.drdisagree.teledrive.presentation.components.PermissionWarningCard
@@ -76,6 +78,7 @@ import com.drdisagree.teledrive.presentation.components.VerticalScrollbar
 import com.drdisagree.teledrive.presentation.components.entrance
 import com.drdisagree.teledrive.presentation.components.glass.GlassScaffold
 import com.drdisagree.teledrive.presentation.components.glass.GlassToolbarItem
+import com.drdisagree.teledrive.presentation.components.glass.GlassToolbarTitle
 import com.drdisagree.teledrive.presentation.components.glassAwareTopAppBarColors
 import com.drdisagree.teledrive.presentation.components.horizontalBleed
 import com.drdisagree.teledrive.presentation.components.horizontalFadingEdges
@@ -90,6 +93,7 @@ import com.drdisagree.teledrive.presentation.home.components.HomeSearchBar
 import com.drdisagree.teledrive.presentation.home.components.Memories
 import com.drdisagree.teledrive.presentation.home.components.PendingSyncCard
 import com.drdisagree.teledrive.presentation.home.components.SectionHeader
+import com.drdisagree.teledrive.presentation.home.components.SmartFolders
 import com.drdisagree.teledrive.presentation.home.components.StorageCard
 import com.drdisagree.teledrive.presentation.navigation.LocalBottomBarInset
 import com.drdisagree.teledrive.presentation.platform.LocalPermissionRequester
@@ -113,18 +117,15 @@ import com.drdisagree.teledrive.resources.memories_title
 import com.drdisagree.teledrive.resources.raydrive_logo
 import com.drdisagree.teledrive.resources.raydrive_wordmark
 import com.drdisagree.teledrive.resources.raydrive_wordmark_light
+import com.drdisagree.teledrive.resources.reminders_title
+import com.drdisagree.teledrive.resources.smart_folders
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
-/**
- * Logo and wordmark for the top bar. The bar composes its title once expanded and once
- * collapsed, each with its own text style, so the style tells which size to draw.
- */
+/** Logo and wordmark, on the same line as the actions so nothing is left empty above them. */
 @Composable
 private fun HomeBrandTitle() {
-    val expanded =
-        LocalTextStyle.current.fontSize > MaterialTheme.typography.titleLarge.fontSize
     val wordmark = if (MaterialTheme.colorScheme.background.luminance() > 0.5f) {
         Res.drawable.raydrive_wordmark_light
     } else {
@@ -135,15 +136,15 @@ private fun HomeBrandTitle() {
             painter = painterResource(Res.drawable.raydrive_logo),
             contentDescription = null,
             modifier = Modifier
-                .size(if (expanded) 36.dp else 28.dp)
+                .size(34.dp)
                 .clip(MaterialTheme.shapes.small)
         )
-        Spacer(Modifier.width(if (expanded) 10.dp else 8.dp))
+        Spacer(Modifier.width(10.dp))
         Image(
             painter = painterResource(wordmark),
             contentDescription = stringResource(Res.string.app_name),
             contentScale = ContentScale.Fit,
-            modifier = Modifier.height(if (expanded) 30.dp else 20.dp)
+            modifier = Modifier.height(26.dp)
         )
     }
 }
@@ -166,17 +167,21 @@ fun HomeScreen(
     onOpenPlaylists: () -> Unit,
     onOpenSearch: () -> Unit,
     onOpenAssistant: () -> Unit,
+    onOpenSmartFolder: (SmartFolder) -> Unit = {},
+    onOpenReminders: () -> Unit = {},
     viewModel: HomeViewModel = koinViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val sections by viewModel.sections.collectAsStateWithLifecycle()
     var lastConnectionStatus by remember { mutableStateOf<ConnectionStatus?>(null) }
     val memories by viewModel.memories.collectAsStateWithLifecycle()
+    val smartFolders by viewModel.smartFolders.collectAsStateWithLifecycle()
+    val dueReminders by viewModel.dueReminders.collectAsStateWithLifecycle()
     val scanning by viewModel.scanning.collectAsStateWithLifecycle()
     val pendingSync by viewModel.pendingSync.collectAsStateWithLifecycle()
     var shownSync by remember { mutableStateOf(pendingSync) }
     if (pendingSync.visible) shownSync = pendingSync
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val lifecycleOwner = LocalLifecycleOwner.current
     val permissionRequester = LocalPermissionRequester.current
     val capabilities = LocalPlatformCapabilities.current
@@ -229,9 +234,9 @@ fun HomeScreen(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         snackbarHost = { BottomBarSnackbarHost(snackbarHostState) },
         topBar = {
-            LargeFlexibleTopAppBar(
+            TopAppBar(
                 title = {
-                    HomeBrandTitle()
+                    GlassToolbarTitle { HomeBrandTitle() }
                 },
                 titleHorizontalAlignment = Alignment.Start,
                 subtitle = {
@@ -357,6 +362,38 @@ fun HomeScreen(
                     item(key = "pending-sync") {
                         Column(Modifier.animateItem().entrance(entrance, 2)) {
                             PendingSyncCard(pending = shownSync, onSyncNow = viewModel::syncNow)
+                        }
+                    }
+                }
+                if (dueReminders.isNotEmpty()) {
+                    item(key = "reminders") {
+                        Column(Modifier.animateItem().entrance(entrance, 3)) {
+                            SectionHeader(
+                                title = stringResource(Res.string.reminders_title),
+                                actionLabel = stringResource(Res.string.home_see_all),
+                                onAction = onOpenReminders
+                            )
+                            Spacer(Modifier.height(4.dp))
+                            GroupedList(horizontalPadding = 0.dp) {
+                                dueReminders.forEach { reminder ->
+                                    add {
+                                        ReminderItem(
+                                            reminder = reminder,
+                                            onClick = onOpenReminders,
+                                            onDone = { viewModel.completeReminder(reminder.id) }
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                if (smartFolders.isNotEmpty()) {
+                    item(key = "smart-folders") {
+                        Column(Modifier.animateItem().entrance(entrance, 3)) {
+                            SectionHeader(stringResource(Res.string.smart_folders))
+                            Spacer(Modifier.height(8.dp))
+                            SmartFolders(smartFolders, onOpen = onOpenSmartFolder, onDelete = viewModel::deleteSmartFolder)
                         }
                     }
                 }
