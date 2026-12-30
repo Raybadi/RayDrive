@@ -64,6 +64,7 @@ import com.drdisagree.teledrive.presentation.components.EmptyState
 import com.drdisagree.teledrive.presentation.components.LoadingState
 import com.drdisagree.teledrive.presentation.components.glass.GlassScaffold
 import com.drdisagree.teledrive.presentation.components.glass.GlassToolbarTitle
+import com.drdisagree.teledrive.presentation.components.liftedTopAppBarColors
 import com.drdisagree.teledrive.presentation.playlist.BackButton
 import com.drdisagree.teledrive.presentation.tools.PaperViewModel
 import com.drdisagree.teledrive.resources.Res
@@ -124,6 +125,7 @@ fun SignPdfScreen(
     GlassScaffold(
         topBar = {
             TopAppBar(
+                colors = liftedTopAppBarColors(false),
                 title = { GlassToolbarTitle { Text(stringResource(Res.string.sign_title)) } },
                 navigationIcon = { BackButton(onBack) },
                 actions = {

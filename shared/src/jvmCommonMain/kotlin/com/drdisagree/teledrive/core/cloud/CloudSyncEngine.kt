@@ -1,10 +1,5 @@
 package com.drdisagree.teledrive.core.cloud
 
-import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.CompletableDeferred
-import java.util.concurrent.ConcurrentHashMap
-import com.drdisagree.teledrive.data.local.entity.ShareLinkEntity
-import com.drdisagree.teledrive.data.local.dao.FileDao
 import com.drdisagree.teledrive.core.cloud.CloudException.Reason
 import com.drdisagree.teledrive.core.common.AppResult
 import com.drdisagree.teledrive.core.common.SafeLog
@@ -16,10 +11,13 @@ import com.drdisagree.teledrive.core.network.NetworkStatus
 import com.drdisagree.teledrive.core.power.PowerMonitor
 import com.drdisagree.teledrive.core.telegram.TelegramSession
 import com.drdisagree.teledrive.core.transfer.BackupGate
+import com.drdisagree.teledrive.core.transfer.minuteOfDay
 import com.drdisagree.teledrive.data.local.dao.CloudDao
+import com.drdisagree.teledrive.data.local.dao.FileDao
 import com.drdisagree.teledrive.data.local.entity.CloudJobEntity
 import com.drdisagree.teledrive.data.local.entity.CloudMirrorEntity
 import com.drdisagree.teledrive.data.local.entity.FileEntity
+import com.drdisagree.teledrive.data.local.entity.ShareLinkEntity
 import com.drdisagree.teledrive.data.mapper.toDomain
 import com.drdisagree.teledrive.data.repository.ActiveChannel
 import com.drdisagree.teledrive.data.repository.FolderPathResolver
@@ -35,8 +33,11 @@ import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -465,7 +466,8 @@ class CloudSyncEngine(
     private suspend fun held(): Boolean = BackupGate.hold(
         settingsRepository.preferences.first(),
         networkMonitor.currentStatus(),
-        powerMonitor.isCharging()
+        powerMonitor.isCharging(),
+        minuteOfDay()
     ) != null
 
     private fun show(provider: CloudProvider, kind: CloudJobKind, name: String, done: Long, total: Long) {

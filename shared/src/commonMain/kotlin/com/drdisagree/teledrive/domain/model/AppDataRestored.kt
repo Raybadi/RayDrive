@@ -8,7 +8,9 @@ data class AppDataRestored(
     val reminders: Int = 0,
     val playlists: Int = 0,
     val tags: Int = 0,
-    val chats: Int = 0
+    val chats: Int = 0,
+    val tasks: Int = 0,
+    val memories: Int = 0
 ) {
-    val total: Int get() = smartFolders + rules + reminders + playlists + tags + chats
+    val total: Int get() = smartFolders + rules + reminders + playlists + tags + chats + tasks + memories
 }

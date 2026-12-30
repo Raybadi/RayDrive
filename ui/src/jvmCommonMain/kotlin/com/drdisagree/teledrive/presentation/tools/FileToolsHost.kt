@@ -25,6 +25,8 @@ fun FileToolsHost(content: @Composable () -> Unit) {
     val copy = rememberTextCopier()
     val readOnly by viewModel.readOnly.collectAsStateWithLifecycle()
     LaunchedEffect(readOnly) { state.readOnly = readOnly }
+    val shared by viewModel.shared.collectAsStateWithLifecycle()
+    LaunchedEffect(shared) { state.shared = shared }
 
     CompositionLocalProvider(LocalFileTools provides state, LocalTagColors provides colors) {
         content()
@@ -52,6 +54,9 @@ fun FileToolsHost(content: @Composable () -> Unit) {
             FileToolRequest.ChangeFolderPin -> ChangePinDialog(state::close)
             is FileToolRequest.ProtectPdf -> ProtectPdfDialog(request.fileId, state::close)
             is FileToolRequest.Watermark -> WatermarkDialog(request.fileIds, request.photos, state::close)
+            is FileToolRequest.CutVideo -> CutVideoDialog(request.fileId, request.soundOnly, state::close)
+            is FileToolRequest.Collage -> CollageDialog(request.fileIds, state::close)
+            is FileToolRequest.Comments -> CommentsDialog(request.fileId, state::close)
             is FileToolRequest.Unpack -> UnpackDialog(request.fileId, state::close)
             is FileToolRequest.WifiShare -> WifiShareDialog(request.fileIds, request.folderId, state::close)
             is FileToolRequest.Record -> RecorderDialog(request.folderId, state::go, state::close)

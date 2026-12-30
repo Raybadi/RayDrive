@@ -15,6 +15,7 @@ import androidx.navigation.toRoute
 import com.drdisagree.teledrive.presentation.activity.ActivityScreen
 import com.drdisagree.teledrive.presentation.analysis.StorageAnalysisScreen
 import com.drdisagree.teledrive.presentation.assistant.AssistantScreen
+import com.drdisagree.teledrive.presentation.assistant.TasksScreen
 import com.drdisagree.teledrive.presentation.automation.BackupCheckScreen
 import com.drdisagree.teledrive.presentation.automation.RemindersScreen
 import com.drdisagree.teledrive.presentation.automation.RulesScreen
@@ -32,6 +33,8 @@ import com.drdisagree.teledrive.presentation.navigation.NavigationTransitions.mo
 import com.drdisagree.teledrive.presentation.navigation.components.UnderBottomBar
 import com.drdisagree.teledrive.presentation.note.NoteEditorScreen
 import com.drdisagree.teledrive.presentation.onboarding.OnboardingScreen
+import com.drdisagree.teledrive.presentation.people.PeopleScreen
+import com.drdisagree.teledrive.presentation.people.PersonScreen
 import com.drdisagree.teledrive.presentation.photoedit.PhotoEditorScreen
 import com.drdisagree.teledrive.presentation.platform.LocalPlatformScreens
 import com.drdisagree.teledrive.presentation.playlist.PlaylistScreen
@@ -43,7 +46,10 @@ import com.drdisagree.teledrive.presentation.settings.ExclusionsScreen
 import com.drdisagree.teledrive.presentation.settings.SettingsScreen
 import com.drdisagree.teledrive.presentation.settings.SettingsSectionScreen
 import com.drdisagree.teledrive.presentation.settings.SettingsSectionType
+import com.drdisagree.teledrive.presentation.sign.MarkPdfScreen
 import com.drdisagree.teledrive.presentation.sign.SignPdfScreen
+import com.drdisagree.teledrive.presentation.slideshow.SlideshowScreen
+import com.drdisagree.teledrive.presentation.sync.FolderSyncScreen
 import com.drdisagree.teledrive.presentation.transfers.TransfersScreen
 import com.drdisagree.teledrive.presentation.trash.TrashScreen
 import com.drdisagree.teledrive.resources.Res
@@ -264,7 +270,8 @@ fun AppNavHost(
                 onOpenFile = { id, sequence -> navController.navigateOnce(sequence.routeFor(id)) },
                 onOpenSettings = {
                     navController.navigateOnce(Route.SettingsSection(SettingsSectionType.ASSISTANT.name))
-                }
+                },
+                onOpenTasks = { navController.navigateOnce(Route.AssistantTasks) }
             )
         }
         composable<Route.Rules> { RulesScreen(onBack = { navController.popBackStackOnce() }) }
@@ -293,6 +300,12 @@ fun AppNavHost(
             )
         }
         composable<Route.SignPdf> { SignPdfScreen(onBack = { navController.popBackStackOnce() }) }
+        composable<Route.FolderSync> { FolderSyncScreen(onBack = { navController.popBackStackOnce() }) }
+        composable<Route.Slideshow> { SlideshowScreen(onBack = { navController.popBackStackOnce() }) }
+        composable<Route.People> { PeopleScreen(onBack = { navController.popBackStackOnce() }, onOpen = { navController.navigateOnce(Route.Person(it)) }) }
+        composable<Route.Person> { PersonScreen(onBack = { navController.popBackStackOnce() }, onOpenFile = { id, sequence -> navController.navigateOnce(sequence.routeFor(id)) }) }
+        composable<Route.MarkPdf> { MarkPdfScreen(onBack = { navController.popBackStackOnce() }) }
+        composable<Route.AssistantTasks> { TasksScreen(onBack = { navController.popBackStackOnce() }, onOpenChat = { navController.navigateOnce(Route.Assistant(chatId = it)) }) }
         composable<Route.Activity> { ActivityScreen(onBack = { navController.popBackStackOnce() }) }
         composable<Route.MonthlyReport> { MonthlyReportScreen(onBack = { navController.popBackStackOnce() }) }
         composable<Route.PhotoEditor> { PhotoEditorScreen(onBack = { navController.popBackStackOnce() }) }
@@ -345,6 +358,7 @@ fun AppNavHost(
                 onOpenExclusions = { navController.navigateOnce(Route.Exclusions) },
                 onOpenProxy = { navController.navigateOnce(Route.Proxy) },
                 onOpenCloudDrive = { navController.navigateOnce(Route.CloudBrowser(it.name)) },
+                onOpenTasks = { navController.navigateOnce(Route.AssistantTasks) },
                 onLoggedOut = {
                     navController.navigateOnce(Route.Onboarding) {
                         popUpTo(0) { inclusive = true }

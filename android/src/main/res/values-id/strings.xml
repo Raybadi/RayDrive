@@ -90,4 +90,6 @@
     <string name="voice_prompt">Mau dibantu apa?</string>
     <string name="notification_recording_title">Merekam suara</string>
     <string name="notification_recording_text">RayDrive sedang memakai mikrofon</string>
+    <string name="notification_task_held">Ada yang menunggu izinmu</string>
+    <string name="notification_task_failed">Kali ini belum berhasil</string>
 </resources>

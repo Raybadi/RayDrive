@@ -13,6 +13,7 @@ class FilesFabBinding {
     var onAddFiles: () -> Unit = {}
     var onAddFolder: () -> Unit = {}
     var onNewNote: () -> Unit = {}
+    var onNewChecklist: () -> Unit = {}
     var onFromLink: () -> Unit = {}
     var onScan: (() -> Unit)? = null
     var onRecord: (() -> Unit)? = null

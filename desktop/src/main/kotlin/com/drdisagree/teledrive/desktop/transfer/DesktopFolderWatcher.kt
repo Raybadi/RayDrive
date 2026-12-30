@@ -20,12 +20,12 @@ import kotlinx.coroutines.flow.callbackFlow
 
 class DesktopFolderWatcher {
 
-    fun changes(folders: Set<String>): Flow<Unit> = callbackFlow {
+    fun changes(folders: Set<String>, removals: Boolean = false): Flow<Unit> = callbackFlow {
         val service = FileSystems.getDefault().newWatchService()
         val keys = ConcurrentHashMap<WatchKey, Path>()
         folders.mapNotNull { runCatching { Paths.get(it) }.getOrNull() }
             .filter { Files.isDirectory(it) }
-            .forEach { registerTree(service, keys, it) }
+            .forEach { registerTree(service, keys, it, removals) }
         val worker = thread(isDaemon = true, name = THREAD_NAME) {
             try {
                 while (true) {
@@ -36,7 +36,7 @@ class DesktopFolderWatcher {
                         if (event.kind() == StandardWatchEventKinds.ENTRY_CREATE &&
                             child != null && Files.isDirectory(child)
                         ) {
-                            registerTree(service, keys, child)
+                            registerTree(service, keys, child, removals)
                         }
                         trySend(Unit)
                     }
@@ -52,7 +52,7 @@ class DesktopFolderWatcher {
         }
     }
 
-    private fun registerTree(service: WatchService, keys: MutableMap<WatchKey, Path>, root: Path) {
+    private fun registerTree(service: WatchService, keys: MutableMap<WatchKey, Path>, root: Path, removals: Boolean) {
         runCatching {
             Files.walkFileTree(root, object : SimpleFileVisitor<Path>() {
                 override fun preVisitDirectory(
@@ -65,8 +65,11 @@ class DesktopFolderWatcher {
                     runCatching {
                         val key = dir.register(
                             service,
-                            StandardWatchEventKinds.ENTRY_CREATE,
-                            StandardWatchEventKinds.ENTRY_MODIFY
+                            *listOfNotNull(
+                                StandardWatchEventKinds.ENTRY_CREATE,
+                                StandardWatchEventKinds.ENTRY_MODIFY,
+                                StandardWatchEventKinds.ENTRY_DELETE.takeIf { removals }
+                            ).toTypedArray()
                         )
                         keys[key] = dir
                     }

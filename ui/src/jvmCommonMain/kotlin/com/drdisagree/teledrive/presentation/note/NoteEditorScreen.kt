@@ -7,7 +7,10 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Checklist
+import androidx.compose.material.icons.filled.NotificationAdd
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
@@ -38,9 +41,14 @@ import com.drdisagree.teledrive.presentation.components.glass.GlassScaffold
 import com.drdisagree.teledrive.presentation.components.glass.GlassToolbarItem
 import com.drdisagree.teledrive.presentation.components.glass.GlassToolbarTitle
 import com.drdisagree.teledrive.presentation.components.glassAwareTopAppBarColors
+import com.drdisagree.teledrive.presentation.note.components.ChecklistEditor
 import com.drdisagree.teledrive.presentation.note.components.MarkdownToolbar
+import com.drdisagree.teledrive.presentation.tools.FileToolRequest
+import com.drdisagree.teledrive.presentation.tools.LocalFileTools
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.common_back
+import com.drdisagree.teledrive.resources.note_as_tasks
+import com.drdisagree.teledrive.resources.note_as_text
 import com.drdisagree.teledrive.resources.note_body_hint
 import com.drdisagree.teledrive.resources.note_edit
 import com.drdisagree.teledrive.resources.note_link_text
@@ -48,6 +56,7 @@ import com.drdisagree.teledrive.resources.note_link_url
 import com.drdisagree.teledrive.resources.note_new
 import com.drdisagree.teledrive.resources.note_save
 import com.drdisagree.teledrive.resources.note_title_hint
+import com.drdisagree.teledrive.resources.reminder_set
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -66,6 +75,8 @@ fun NoteEditorScreen(
 
     CollectSnackbarMessages(viewModel.messages, snackbarHostState)
     LaunchedEffect(Unit) { viewModel.saved.collect { onBack() } }
+    val tools = LocalFileTools.current
+    LaunchedEffect(Unit) { viewModel.remind.collect { tools.open(FileToolRequest.Remind(it)) } }
 
     GlassScaffold(
         modifier = Modifier.imePadding(),
@@ -90,6 +101,24 @@ fun NoteEditorScreen(
                                     Icons.AutoMirrored.Filled.ArrowBack,
                                     contentDescription = stringResource(Res.string.common_back)
                                 )
+                            }
+                        }
+                    }
+                },
+                actions = {
+                    if (!state.loading) GlassToolbarItem {
+                        val asTasks = state.asTasks
+                        val label = stringResource(if (asTasks) Res.string.note_as_text else Res.string.note_as_tasks)
+                        IconTooltip(label = label) {
+                            IconButton(onClick = { viewModel.setAsTasks(!asTasks) }) {
+                                Icon(if (asTasks) Icons.AutoMirrored.Filled.Notes else Icons.Filled.Checklist, contentDescription = label)
+                            }
+                        }
+                    }
+                    if (!state.loading) GlassToolbarItem {
+                        IconTooltip(label = stringResource(Res.string.reminder_set)) {
+                            IconButton(onClick = viewModel::remind, enabled = body.text.isNotBlank() && !state.saving) {
+                                Icon(Icons.Filled.NotificationAdd, contentDescription = stringResource(Res.string.reminder_set))
                             }
                         }
                     }
@@ -147,6 +176,18 @@ fun NoteEditorScreen(
                 modifier = Modifier.fillMaxWidth()
             )
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            if (state.asTasks) {
+                ChecklistEditor(
+                    body = body.text,
+                    enabled = !state.saving,
+                    onChange = {
+                        body = TextFieldValue(it)
+                        viewModel.setBody(it)
+                    },
+                    modifier = Modifier.weight(1f)
+                )
+                return@Column
+            }
             MarkdownToolbar(
                 enabled = !state.saving,
                 onAction = { action ->

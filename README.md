@@ -193,6 +193,46 @@
       Buka ZIP, 7Z, RAR, dan TAR langsung ke folder drive, dan rekam suara tanpa pindah aplikasi.
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>🔁 Sinkron Folder (Desktop)</b><br /><br />
+      Satu folder di komputer selalu sama dengan folder di drive, dua arah. Banyak penghapusan sekaligus menunggu izinmu. <a href="docs/SYNC_AND_PRIVACY.md">Cara kerjanya</a>.
+    </td>
+    <td width="50%" valign="top">
+      <b>🐢 Batas Kecepatan & Jam Bebas</b><br /><br />
+      Batasi unggahan dan unduhan, lalu bebaskan pada jam tertentu, misalnya tengah malam.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>⏰ Raybot Terjadwal</b><br /><br />
+      Suruh sekali, dikerjakan rutin: "tiap Jumat, rapikan folder Unduhan". Raybot juga mengingat keinginanmu dan membuat tabel Excel atau dokumen Word.
+    </td>
+    <td width="50%" valign="top">
+      <b>🙂 Orang di Foto</b><br /><br />
+      Foto orang yang sama terkumpul sendiri. Mati secara bawaan, dan data wajah tidak pernah keluar dari perangkat.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>🖍️ Stabilo & Catatan PDF</b><br /><br />
+      Geser di atas kata untuk menstabilo dan tempelkan catatan. Hasilnya terbaca di pembaca PDF mana pun.
+    </td>
+    <td width="50%" valign="top">
+      <b>🎬 Potong Video, Kolase & Slideshow</b><br /><br />
+      Ambil sebagian video atau suaranya tanpa menurunkan kualitas, gabung foto jadi kolase, dan putar slideshow bermusik.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>✅ Daftar Tugas</b><br /><br />
+      Catatan dengan kotak centang dan pengingat, yang juga bisa diisi Raybot.
+    </td>
+    <td width="50%" valign="top">
+      <b>💬 Komentar & Cadangan Kontak</b><br /><br />
+      Bahas file di drive bersama, dan simpan kontak serta kalender HP ke drive (Android).
+    </td>
+  </tr>
 </table>
 
 ---

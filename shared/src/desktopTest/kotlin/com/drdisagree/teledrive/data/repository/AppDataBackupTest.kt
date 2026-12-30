@@ -16,6 +16,8 @@ import com.drdisagree.teledrive.core.telegram.TelegramUploadEvent
 import com.drdisagree.teledrive.core.transfer.MaintenanceScheduler
 import com.drdisagree.teledrive.data.local.FileQueryBuilder
 import com.drdisagree.teledrive.data.local.entity.AssistantChatEntity
+import com.drdisagree.teledrive.data.local.entity.AssistantMemoryEntity
+import com.drdisagree.teledrive.data.local.entity.AssistantTaskEntity
 import com.drdisagree.teledrive.data.local.entity.FileRuleEntity
 import com.drdisagree.teledrive.data.local.entity.PlaylistEntity
 import com.drdisagree.teledrive.data.local.entity.PlaylistItemEntity
@@ -135,6 +137,8 @@ class AppDataBackupTest {
         dao.addPlaylistItems(listOf(PlaylistItemEntity("p", "a", 0)))
         dao.addTags(listOf(TagEntity("belanja", 3, 1)))
         dao.addChats(listOf(AssistantChatEntity("c", "Tanya", false, 5, "[]")))
+        dao.addTasks(listOf(AssistantTaskEntity("t", "Rapikan", "Rapikan unduhan", 540, "5", true, 7, 6, "c", 1)))
+        dao.addMemories(listOf(AssistantMemoryEntity(text = "Struk masuk folder Keuangan", createdAt = 1)))
         harness.settings.update { it.copy(gridSize = 5, aiFavorites = listOf("Apa yang baru?")) }
     }
 
@@ -154,7 +158,7 @@ class AppDataBackupTest {
 
             val restored = (second.backup.restore(copy.messageId, withSettings = true) as AppResult.Success).value
 
-            assertEquals(AppDataRestored(1, 1, 1, 1, 1, 1), restored)
+            assertEquals(AppDataRestored(1, 1, 1, 1, 1, 1, 1, 1), restored)
             val dao = other.database.appDataDao()
             assertEquals("belanja", dao.smartFolders().single().tag)
             val rule = dao.rules(TEST_CHAT).single()
@@ -165,6 +169,10 @@ class AppDataBackupTest {
             assertEquals(ReminderRepeat.YEARLY, dao.reminders(TEST_CHAT).single().repeats)
             assertEquals(1, second.chats[0])
             assertEquals(1, second.reminders.size)
+            val task = dao.tasks().single()
+            assertEquals("Rapikan unduhan", task.prompt)
+            assertFalse(task.enabled)
+            assertEquals("Struk masuk folder Keuangan", dao.memories().single().text)
             val prefs = other.settings.preferences.first()
             assertEquals(5 to listOf("Apa yang baru?"), prefs.gridSize to prefs.aiFavorites)
         }

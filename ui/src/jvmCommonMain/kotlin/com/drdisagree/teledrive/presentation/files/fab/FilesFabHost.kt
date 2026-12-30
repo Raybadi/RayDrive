@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddLink
+import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DocumentScanner
 import androidx.compose.material.icons.filled.DriveFolderUpload
@@ -53,6 +54,7 @@ import com.drdisagree.teledrive.resources.link_title
 import com.drdisagree.teledrive.resources.note_new
 import com.drdisagree.teledrive.resources.record_title
 import com.drdisagree.teledrive.resources.scan_document
+import com.drdisagree.teledrive.resources.tasks_title
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -142,6 +144,14 @@ internal fun FilesFabHost(
                     },
                     icon = { Icon(Icons.Filled.EditNote, contentDescription = null) },
                     text = { Text(stringResource(Res.string.note_new)) }
+                )
+                FloatingActionButtonMenuItem(
+                    onClick = {
+                        state.expanded = false
+                        last?.onNewChecklist?.invoke()
+                    },
+                    icon = { Icon(Icons.Filled.Checklist, contentDescription = null) },
+                    text = { Text(stringResource(Res.string.tasks_title)) }
                 )
                 FloatingActionButtonMenuItem(
                     onClick = {

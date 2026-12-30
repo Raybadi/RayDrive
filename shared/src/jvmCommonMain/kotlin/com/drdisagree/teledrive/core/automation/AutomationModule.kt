@@ -4,6 +4,8 @@ import com.drdisagree.teledrive.core.ai.AssistantSession
 import com.drdisagree.teledrive.core.documents.ArchiveUnpacker
 import com.drdisagree.teledrive.core.documents.PdfJobs
 import com.drdisagree.teledrive.core.documents.ScanReader
+import com.drdisagree.teledrive.core.faces.FaceModels
+import com.drdisagree.teledrive.core.faces.People
 import com.drdisagree.teledrive.core.files.FileFetcher
 import com.drdisagree.teledrive.core.files.GeneratedFiles
 import com.drdisagree.teledrive.core.files.LinkDownloads
@@ -11,8 +13,10 @@ import com.drdisagree.teledrive.core.lan.WifiShare
 import com.drdisagree.teledrive.core.media.MapTiles
 import com.drdisagree.teledrive.core.media.PhotoCleanup
 import com.drdisagree.teledrive.core.media.PhotoPlaces
+import com.drdisagree.teledrive.core.media.VideoJobs
 import com.drdisagree.teledrive.core.search.PhotoLabels
 import com.drdisagree.teledrive.core.transfer.BackupHealth
+import com.drdisagree.teledrive.core.transfer.TransferPace
 import com.drdisagree.teledrive.data.repository.AppDataBackup
 import com.drdisagree.teledrive.data.repository.DriveReports
 import com.drdisagree.teledrive.data.repository.GuardedTrash
@@ -35,6 +39,9 @@ val automationModule = module {
     singleOf(::MapTiles)
     single { BackupHealth(get(), get(), get(), get(), get(), get(), get()) }
     singleOf(::PdfJobs)
+    singleOf(::VideoJobs)
+    singleOf(::FaceModels)
+    single { People(get(), get(), get(), get(), get(), get(), get()) }
     single { ArchiveUnpacker(get(), get(), get(), get()) }
     single { WifiShare(get(), get(), get()) }
     single { PhotoCleanup(get(), get(), get(), get(), get(), get()) }
@@ -42,6 +49,7 @@ val automationModule = module {
     single { DriveReports(get(), get()) }
     single { LinkDownloads(get()) }
     single { ScanReader() }
+    singleOf(::TransferPace)
     single { TemporaryFiles(get(), get(), get<GuardedTrash>(), get(), get()) }
     single {
         AppDataBackup(

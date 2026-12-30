@@ -4,6 +4,7 @@ import android.app.Application
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
+import com.drdisagree.teledrive.core.ai.AssistantTasks
 import com.drdisagree.teledrive.core.automation.AssistantNotifier
 import com.drdisagree.teledrive.core.automation.Reminders
 import com.drdisagree.teledrive.core.automation.RuleRunner
@@ -19,6 +20,7 @@ import com.drdisagree.teledrive.core.telegram.ForegroundReconnector
 import com.drdisagree.teledrive.core.telegram.TelegramClient
 import com.drdisagree.teledrive.core.transfer.MaintenanceScheduler
 import com.drdisagree.teledrive.core.transfer.MediaStoreWatcher
+import com.drdisagree.teledrive.core.transfer.TransferPace
 import com.drdisagree.teledrive.data.repository.AppDataBackup
 import com.drdisagree.teledrive.data.repository.FolderOwnershipRepair
 import com.drdisagree.teledrive.di.appModules
@@ -71,9 +73,11 @@ class TeleDriveApplication : Application(), SingletonImageLoader.Factory {
 
     private val ruleRunner: RuleRunner by inject()
     private val temporaryFiles: TemporaryFiles by inject()
+    private val transferPace: TransferPace by inject()
     private val appDataBackup: AppDataBackup by inject()
 
     private val reminders: Reminders by inject()
+    private val assistantTasks: AssistantTasks by inject()
 
     private val assistantNotifier: AssistantNotifier by inject()
 
@@ -100,6 +104,7 @@ class TeleDriveApplication : Application(), SingletonImageLoader.Factory {
         debugLogController.start(applicationScope, alwaysVerbose = BuildConfig.DEBUG)
         ruleRunner.start(applicationScope)
         temporaryFiles.start(applicationScope)
+        transferPace.start(applicationScope)
         appDataBackup.start(applicationScope)
         assistantNotifier.start(this, applicationScope)
         applicationScope.launch {
@@ -111,6 +116,7 @@ class TeleDriveApplication : Application(), SingletonImageLoader.Factory {
             cloudWorkScheduler.kick()
             trashRepository.repairTrashTree()
             reminders.plan()
+            assistantTasks.plan()
             val prefs = settingsRepository.preferences.first()
             maintenanceScheduler.scheduleAll(
                 backupEnabled = prefs.autoBackupEnabled && prefs.backupIntervalHours > 0,
@@ -122,6 +128,7 @@ class TeleDriveApplication : Application(), SingletonImageLoader.Factory {
             )
             maintenanceScheduler.schedulePhotoText(prefs.readPhotoText)
             maintenanceScheduler.schedulePhotoLabels(prefs.recognizePhotos)
+            maintenanceScheduler.schedulePeople(prefs.groupFaces)
             AppShortcuts.publish(this@TeleDriveApplication)
             settingsRepository.preferences
                 .map { it.appLockEnabled to it.storageChatId }

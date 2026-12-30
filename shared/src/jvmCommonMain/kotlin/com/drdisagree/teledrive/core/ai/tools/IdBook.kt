@@ -33,6 +33,12 @@ class IdBook {
     fun reminder(id: String): String = name(REMINDER, id)
 
     @Synchronized
+    fun task(id: String): String = name(TASK, id)
+
+    @Synchronized
+    fun taskId(name: String): String = realId(TASK, name, "task")
+
+    @Synchronized
     fun activity(id: Long): String = name(ACTIVITY, id.toString())
 
     @Synchronized
@@ -66,6 +72,16 @@ class IdBook {
     fun cloudEntry(name: String): Pair<CloudProvider, CloudEntry> =
         cloud[name] ?: throw ToolException("Unknown cloud id \"$name\". List the cloud folder first.")
 
+    /** What the short names in [text] stand for. Cloud entries are left out, for they do not last. */
+    @Synchronized
+    fun meanings(text: String): Map<String, String> =
+        NAME.findAll(text).map { it.value }.filter { it in real }.associateWith { real.getValue(it) }
+
+    /** Gives things their names again after a restart; the result says how each old name is called now. */
+    @Synchronized
+    fun renew(meanings: Map<String, String>): Map<String, String> =
+        meanings.mapValues { (old, id) -> name(old.first(), id) }
+
     @Synchronized
     fun clear() {
         real.clear()
@@ -90,6 +106,8 @@ class IdBook {
         const val RULE = 'r'
         const val REMINDER = 'm'
         const val ACTIVITY = 'a'
+        const val TASK = 't'
+        val NAME = Regex("\\b[a-z]\\d+\\b")
         val ROOTS = setOf("root", "/", "top")
     }
 }

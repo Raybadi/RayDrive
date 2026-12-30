@@ -6,7 +6,7 @@ import com.drdisagree.teledrive.domain.model.DriveRole
 import org.drinkless.tdlib.TdApi
 
 /** Channel members are the people of a drive, and channel admins its editors. */
-internal class TdDriveSharing(private val telegram: Sender) : DriveSharing {
+internal class TdDriveSharing(private val telegram: Sender, private val comments: TdDriveComments) : DriveSharing {
 
     /** The signed-in client, which waits for the login and gives every request a deadline. */
     interface Sender {
@@ -112,9 +112,15 @@ internal class TdDriveSharing(private val telegram: Sender) : DriveSharing {
         telegram.request(TdApi.SetChatMemberStatus(chatId, member, TdApi.ChatMemberStatusBanned()))
         revokeInvites(chatId)
         telegram.request(TdApi.SetChatMemberStatus(chatId, member, TdApi.ChatMemberStatusLeft()))
+        comments.expel(chatId, userId)
     }
 
     override suspend fun leave(chatId: Long) {
+        try {
+            comments.leave(chatId)
+        } catch (e: TelegramException) {
+            SafeLog.w(TAG, "Could not leave the group for comments", e)
+        }
         telegram.request(TdApi.LeaveChat(chatId))
         SafeLog.d(TAG, "Left a shared drive")
     }

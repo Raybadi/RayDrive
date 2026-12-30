@@ -57,6 +57,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.window.core.layout.WindowSizeClass
 import com.drdisagree.teledrive.core.ai.AssistantSession
+import com.drdisagree.teledrive.core.ai.AssistantTasks
 import com.drdisagree.teledrive.core.common.NotificationDestinations
 import com.drdisagree.teledrive.core.files.LinkDownloads
 import com.drdisagree.teledrive.core.files.PendingShare
@@ -94,6 +95,8 @@ import com.drdisagree.teledrive.presentation.tools.LocalFileTools
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.ai_answered
 import com.drdisagree.teledrive.resources.ai_view
+import com.drdisagree.teledrive.resources.autotasks_done
+import com.drdisagree.teledrive.resources.autotasks_done_held
 import com.drdisagree.teledrive.resources.link_bad
 import com.drdisagree.teledrive.resources.link_done
 import com.drdisagree.teledrive.resources.link_interrupted
@@ -174,6 +177,15 @@ internal fun MainScaffold(
             if (navController.currentDestination?.hasRoute(Route.Assistant::class) == true) return@collect
             notices.offer(UiText.Resource(Res.string.ai_answered), UiText.Resource(Res.string.ai_view)) {
                 navController.navigate(Route.Assistant(chatId = chatId)) { launchSingleTop = true }
+            }
+        }
+    }
+    val scheduled = koinInject<AssistantTasks>()
+    LaunchedEffect(scheduled) {
+        scheduled.results.collect { result ->
+            val message = if (result.outcome.held > 0) Res.string.autotasks_done_held else Res.string.autotasks_done
+            notices.offer(UiText.Resource(message, result.task.title), UiText.Resource(Res.string.ai_view)) {
+                navController.navigate(Route.Assistant(chatId = result.outcome.chatId)) { launchSingleTop = true }
             }
         }
     }
@@ -442,5 +454,5 @@ private val LinkDownloads.Problem.textRes: StringResource
 
 private val LEAVES_LOCKED = listOf(
     Route.Home::class, Route.Gallery::class, Route.Transfers::class, Route.Settings::class, Route.Search::class,
-    Route.Trash::class, Route.Channels::class, Route.Reminders::class, Route.Activity::class, Route.Playlists::class
+    Route.Trash::class, Route.Channels::class, Route.Reminders::class, Route.Activity::class, Route.People::class, Route.FolderSync::class, Route.Playlists::class
 )

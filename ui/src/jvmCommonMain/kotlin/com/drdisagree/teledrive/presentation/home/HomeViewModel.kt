@@ -11,6 +11,7 @@ import com.drdisagree.teledrive.core.publish.PublishScheduler
 import com.drdisagree.teledrive.core.search.spec
 import com.drdisagree.teledrive.core.security.AppLockManager
 import com.drdisagree.teledrive.core.transfer.BackupGate
+import com.drdisagree.teledrive.core.transfer.minuteOfDay
 import com.drdisagree.teledrive.data.local.dao.FileDao
 import com.drdisagree.teledrive.data.local.dao.FolderDao
 import com.drdisagree.teledrive.data.repository.ActiveChannel
@@ -224,7 +225,7 @@ class HomeViewModel(
                 prefs.showArchivedFiles,
                 prefs.showHiddenFiles,
                 prefs.showRecentFiles,
-                BackupGate.hold(prefs, network, charging)
+                BackupGate.hold(prefs, network, charging, minuteOfDay())
             )
         }
     ) { countsWithStorage, recents, favorites, transferState, misc ->

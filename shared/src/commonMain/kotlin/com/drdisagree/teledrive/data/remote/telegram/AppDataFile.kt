@@ -17,12 +17,14 @@ data class AppDataFile(
     val reminders: List<Reminder> = emptyList(),
     val playlists: List<Playlist> = emptyList(),
     val tags: List<Tag> = emptyList(),
-    val chats: List<Chat> = emptyList()
+    val chats: List<Chat> = emptyList(),
+    val tasks: List<Task> = emptyList(),
+    val memories: List<String> = emptyList()
 ) {
 
     val isEmpty: Boolean
         get() = smartFolders.isEmpty() && rules.isEmpty() && reminders.isEmpty() && playlists.isEmpty() &&
-                tags.isEmpty() && chats.isEmpty() && questions.isEmpty()
+                tags.isEmpty() && chats.isEmpty() && questions.isEmpty() && tasks.isEmpty() && memories.isEmpty()
 
     @Serializable
     data class SmartFolder(
@@ -49,6 +51,11 @@ data class AppDataFile(
 
     @Serializable
     data class Chat(val id: String, val title: String, val pinned: Boolean, val updatedAt: Long, val items: String)
+
+    @Serializable
+    data class Task(
+        val id: String, val title: String, val prompt: String, val minuteOfDay: Int, val days: String, val createdAt: Long
+    )
 
     companion object {
         const val VERSION = 1

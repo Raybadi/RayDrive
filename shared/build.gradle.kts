@@ -41,6 +41,7 @@ kotlin {
             dependencies {
                 implementation(libs.kitepdf.pdf)
                 implementation(libs.archivekodec.io)
+                implementation(libs.mp4parser)
             }
         }
         val jvmCommonTest = create("jvmCommonTest") {

@@ -26,3 +26,9 @@
 
 # The Cast library finds this by the name in the manifest.
 -keep class com.drdisagree.teledrive.core.cast.CastOptionsProvider { *; }
+
+# The MP4 library creates its boxes by the names in its own list.
+-keep class org.mp4parser.** { *; }
+-dontwarn org.mp4parser.**
+-dontwarn org.aspectj.**
+-dontwarn org.slf4j.**

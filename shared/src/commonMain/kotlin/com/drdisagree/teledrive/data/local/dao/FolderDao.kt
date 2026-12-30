@@ -48,6 +48,14 @@ interface FolderDao {
     )
     fun observePendingPublishCount(chatId: Long?): Flow<Int>
 
+    /** Changes whenever a file or folder of the drive does; the value itself means nothing. */
+    @Query(
+        """SELECT (SELECT COALESCE(SUM(modifiedAt % 1000003), 0) + COUNT(*) + COUNT(messageId) + COUNT(trashedAt)
+                     FROM files WHERE chatId IS :chatId)
+                + (SELECT COALESCE(SUM(modifiedAt % 1000003), 0) + COUNT(*) FROM folders WHERE chatId IS :chatId)"""
+    )
+    fun observeContentChanges(chatId: Long?): Flow<Long>
+
     @Query("SELECT * FROM folders WHERE id = :id")
     suspend fun byId(id: String): FolderEntity?
 

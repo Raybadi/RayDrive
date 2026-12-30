@@ -19,6 +19,9 @@ interface ProxyRepository {
 
     suspend fun applyActive()
 
+    /** Follows the speed settings and the hour of the day; an own proxy goes before any limit. */
+    suspend fun applySpeedLimit()
+
     /** Returns false when there is nothing else to try. */
     suspend fun rotate(): AppResult<Boolean>
 

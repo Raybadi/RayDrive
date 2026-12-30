@@ -3,6 +3,7 @@ package com.drdisagree.teledrive.desktop.media
 import com.drdisagree.teledrive.core.documents.GrayPhoto
 import com.drdisagree.teledrive.core.documents.JpegPhoto
 import com.drdisagree.teledrive.core.documents.PhotoCodec
+import com.drdisagree.teledrive.core.media.RgbPhoto
 import java.io.File
 import kotlin.math.roundToInt
 import org.jetbrains.skia.Bitmap
@@ -39,7 +40,10 @@ class DesktopPhotoCodec : PhotoCodec {
         }
     }
 
-    override fun gray(file: File, maxSide: Int): GrayPhoto? {
+    override fun gray(file: File, maxSide: Int): GrayPhoto? =
+        rgb(file, maxSide)?.let { GrayPhoto.of(it.width, it.height, it.pixels) }
+
+    override fun rgb(file: File, maxSide: Int): RgbPhoto? {
         val image = runCatching { Image.makeFromEncoded(file.readBytes()) }.getOrNull() ?: return null
         image.use {
             val scale = minOf(1f, maxSide.toFloat() / maxOf(image.width, image.height))
@@ -58,7 +62,7 @@ class DesktopPhotoCodec : PhotoCodec {
                         true
                     )
                 }
-                GrayPhoto.of(width, height, IntArray(width * height) { bitmap.getColor(it % width, it / width) })
+                RgbPhoto(width, height, IntArray(width * height) { bitmap.getColor(it % width, it / width) })
             }
         }
     }

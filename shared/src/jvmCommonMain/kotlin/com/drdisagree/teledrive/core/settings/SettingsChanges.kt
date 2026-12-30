@@ -5,6 +5,7 @@ import com.drdisagree.teledrive.core.power.PowerMonitor
 import com.drdisagree.teledrive.core.transfer.BackupGate
 import com.drdisagree.teledrive.core.transfer.MaintenanceScheduler
 import com.drdisagree.teledrive.core.transfer.TransferScheduler
+import com.drdisagree.teledrive.core.transfer.minuteOfDay
 import com.drdisagree.teledrive.domain.model.UserPreferences
 import com.drdisagree.teledrive.domain.repository.BackupRepository
 import com.drdisagree.teledrive.domain.repository.CacheRepository
@@ -34,12 +35,13 @@ class SettingsChanges(
         if (current.allowMeteredTransfers != previous.allowMeteredTransfers) {
             transferScheduler.rekick(current.allowMeteredTransfers)
         } else if (current.backupChargingOnly != previous.backupChargingOnly ||
-            current.backupWifiOnly != previous.backupWifiOnly
+            current.backupWifiOnly != previous.backupWifiOnly || current.hoursKey() != previous.hoursKey()
         ) {
             val hold = BackupGate.hold(
                 current,
                 networkMonitor.currentStatus(),
-                powerMonitor.isCharging()
+                powerMonitor.isCharging(),
+                minuteOfDay()
             )
             if (hold != null) transferRepository.requeueRunningBackups()
             transferScheduler.kick(current.allowMeteredTransfers)
@@ -53,9 +55,15 @@ class SettingsChanges(
         if (current.recognizePhotos != previous.recognizePhotos) {
             maintenanceScheduler.schedulePhotoLabels(current.recognizePhotos)
         }
+        if (current.groupFaces != previous.groupFaces) {
+            maintenanceScheduler.schedulePeople(current.groupFaces)
+        }
         backupRepository.syncActiveSessionWithSelection()
         if (current.scheduleKey() != previous.scheduleKey()) reschedule()
     }
+
+    private fun UserPreferences.hoursKey() =
+        if (freeHoursEnabled && backupInFreeHours) freeHoursStart to freeHoursEnd else null
 
     private fun UserPreferences.scheduleKey() = listOf(
         autoBackupEnabled,

@@ -6,13 +6,16 @@ import androidx.compose.material.icons.filled.AddLink
 import androidx.compose.material.icons.filled.AutoFixHigh
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.CleaningServices
+import androidx.compose.material.icons.filled.Contacts
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Face
 import androidx.compose.material.icons.filled.FolderSpecial
 import androidx.compose.material.icons.filled.HealthAndSafety
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -20,12 +23,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.drdisagree.teledrive.domain.repository.SmartFolderRepository
 import com.drdisagree.teledrive.presentation.navigation.Route
+import com.drdisagree.teledrive.presentation.phone.PhoneBackupDialog
+import com.drdisagree.teledrive.presentation.platform.LocalPhoneDataAccess
+import com.drdisagree.teledrive.presentation.platform.LocalPlatformCapabilities
 import com.drdisagree.teledrive.presentation.settings.SettingsClickRow
 import com.drdisagree.teledrive.presentation.settings.SettingsGroup
 import com.drdisagree.teledrive.presentation.settings.SettingsSectionTitle
@@ -42,6 +51,10 @@ import com.drdisagree.teledrive.resources.link_subtitle
 import com.drdisagree.teledrive.resources.link_title
 import com.drdisagree.teledrive.resources.map_subtitle
 import com.drdisagree.teledrive.resources.map_title
+import com.drdisagree.teledrive.resources.people_subtitle
+import com.drdisagree.teledrive.resources.people_title
+import com.drdisagree.teledrive.resources.phone_subtitle
+import com.drdisagree.teledrive.resources.phone_title
 import com.drdisagree.teledrive.resources.reminders_subtitle
 import com.drdisagree.teledrive.resources.reminders_title
 import com.drdisagree.teledrive.resources.report_subtitle
@@ -51,6 +64,8 @@ import com.drdisagree.teledrive.resources.rules_title
 import com.drdisagree.teledrive.resources.smart_folder_delete
 import com.drdisagree.teledrive.resources.smart_folders
 import com.drdisagree.teledrive.resources.smart_folders_empty
+import com.drdisagree.teledrive.resources.sync_subtitle
+import com.drdisagree.teledrive.resources.sync_title
 import com.drdisagree.teledrive.resources.wifi_receive
 import com.drdisagree.teledrive.resources.wifi_receive_subtitle
 import kotlinx.coroutines.launch
@@ -62,7 +77,27 @@ internal fun AutomationSection(smartFolders: SmartFolderRepository = koinInject(
     val tools = LocalFileTools.current
     val scope = rememberCoroutineScope()
     val folders by smartFolders.observeSmartFolders().collectAsStateWithLifecycle(emptyList())
+    val phoneAccess = LocalPhoneDataAccess.current
+    var phoneOpen by remember { mutableStateOf(false) }
+    if (phoneOpen && phoneAccess != null) PhoneBackupDialog(phoneAccess, onDismiss = { phoneOpen = false })
+    val syncs = LocalPlatformCapabilities.current.supportsFolderSync
     SettingsGroup {
+        add(visible = phoneAccess != null) {
+            SettingsClickRow(
+                icon = Icons.Filled.Contacts,
+                title = stringResource(Res.string.phone_title),
+                subtitle = stringResource(Res.string.phone_subtitle),
+                onClick = { phoneOpen = true }
+            )
+        }
+        add(visible = syncs) {
+            SettingsClickRow(
+                icon = Icons.Filled.Sync,
+                title = stringResource(Res.string.sync_title),
+                subtitle = stringResource(Res.string.sync_subtitle),
+                onClick = { tools.go(Route.FolderSync) }
+            )
+        }
         add {
             SettingsClickRow(
                 icon = Icons.Filled.AutoFixHigh,
@@ -93,6 +128,14 @@ internal fun AutomationSection(smartFolders: SmartFolderRepository = koinInject(
                 title = stringResource(Res.string.check_title),
                 subtitle = stringResource(Res.string.check_subtitle),
                 onClick = { tools.go(Route.BackupCheck) }
+            )
+        }
+        add {
+            SettingsClickRow(
+                icon = Icons.Filled.Face,
+                title = stringResource(Res.string.people_title),
+                subtitle = stringResource(Res.string.people_subtitle),
+                onClick = { tools.go(Route.People) }
             )
         }
         add {

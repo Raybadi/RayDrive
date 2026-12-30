@@ -6,6 +6,7 @@ import com.drdisagree.teledrive.core.ai.AiActionKind
 import com.drdisagree.teledrive.core.ai.AiException
 import com.drdisagree.teledrive.core.ai.tools.AutomationTools
 import com.drdisagree.teledrive.domain.model.AiProvider
+import com.drdisagree.teledrive.domain.model.AssistantTask
 import com.drdisagree.teledrive.domain.model.CloudProvider
 import com.drdisagree.teledrive.presentation.cloud.titleRes
 import com.drdisagree.teledrive.resources.Res
@@ -15,11 +16,15 @@ import com.drdisagree.teledrive.resources.ai_act_browse
 import com.drdisagree.teledrive.resources.ai_act_check_app
 import com.drdisagree.teledrive.resources.ai_act_check_backup
 import com.drdisagree.teledrive.resources.ai_act_check_storage
+import com.drdisagree.teledrive.resources.ai_act_checklist
 import com.drdisagree.teledrive.resources.ai_act_cloud_copy
+import com.drdisagree.teledrive.resources.ai_act_collage
+import com.drdisagree.teledrive.resources.ai_act_comment
 import com.drdisagree.teledrive.resources.ai_act_copy
 import com.drdisagree.teledrive.resources.ai_act_create_drive
 import com.drdisagree.teledrive.resources.ai_act_create_folder
 import com.drdisagree.teledrive.resources.ai_act_delete_forever
+import com.drdisagree.teledrive.resources.ai_act_document
 import com.drdisagree.teledrive.resources.ai_act_download
 import com.drdisagree.teledrive.resources.ai_act_empty_trash
 import com.drdisagree.teledrive.resources.ai_act_free_space
@@ -30,8 +35,11 @@ import com.drdisagree.teledrive.resources.ai_act_move
 import com.drdisagree.teledrive.resources.ai_act_open
 import com.drdisagree.teledrive.resources.ai_act_organize
 import com.drdisagree.teledrive.resources.ai_act_pdf
+import com.drdisagree.teledrive.resources.ai_act_people
+import com.drdisagree.teledrive.resources.ai_act_phone
 import com.drdisagree.teledrive.resources.ai_act_playlist
 import com.drdisagree.teledrive.resources.ai_act_read_text
+import com.drdisagree.teledrive.resources.ai_act_remember
 import com.drdisagree.teledrive.resources.ai_act_remember_text
 import com.drdisagree.teledrive.resources.ai_act_reminder
 import com.drdisagree.teledrive.resources.ai_act_rename
@@ -43,13 +51,17 @@ import com.drdisagree.teledrive.resources.ai_act_settings
 import com.drdisagree.teledrive.resources.ai_act_share_link
 import com.drdisagree.teledrive.resources.ai_act_smart_folder
 import com.drdisagree.teledrive.resources.ai_act_switch_drive
+import com.drdisagree.teledrive.resources.ai_act_sync
+import com.drdisagree.teledrive.resources.ai_act_table
 import com.drdisagree.teledrive.resources.ai_act_tag
+import com.drdisagree.teledrive.resources.ai_act_task
 import com.drdisagree.teledrive.resources.ai_act_temporary
 import com.drdisagree.teledrive.resources.ai_act_transfers
 import com.drdisagree.teledrive.resources.ai_act_trash
 import com.drdisagree.teledrive.resources.ai_act_undo
 import com.drdisagree.teledrive.resources.ai_act_unpack
 import com.drdisagree.teledrive.resources.ai_act_unshare
+import com.drdisagree.teledrive.resources.ai_act_video
 import com.drdisagree.teledrive.resources.ai_act_view_photos
 import com.drdisagree.teledrive.resources.ai_act_write_note
 import com.drdisagree.teledrive.resources.ai_after_days
@@ -82,7 +94,13 @@ import com.drdisagree.teledrive.resources.ai_provider_openrouter
 import com.drdisagree.teledrive.resources.ai_removed
 import com.drdisagree.teledrive.resources.ai_setup_needed
 import com.drdisagree.teledrive.resources.ai_target_root
+import com.drdisagree.teledrive.resources.autotasks_every_day
+import com.drdisagree.teledrive.resources.autotasks_weekdays
 import com.drdisagree.teledrive.resources.temporary_keep
+import java.time.DayOfWeek
+import java.time.format.TextStyle
+import java.util.Locale
+import kotlinx.coroutines.flow.mapNotNull
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -155,6 +173,17 @@ internal val AiActionKind.titleRes: StringResource
         AiActionKind.PDF -> Res.string.ai_act_pdf
         AiActionKind.OPEN -> Res.string.ai_act_open
         AiActionKind.UNDO -> Res.string.ai_act_undo
+        AiActionKind.TABLE -> Res.string.ai_act_table
+        AiActionKind.DOCUMENT -> Res.string.ai_act_document
+        AiActionKind.CHECKLIST -> Res.string.ai_act_checklist
+        AiActionKind.VIDEO -> Res.string.ai_act_video
+        AiActionKind.COLLAGE -> Res.string.ai_act_collage
+        AiActionKind.REMEMBER -> Res.string.ai_act_remember
+        AiActionKind.TASK -> Res.string.ai_act_task
+        AiActionKind.PEOPLE -> Res.string.ai_act_people
+        AiActionKind.COMMENT -> Res.string.ai_act_comment
+        AiActionKind.PHONE -> Res.string.ai_act_phone
+        AiActionKind.SYNC -> Res.string.ai_act_sync
     }
 
 /** Deleting, or handing something to others. */
@@ -202,7 +231,8 @@ internal fun AiAction.targetLabel(): String? {
         }
 
         AiActionKind.BACK_UP, AiActionKind.TRANSFERS -> Words[raw]?.let { stringResource(it) }
-        AiActionKind.SMART_FOLDER, AiActionKind.RULE, AiActionKind.REMINDER ->
+        AiActionKind.TASK -> if (raw == AutomationTools.REMOVED) stringResource(Res.string.ai_removed) else whenLabel(raw)
+        AiActionKind.SMART_FOLDER, AiActionKind.RULE, AiActionKind.REMINDER, AiActionKind.REMEMBER ->
             if (raw == AutomationTools.REMOVED) stringResource(Res.string.ai_removed) else raw.ifEmpty { null }
 
         else -> if (raw == TOP) stringResource(Res.string.ai_target_root) else raw
@@ -219,3 +249,25 @@ internal val AiActionKind.goesSomewhere: Boolean
         AiActionKind.FROM_LINK,
         AiActionKind.SHARE_LINK
     )
+
+/** The tool writes "15@07:30" for Mondays and Fridays at half past seven. */
+@Composable
+private fun whenLabel(raw: String): String {
+    val days = raw.substringBefore('@').mapNotNull { it.digitToIntOrNull() }.toSet()
+    val (hour, minute) = raw.substringAfter('@').split(':').map { it.toIntOrNull() ?: 0 }
+    return taskTimeLabel(days, hour * 60 + minute)
+}
+
+@Composable
+internal fun taskTimeLabel(days: Set<Int>, minuteOfDay: Int): String {
+    val time = "%02d.%02d".format(minuteOfDay / 60, minuteOfDay % 60)
+    val which = when (days) {
+        AssistantTask.EVERY_DAY -> stringResource(Res.string.autotasks_every_day)
+        setOf(1, 2, 3, 4, 5) -> stringResource(Res.string.autotasks_weekdays)
+        else -> days.sorted().joinToString { dayLabel(it) }
+    }
+    return "$which · $time"
+}
+
+/** [day] counts from Monday 1 to Sunday 7. */
+internal fun dayLabel(day: Int): String = DayOfWeek.of(day).getDisplayName(TextStyle.SHORT, Locale.getDefault())

@@ -4,16 +4,21 @@ import com.drdisagree.teledrive.core.common.AppError
 import com.drdisagree.teledrive.core.common.AppResult
 import com.drdisagree.teledrive.core.common.SafeLog
 import com.drdisagree.teledrive.core.crypto.CredentialCipher
+import com.drdisagree.teledrive.core.network.SpeedGate
 import com.drdisagree.teledrive.core.proxy.ProxyProbe
 import com.drdisagree.teledrive.core.proxy.ProxyProbeResult
 import com.drdisagree.teledrive.core.telegram.TelegramClient
 import com.drdisagree.teledrive.core.telegram.TelegramException
 import com.drdisagree.teledrive.core.telegram.TelegramProxy
+import com.drdisagree.teledrive.core.transfer.FreeHours
+import com.drdisagree.teledrive.core.transfer.minuteOfDay
 import com.drdisagree.teledrive.data.local.dao.ProxyDao
 import com.drdisagree.teledrive.data.local.entity.ProxyEntity
 import com.drdisagree.teledrive.domain.model.ProxyServer
+import com.drdisagree.teledrive.domain.model.UserPreferences
 import com.drdisagree.teledrive.domain.repository.ProxyRepository
 import com.drdisagree.teledrive.domain.repository.SettingsRepository
+import kotlin.concurrent.Volatile
 import kotlin.io.encoding.Base64
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -33,7 +38,8 @@ class ProxyRepositoryImpl(
     private val settingsRepository: SettingsRepository,
     private val telegramClient: TelegramClient,
     private val proxyProbe: ProxyProbe,
-    private val credentialCipher: CredentialCipher
+    private val credentialCipher: CredentialCipher,
+    private val speedGate: SpeedGate
 ) : ProxyRepository {
 
     init {
@@ -133,7 +139,9 @@ class ProxyRepositoryImpl(
     }
 
     override suspend fun applyActive() {
-        runCatching { telegramClient.applyProxy(activeProxy()) }
+        val target = activeProxy()
+        appliedProxy = target
+        runCatching { telegramClient.applyProxy(target) }
             .onFailure { SafeLog.w(TAG, "Could not apply the proxy", it) }
     }
 
@@ -163,9 +171,18 @@ class ProxyRepositoryImpl(
 
     private suspend fun activeProxy(): TelegramProxy? {
         val prefs = settingsRepository.preferences.first()
-        if (!prefs.proxyEnabled) return null
+        if (!prefs.proxyEnabled) return limited(prefs)
         val entity = prefs.activeProxyId.takeIf { it.isNotBlank() }?.let { proxyDao.byId(it) }
         return entity?.toDomain(isActive = true)?.toTelegram()
+    }
+
+    private fun limited(prefs: UserPreferences): TelegramProxy? = runCatching {
+        val now = minuteOfDay()
+        speedGate.use(FreeHours.uploadLimit(prefs, now), FreeHours.downloadLimit(prefs, now))
+    }.onFailure { SafeLog.w(TAG, "The speed limit could not start", it) }.getOrNull()
+
+    override suspend fun applySpeedLimit() {
+        applyAndReport()
     }
 
     private suspend fun applyAndReport(): AppResult<Unit> = try {

@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.core.transfer
 
+import com.drdisagree.teledrive.core.search.PeopleWorker
 import com.drdisagree.teledrive.core.search.PhotoLabelWorker
 import com.drdisagree.teledrive.core.search.PhotoTextWorker
 import com.drdisagree.teledrive.domain.repository.BackupRepository
@@ -26,6 +27,7 @@ val transferModule = module {
     workerOf(::MediaWatchWorker)
     workerOf(::PhotoTextWorker)
     workerOf(::PhotoLabelWorker)
+    workerOf(::PeopleWorker)
     workerOf(::ScheduledBackupWorker)
     workerOf(::TransferQueueWorker)
     workerOf(::TrashCleanupWorker)

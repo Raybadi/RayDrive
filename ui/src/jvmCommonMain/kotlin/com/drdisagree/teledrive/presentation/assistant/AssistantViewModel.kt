@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.presentation.assistant
 
+import androidx.compose.material.icons.filled.Map
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -9,6 +10,7 @@ import com.drdisagree.teledrive.core.ai.AiAccountStore
 import com.drdisagree.teledrive.core.ai.AiAccounts
 import com.drdisagree.teledrive.core.ai.AiClients
 import com.drdisagree.teledrive.core.ai.AiException
+import com.drdisagree.teledrive.core.ai.AssistantHints
 import com.drdisagree.teledrive.core.ai.AssistantSession
 import com.drdisagree.teledrive.core.ai.AssistantState
 import com.drdisagree.teledrive.core.ai.ChatPhotos
@@ -50,8 +52,13 @@ class AssistantViewModel(
     private val settings: SettingsRepository,
     private val codec: PhotoCodec,
     private val photos: ChatPhotos,
-    private val notices: UserNotices
+    private val notices: UserNotices,
+    assistantHints: AssistantHints
 ) : ViewModel() {
+
+    /** What the drive could use some help with right now. */
+    val hints: StateFlow<List<AssistantHints.Hint>> = assistantHints.observe()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val state: StateFlow<AssistantState> = session.state
 
@@ -131,6 +138,8 @@ class AssistantViewModel(
     fun deleteChat(id: String) = session.deleteChat(id)
 
     fun undo(stepId: Long) = session.undo(stepId)
+
+    fun answerHeld(stepId: Long, approved: Boolean) = session.answerHeld(stepId, approved)
 
     fun answer(approved: Boolean) = session.answerApproval(approved)
 

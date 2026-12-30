@@ -6,12 +6,13 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
+import java.util.concurrent.TimeUnit
 
 class WorkBackupResumeScheduler(
     private val context: Context
 ) : BackupResumeScheduler {
 
-    override fun resumeWhen(chargingOnly: Boolean, wifiOnly: Boolean) {
+    override fun resumeWhen(chargingOnly: Boolean, wifiOnly: Boolean, afterMinutes: Int) {
         val request = OneTimeWorkRequestBuilder<BackupResumeWorker>()
             .setConstraints(
                 Constraints.Builder()
@@ -21,6 +22,7 @@ class WorkBackupResumeScheduler(
                     )
                     .build()
             )
+            .setInitialDelay(afterMinutes.toLong(), TimeUnit.MINUTES)
             .build()
         WorkManager.getInstance(context).enqueueUniqueWork(
             BackupResumeWorker.UNIQUE_NAME,

@@ -19,6 +19,8 @@ import com.drdisagree.teledrive.core.telegram.TelegramException
 import com.drdisagree.teledrive.core.telegram.TelegramUploadEvent
 import com.drdisagree.teledrive.data.local.dao.AppDataDao
 import com.drdisagree.teledrive.data.local.entity.AssistantChatEntity
+import com.drdisagree.teledrive.data.local.entity.AssistantMemoryEntity
+import com.drdisagree.teledrive.data.local.entity.AssistantTaskEntity
 import com.drdisagree.teledrive.data.local.entity.FileRuleEntity
 import com.drdisagree.teledrive.data.local.entity.PlaylistEntity
 import com.drdisagree.teledrive.data.local.entity.PlaylistItemEntity
@@ -51,6 +53,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -58,6 +62,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 /**
@@ -163,7 +168,9 @@ class AppDataBackup(
             tags = dao.tags().map { AppDataFile.Tag(it.name, it.color, it.createdAt) },
             chats = if (!withChats) emptyList() else dao.chats().map {
                 AppDataFile.Chat(it.id, it.title, it.pinned, it.updatedAt, it.items)
-            }
+            },
+            tasks = dao.tasks().map { AppDataFile.Task(it.id, it.title, it.prompt, it.minuteOfDay, it.days, it.createdAt) },
+            memories = if (withChats) dao.memories().map { it.text } else emptyList()
         )
     }
 
@@ -223,6 +230,7 @@ class AppDataBackup(
 
     private suspend fun bringBack(chatId: Long, data: AppDataFile, withSettings: Boolean): AppDataRestored {
         fun List<Long>.added() = count { it >= 0 }
+        val known = dao.memories().map { it.text }.toSet()
         val restored = AppDataRestored(
             smartFolders = dao.addSmartFolders(data.smartFolders.map {
                 SmartFolderEntity(it.id, it.name, it.query, FileCategory.entries.firstOrNull { kind -> kind.name == it.category }, it.tag, it.createdAt)
@@ -237,7 +245,12 @@ class AppDataBackup(
             }).added(),
             playlists = dao.addPlaylists(data.playlists.map { PlaylistEntity(it.id, it.name, it.createdAt) }).added(),
             tags = dao.addTags(data.tags.map { TagEntity(it.name, it.color, it.createdAt) }).added(),
-            chats = dao.addChats(data.chats.map { AssistantChatEntity(it.id, it.title, it.pinned, it.updatedAt, it.items) }).added()
+            chats = dao.addChats(data.chats.map { AssistantChatEntity(it.id, it.title, it.pinned, it.updatedAt, it.items) }).added(),
+            // Switched off, or the old device and this one would both do them.
+            tasks = dao.addTasks(data.tasks.map {
+                AssistantTaskEntity(it.id, it.title, it.prompt, it.minuteOfDay, it.days, enabled = false, nextRunAt = now(), createdAt = it.createdAt)
+            }).added(),
+            memories = dao.addMemories((data.memories - known).map { AssistantMemoryEntity(text = it, createdAt = now()) }).added()
         )
         dao.addPlaylistItems(data.playlists.flatMap { list -> list.files.mapIndexed { at, id -> PlaylistItemEntity(list.id, id, at) } })
         changes.update { prefs ->

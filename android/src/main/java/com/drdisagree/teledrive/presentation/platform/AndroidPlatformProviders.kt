@@ -251,6 +251,7 @@ fun ProvidePlatformActions(content: @Composable () -> Unit) {
         LocalTvCaster provides tvCaster,
         LocalSoundRecorder provides rememberSoundRecorder(),
         LocalLanAccess provides rememberLanAccess(),
+        LocalPhoneDataAccess provides rememberPhoneDataAccess(),
         LocalFileSharer provides fileSharer,
         LocalImageClipboard provides imageClipboard,
         LocalDeleteConsentLauncher provides deleteConsentLauncher,

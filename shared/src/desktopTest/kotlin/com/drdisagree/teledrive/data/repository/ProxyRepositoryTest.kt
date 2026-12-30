@@ -2,6 +2,7 @@ package com.drdisagree.teledrive.data.repository
 
 import com.drdisagree.teledrive.core.crypto.CredentialCipher
 import com.drdisagree.teledrive.core.dispatchers.DefaultDispatcherProvider
+import com.drdisagree.teledrive.core.network.SpeedGate
 import com.drdisagree.teledrive.core.proxy.ProxyProbe
 import com.drdisagree.teledrive.core.telegram.TelegramCredentials
 import com.drdisagree.teledrive.core.telegram.TelegramProxyType
@@ -35,8 +36,7 @@ class ProxyRepositoryTest {
         settingsRepository = FakeSettingsRepository(),
         telegramClient = FakeTelegram(),
         proxyProbe = ProxyProbe(DefaultDispatcherProvider()),
-        credentialCipher = cipher
-    )
+        credentialCipher = cipher, SpeedGate())
 
     @Test
     fun `legacy plaintext credentials are sealed in place and still read back`() = runBlocking {

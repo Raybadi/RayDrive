@@ -84,6 +84,10 @@ class FileToolsViewModel(
         .map { all -> all.firstOrNull { it.isActive }?.role?.canWrite == false }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
+    val shared: StateFlow<Boolean> = channels.observeChannels()
+        .map { all -> all.firstOrNull { it.isActive }?.isShared == true }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
     /** Null until the accounts are read, so "connect one first" never flashes up. */
     val connectedClouds: StateFlow<List<CloudProvider>?> = combine(
         CloudProvider.entries.map { provider ->

@@ -34,6 +34,14 @@ class AndroidPhotoCodec : PhotoCodec {
         return JpegPhoto(bytes, flat.width, flat.height)
     }
 
+    override fun rgb(file: File, maxSide: Int): RgbPhoto? {
+        val photo = jpeg(file, maxSide) ?: return null
+        val bitmap = BitmapFactory.decodeByteArray(photo.bytes, 0, photo.bytes.size) ?: return null
+        val pixels = IntArray(bitmap.width * bitmap.height)
+        bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+        return RgbPhoto(bitmap.width, bitmap.height, pixels).also { bitmap.recycle() }
+    }
+
     override fun gray(file: File, maxSide: Int): GrayPhoto? {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(file.path, bounds)

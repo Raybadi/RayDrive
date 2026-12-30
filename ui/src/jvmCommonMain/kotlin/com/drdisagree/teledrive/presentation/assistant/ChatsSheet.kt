@@ -60,9 +60,11 @@ import com.drdisagree.teledrive.resources.ai_chats
 import com.drdisagree.teledrive.resources.ai_chats_none
 import com.drdisagree.teledrive.resources.ai_chats_note
 import com.drdisagree.teledrive.resources.ai_chats_search
+import com.drdisagree.teledrive.resources.autotasks_waiting
 import com.drdisagree.teledrive.resources.common_delete
 import com.drdisagree.teledrive.resources.common_more_options
 import com.drdisagree.teledrive.resources.common_rename
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** Every kept conversation, newest first below the pinned ones. */
@@ -198,6 +200,11 @@ private fun ChatRow(
                 Formatters.dateTime(chat.updatedAt) + " · " + stringResource(Res.string.ai_chat_messages, chat.messages),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            if (chat.held > 0) Text(
+                pluralStringResource(Res.plurals.autotasks_waiting, chat.held, chat.held),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.error
             )
         }
         Box {

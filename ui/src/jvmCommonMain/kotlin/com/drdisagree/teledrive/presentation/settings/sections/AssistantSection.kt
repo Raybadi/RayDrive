@@ -9,6 +9,9 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.ImageSearch
 import androidx.compose.material.icons.filled.Key
+import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.Psychology
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.Visibility
@@ -28,6 +31,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.drdisagree.teledrive.domain.model.AiProvider
 import com.drdisagree.teledrive.presentation.assistant.AiSetupDialog
 import com.drdisagree.teledrive.presentation.assistant.AiSetupViewModel
+import com.drdisagree.teledrive.presentation.assistant.MemoriesDialog
 import com.drdisagree.teledrive.presentation.assistant.titleRes
 import com.drdisagree.teledrive.presentation.components.ConfirmDialog
 import com.drdisagree.teledrive.presentation.platform.LocalPlatformCapabilities
@@ -53,12 +57,21 @@ import com.drdisagree.teledrive.resources.ai_settings_service
 import com.drdisagree.teledrive.resources.ai_settings_using
 import com.drdisagree.teledrive.resources.ai_short_answers
 import com.drdisagree.teledrive.resources.ai_short_answers_text
+import com.drdisagree.teledrive.resources.ai_title
+import com.drdisagree.teledrive.resources.autotasks_summary
+import com.drdisagree.teledrive.resources.autotasks_title
+import com.drdisagree.teledrive.resources.hints_setting
+import com.drdisagree.teledrive.resources.hints_setting_text
+import com.drdisagree.teledrive.resources.memory_count
+import com.drdisagree.teledrive.resources.memory_none
+import com.drdisagree.teledrive.resources.memory_title
 import com.drdisagree.teledrive.resources.settings_photo_labels
 import com.drdisagree.teledrive.resources.settings_photo_labels_text
 import com.drdisagree.teledrive.resources.settings_photo_text
 import com.drdisagree.teledrive.resources.settings_photo_text_text
 import com.drdisagree.teledrive.resources.settings_smart_search
 import com.drdisagree.teledrive.resources.settings_smart_search_text
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -66,6 +79,7 @@ import org.koin.compose.viewmodel.koinViewModel
 internal fun AssistantSection(
     state: SettingsUiState,
     viewModel: SettingsViewModel,
+    onOpenTasks: () -> Unit,
     setup: AiSetupViewModel = koinViewModel()
 ) {
     val accounts by setup.accounts.collectAsStateWithLifecycle()
@@ -102,6 +116,38 @@ internal fun AssistantSection(
                 ),
                 subtitle = if (accounts.all.isEmpty()) stringResource(Res.string.ai_settings_not_connected) else null,
                 onClick = { settingUp = true }
+            )
+        }
+    }
+    val memories by setup.memories.collectAsStateWithLifecycle()
+    var showingMemories by rememberSaveable { mutableStateOf(false) }
+    if (showingMemories) MemoriesDialog(memories, setup::rememberThis, setup::forget, onDismiss = { showingMemories = false })
+    SettingsSectionTitle(stringResource(Res.string.ai_title))
+    SettingsGroup {
+        add {
+            SettingsClickRow(
+                icon = Icons.Filled.Schedule,
+                title = stringResource(Res.string.autotasks_title),
+                subtitle = stringResource(Res.string.autotasks_summary),
+                onClick = onOpenTasks
+            )
+        }
+        add {
+            SettingsClickRow(
+                icon = Icons.Filled.Psychology,
+                title = stringResource(Res.string.memory_title),
+                subtitle = if (memories.isEmpty()) stringResource(Res.string.memory_none)
+                else pluralStringResource(Res.plurals.memory_count, memories.size, memories.size),
+                onClick = { showingMemories = true }
+            )
+        }
+        add {
+            SettingsSwitchRow(
+                icon = Icons.Filled.Lightbulb,
+                title = stringResource(Res.string.hints_setting),
+                subtitle = stringResource(Res.string.hints_setting_text),
+                checked = prefs.aiSuggestions,
+                onChange = { value -> viewModel.update { it.copy(aiSuggestions = value) } }
             )
         }
     }

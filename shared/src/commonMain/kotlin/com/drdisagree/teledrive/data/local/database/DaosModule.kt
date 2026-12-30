@@ -31,4 +31,8 @@ val daosModule = module {
     single { get<TeleDriveDatabase>().activityDao() }
     single { get<TeleDriveDatabase>().fileExpiryDao() }
     single { get<TeleDriveDatabase>().lockedFolderDao() }
+    single { get<TeleDriveDatabase>().syncPairDao() }
+    single { get<TeleDriveDatabase>().assistantTaskDao() }
+    single { get<TeleDriveDatabase>().assistantMemoryDao() }
+    single { get<TeleDriveDatabase>().faceDao() }
 }

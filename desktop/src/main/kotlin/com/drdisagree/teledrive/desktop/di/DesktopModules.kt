@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import com.drdisagree.teledrive.core.ai.TaskAlarm
 import com.drdisagree.teledrive.core.ai.aiModule
 import com.drdisagree.teledrive.core.automation.ReminderAlarm
 import com.drdisagree.teledrive.core.automation.automationModule
@@ -22,9 +23,11 @@ import com.drdisagree.teledrive.core.crypto.WrappedKeyRepository
 import com.drdisagree.teledrive.core.dispatchers.DefaultDispatcherProvider
 import com.drdisagree.teledrive.core.dispatchers.DispatcherProvider
 import com.drdisagree.teledrive.core.documents.PhotoCodec
+import com.drdisagree.teledrive.core.faces.PeopleRunner
 import com.drdisagree.teledrive.core.files.AppStoragePaths
 import com.drdisagree.teledrive.core.files.DeviceName
 import com.drdisagree.teledrive.core.files.DownloadWriter
+import com.drdisagree.teledrive.core.files.FileFetcher
 import com.drdisagree.teledrive.core.files.FileImporter
 import com.drdisagree.teledrive.core.files.LocalCopyDeleter
 import com.drdisagree.teledrive.core.files.PendingShare
@@ -44,7 +47,10 @@ import com.drdisagree.teledrive.core.proxy.ProxyProbe
 import com.drdisagree.teledrive.core.publish.PublishOutboxDrainer
 import com.drdisagree.teledrive.core.publish.PublishScheduler
 import com.drdisagree.teledrive.core.security.AppLockManager
+import com.drdisagree.teledrive.core.sync.FolderSync
+import com.drdisagree.teledrive.core.sync.SyncRunner
 import com.drdisagree.teledrive.core.telegram.DesktopTelegramClient
+import com.drdisagree.teledrive.core.telegram.DriveComments
 import com.drdisagree.teledrive.core.telegram.DriveSharing
 import com.drdisagree.teledrive.core.telegram.ReadOnlyDrives
 import com.drdisagree.teledrive.core.telegram.TdlibDatabaseKeyProvider
@@ -87,6 +93,7 @@ import com.drdisagree.teledrive.data.local.database.MIGRATION_31_32
 import com.drdisagree.teledrive.data.local.database.MIGRATION_32_33
 import com.drdisagree.teledrive.data.local.database.MIGRATION_33_34
 import com.drdisagree.teledrive.data.local.database.MIGRATION_34_35
+import com.drdisagree.teledrive.data.local.database.MIGRATION_35_36
 import com.drdisagree.teledrive.data.local.database.MIGRATION_3_4
 import com.drdisagree.teledrive.data.local.database.MIGRATION_4_5
 import com.drdisagree.teledrive.data.local.database.MIGRATION_5_6
@@ -101,6 +108,7 @@ import com.drdisagree.teledrive.data.repository.repositoryModule
 import com.drdisagree.teledrive.desktop.BuildInfo
 import com.drdisagree.teledrive.desktop.DesktopPlatformCapabilities
 import com.drdisagree.teledrive.desktop.automation.DesktopReminderAlarm
+import com.drdisagree.teledrive.desktop.automation.DesktopTaskAlarm
 import com.drdisagree.teledrive.desktop.cloud.DesktopCloudWorkScheduler
 import com.drdisagree.teledrive.desktop.crypto.DpapiCredentialCipher
 import com.drdisagree.teledrive.desktop.crypto.LocalKeyCredentialCipher
@@ -139,10 +147,12 @@ import com.drdisagree.teledrive.presentation.di.sharedUiModule
 import com.drdisagree.teledrive.presentation.platform.PlatformCapabilities
 import com.drdisagree.teledrive.presentation.platform.PowerSaveMonitor
 import com.drdisagree.teledrive.presentation.platform.StandardFolderPaths
+import com.drdisagree.teledrive.presentation.sync.FolderSyncViewModel
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import okio.Path.Companion.toOkioPath
 import org.koin.core.module.dsl.singleOf
+import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
 
@@ -207,16 +217,28 @@ val desktopModule = module {
         DesktopCloudWorkScheduler(lazy { get<CloudSyncEngine>() }, get())
     }
     singleOf(::DesktopReminderAlarm) bind ReminderAlarm::class
+    singleOf(::DesktopTaskAlarm) bind TaskAlarm::class
     singleOf(::DesktopPhotoCodec) bind PhotoCodec::class
     singleOf(::DesktopSoundRecorder)
     single { DeviceName { System.getProperty("os.name").orEmpty() } }
     singleOf(::DesktopFolderWatcher)
+    single {
+        val fetcher = get<FileFetcher>()
+        FolderSync(
+            get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
+            fetch = { file, use -> fetcher.withFile(file) { use(it) } != null }
+        )
+    }
+    viewModelOf(::FolderSyncViewModel)
+    singleOf(::PeopleRunner)
+    single { SyncRunner(get(), get(), get(), get(), get()) { get<DesktopFolderWatcher>().changes(it, removals = true) } }
     singleOf(::DesktopAutoStart)
     singleOf(::DesktopBackgroundPolicy)
     singleOf(::DesktopLocalDataWiper) bind LocalDataWiper::class
     singleOf(::DesktopPublishScheduler) bind PublishScheduler::class
     single { DesktopTelegramClient(get(), get(), get(), BuildInfo.VERSION) }
     single<TelegramClient> { ReadOnlyDrives(get<DesktopTelegramClient>(), get()) }
+    single<DriveComments> { get<DesktopTelegramClient>().comments }
     single<DriveSharing> { get<DesktopTelegramClient>().sharing }
     single<DataStore<Preferences>> {
         val storagePaths = get<AppStoragePaths>()
@@ -265,7 +287,8 @@ val desktopModule = module {
                 MIGRATION_31_32,
                 MIGRATION_32_33,
                 MIGRATION_33_34,
-                MIGRATION_34_35
+                MIGRATION_34_35,
+                MIGRATION_35_36
             )
             .setDriver(BundledSQLiteDriver())
             .setQueryCoroutineContext(Dispatchers.IO)

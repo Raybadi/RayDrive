@@ -25,10 +25,12 @@ import coil3.compose.setSingletonImageLoaderFactory
 import coil3.key.Keyer
 import coil3.request.Options
 import coil3.request.crossfade
+import com.drdisagree.teledrive.core.ai.AssistantTasks
 import com.drdisagree.teledrive.core.automation.Reminders
 import com.drdisagree.teledrive.core.automation.RuleRunner
 import com.drdisagree.teledrive.core.automation.TemporaryFiles
 import com.drdisagree.teledrive.core.cloud.CloudWorkScheduler
+import com.drdisagree.teledrive.core.faces.PeopleRunner
 import com.drdisagree.teledrive.core.files.AppStoragePaths
 import com.drdisagree.teledrive.core.files.PendingShare
 import com.drdisagree.teledrive.core.logging.DebugLogController
@@ -37,11 +39,14 @@ import com.drdisagree.teledrive.core.media.ThumbnailModel
 import com.drdisagree.teledrive.core.media.ThumbnailStore
 import com.drdisagree.teledrive.core.media.thumbnailCacheKey
 import com.drdisagree.teledrive.core.publish.PublishScheduler
+import com.drdisagree.teledrive.core.sync.SyncRunner
 import com.drdisagree.teledrive.core.transfer.MaintenanceScheduler
+import com.drdisagree.teledrive.core.transfer.TransferPace
 import com.drdisagree.teledrive.core.update.UpdateNotices
 import com.drdisagree.teledrive.data.repository.AppDataBackup
 import com.drdisagree.teledrive.data.repository.FolderOwnershipRepair
 import com.drdisagree.teledrive.desktop.automation.DesktopReminderAlarm
+import com.drdisagree.teledrive.desktop.automation.DesktopTaskAlarm
 import com.drdisagree.teledrive.desktop.di.desktopModule
 import com.drdisagree.teledrive.desktop.resources.Res as DesktopRes
 import com.drdisagree.teledrive.desktop.resources.app_already_running
@@ -143,7 +148,16 @@ fun main(args: Array<String>) {
     }
     getKoin().get<RuleRunner>().start(backgroundScope)
     getKoin().get<TemporaryFiles>().start(backgroundScope)
+    getKoin().get<TransferPace>().start(backgroundScope)
+    getKoin().get<SyncRunner>().start(backgroundScope)
+    getKoin().get<PeopleRunner>().start(backgroundScope)
     getKoin().get<AppDataBackup>().start(backgroundScope)
+    backgroundScope.launch {
+        val tasks = getKoin().get<AssistantTasks>()
+        tasks.plan()
+        // On its own, for a running task sets a new alarm and must not be ended by it.
+        getKoin().get<DesktopTaskAlarm>().run { backgroundScope.launch { tasks.runDue() }.join() }
+    }
     val autoStart = getKoin().get<DesktopAutoStart>()
     settingsRepository.preferences
         .map { it.onboardingComplete && it.autoBackupEnabled && it.startWithComputer }
@@ -180,6 +194,14 @@ fun main(args: Array<String>) {
                             )
                         )
                     )
+                }
+            }
+        }
+        LaunchedEffect(Unit) {
+            getKoin().get<AssistantTasks>().results.collect { result ->
+                if (!windowVisible) {
+                    val text = result.outcome.answer?.lineSequence()?.first().orEmpty()
+                    trayState.sendNotification(Notification(result.task.title, text))
                 }
             }
         }

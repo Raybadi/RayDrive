@@ -1,13 +1,16 @@
 package com.drdisagree.teledrive.presentation.tools
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Comment
 import androidx.compose.material.icons.automirrored.filled.DriveFileMove
 import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.BorderColor
 import androidx.compose.material.icons.filled.BrandingWatermark
 import androidx.compose.material.icons.filled.Cast
 import androidx.compose.material.icons.filled.ContentCut
+import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Draw
 import androidx.compose.material.icons.filled.DriveFileRenameOutline
 import androidx.compose.material.icons.filled.Edit
@@ -16,9 +19,11 @@ import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Handyman
 import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.NotificationAdd
 import androidx.compose.material.icons.filled.Password
 import androidx.compose.material.icons.filled.PictureAsPdf
+import androidx.compose.material.icons.filled.Slideshow
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.runtime.Composable
@@ -26,16 +31,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import com.drdisagree.teledrive.core.ai.Transcriber
 import com.drdisagree.teledrive.core.files.MimeTypes
+import com.drdisagree.teledrive.core.media.VideoCutter
 import com.drdisagree.teledrive.domain.model.DriveFile
 import com.drdisagree.teledrive.domain.model.FileCategory
 import com.drdisagree.teledrive.presentation.components.MenuAction
 import com.drdisagree.teledrive.presentation.navigation.Route
+import com.drdisagree.teledrive.presentation.photoedit.MAX_COLLAGE
 import com.drdisagree.teledrive.presentation.platform.LocalTvCaster
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.ai_open
 import com.drdisagree.teledrive.resources.album_menu
+import com.drdisagree.teledrive.resources.collage_title
+import com.drdisagree.teledrive.resources.comments_title
 import com.drdisagree.teledrive.resources.copy_drive_title
+import com.drdisagree.teledrive.resources.cut_sound_title
+import com.drdisagree.teledrive.resources.cut_title
 import com.drdisagree.teledrive.resources.edit_photo
+import com.drdisagree.teledrive.resources.mark_title
 import com.drdisagree.teledrive.resources.pdf_arrange
 import com.drdisagree.teledrive.resources.pdf_from_photos
 import com.drdisagree.teledrive.resources.pdf_merge
@@ -45,6 +57,7 @@ import com.drdisagree.teledrive.resources.recording_summary
 import com.drdisagree.teledrive.resources.reminder_set
 import com.drdisagree.teledrive.resources.share_link
 import com.drdisagree.teledrive.resources.sign_title
+import com.drdisagree.teledrive.resources.slideshow_title
 import com.drdisagree.teledrive.resources.tags_title
 import com.drdisagree.teledrive.resources.temporary_title
 import com.drdisagree.teledrive.resources.tool_add_playlist
@@ -130,8 +143,21 @@ internal fun specialActions(ids: List<String>, onUsed: () -> Unit): List<MenuAct
         if (photos) {
             add(MenuAction(stringResource(Res.string.pdf_from_photos), Icons.Filled.PictureAsPdf) { open(FileToolRequest.PhotosToPdf(ids)) })
         }
+        if (photos && ids.size in 2..MAX_COLLAGE) {
+            add(MenuAction(stringResource(Res.string.collage_title), Icons.Filled.Dashboard) { open(FileToolRequest.Collage(ids)) })
+        }
+        if (photos) {
+            add(MenuAction(stringResource(Res.string.slideshow_title), Icons.Filled.Slideshow) {
+                go(Route.Slideshow(ids.take(MAX_SLIDES), ids.singleOrNull()))
+            })
+        }
+        if (sole != null && VideoCutter.canCut(sole)) {
+            add(MenuAction(stringResource(Res.string.cut_title), Icons.Filled.ContentCut) { open(FileToolRequest.CutVideo(sole.id, soundOnly = false)) })
+            add(MenuAction(stringResource(Res.string.cut_sound_title), Icons.Filled.MusicNote) { open(FileToolRequest.CutVideo(sole.id, soundOnly = true)) })
+        }
         if (pdfs && sole != null) {
             add(MenuAction(stringResource(Res.string.pdf_arrange), Icons.Filled.ContentCut) { open(FileToolRequest.ArrangePdf(sole.id)) })
+            add(MenuAction(stringResource(Res.string.mark_title), Icons.Filled.BorderColor) { go(Route.MarkPdf(sole.id)) })
             add(MenuAction(stringResource(Res.string.sign_title), Icons.Filled.Draw) { go(Route.SignPdf(sole.id)) })
             add(MenuAction(stringResource(Res.string.pdf_password_menu), Icons.Filled.Password) { open(FileToolRequest.ProtectPdf(sole.id)) })
         }
@@ -144,6 +170,9 @@ internal fun specialActions(ids: List<String>, onUsed: () -> Unit): List<MenuAct
         if (pdfs && sole == null) {
             add(MenuAction(stringResource(Res.string.pdf_merge), Icons.Filled.PictureAsPdf) { open(FileToolRequest.MergePdfs(ids)) })
         }
+        if (sole != null && tools.shared) {
+            add(MenuAction(stringResource(Res.string.comments_title), Icons.AutoMirrored.Filled.Comment) { open(FileToolRequest.Comments(sole.id)) })
+        }
         add(MenuAction(stringResource(Res.string.wifi_send), Icons.Filled.Wifi) { open(FileToolRequest.WifiShare(ids, files.first().folderId)) })
         add(MenuAction(stringResource(Res.string.temporary_title), Icons.Filled.Timer) { open(FileToolRequest.MakeTemporary(ids)) })
         add(MenuAction(stringResource(Res.string.album_menu), Icons.Filled.Group) { open(FileToolRequest.ShareAlbum(ids)) })
@@ -155,4 +184,5 @@ internal fun specialActions(ids: List<String>, onUsed: () -> Unit): List<MenuAct
 }
 
 private val ON_TV = setOf(FileCategory.IMAGE, FileCategory.VIDEO, FileCategory.AUDIO)
+private const val MAX_SLIDES = 500
 private val NOT_EDITABLE = setOf("svg", "gif")

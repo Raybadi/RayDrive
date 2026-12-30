@@ -8,6 +8,7 @@ import com.drdisagree.teledrive.core.power.PowerMonitor
 import com.drdisagree.teledrive.data.local.dao.FileDao
 import com.drdisagree.teledrive.data.local.dao.TransferDao
 import com.drdisagree.teledrive.data.local.entity.TransferEntity
+import com.drdisagree.teledrive.domain.model.BackupHold
 import com.drdisagree.teledrive.domain.model.BackupState
 import com.drdisagree.teledrive.domain.model.TransferState
 import com.drdisagree.teledrive.domain.model.TransferType
@@ -73,7 +74,7 @@ class TransferQueueDrainer(
                                 interrupted = true
                                 return@launch
                             }
-                            val hold = BackupGate.hold(prefs, status, powerMonitor.isCharging())
+                            val hold = BackupGate.hold(prefs, status, powerMonitor.isCharging(), minuteOfDay())
                             val next = claimNextQueued(includeBackups = hold == null)
                             if (next == null) {
                                 if (hold != null && transferDao.hasQueued(TransferType.BACKUP)) {
@@ -123,11 +124,19 @@ class TransferQueueDrainer(
     }
 
     private fun currentHold(prefs: UserPreferences) =
-        BackupGate.hold(prefs, networkMonitor.currentStatus(), powerMonitor.isCharging())
+        BackupGate.hold(prefs, networkMonitor.currentStatus(), powerMonitor.isCharging(), minuteOfDay())
 
     private suspend fun scheduleResume() {
         val prefs = settingsRepository.preferences.first()
-        backupResumeScheduler.resumeWhen(prefs.backupChargingOnly, prefs.backupWifiOnly)
+        backupResumeScheduler.resumeWhen(
+            prefs.backupChargingOnly,
+            prefs.backupWifiOnly,
+            afterMinutes = if (currentHold(prefs) == BackupHold.HOURS) {
+                FreeHours.minutesUntilStart(prefs, minuteOfDay())
+            } else {
+                0
+            }
+        )
     }
 
     private fun concurrencyOf(prefs: UserPreferences): Int =

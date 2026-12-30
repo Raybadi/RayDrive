@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -56,6 +57,8 @@ import com.drdisagree.teledrive.resources.ai_chats
 import com.drdisagree.teledrive.resources.ai_new_chat
 import com.drdisagree.teledrive.resources.ai_title
 import com.drdisagree.teledrive.resources.ai_you
+import com.drdisagree.teledrive.resources.autotasks_held
+import com.drdisagree.teledrive.resources.autotasks_title
 import com.drdisagree.teledrive.resources.common_back
 import com.drdisagree.teledrive.resources.common_more_options
 import com.drdisagree.teledrive.resources.settings_section_assistant_title
@@ -69,6 +72,7 @@ fun AssistantScreen(
     onBack: () -> Unit,
     onOpenFile: (String, PreviewSequence) -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenTasks: () -> Unit,
     viewModel: AssistantViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -76,6 +80,7 @@ fun AssistantScreen(
     val preferences by viewModel.preferences.collectAsStateWithLifecycle()
     val photo by viewModel.photo.collectAsStateWithLifecycle()
     val file by viewModel.file.collectAsStateWithLifecycle()
+    val hints by viewModel.hints.collectAsStateWithLifecycle()
     val favorites = preferences?.aiFavorites.orEmpty()
     val ready = services?.let { it.active != null }
     val imagePicker = LocalImagePicker.current
@@ -177,6 +182,10 @@ fun AssistantScreen(
                                     menu = false
                                     copy(state.items.asText(you))
                                 }.takeIf { state.items.isNotEmpty() },
+                                MenuAction(stringResource(Res.string.autotasks_title), Icons.Filled.Schedule) {
+                                    menu = false
+                                    onOpenTasks()
+                                },
                                 MenuAction(stringResource(Res.string.settings_section_assistant_title), Icons.Filled.Tune) {
                                     menu = false
                                     onOpenSettings()
@@ -212,6 +221,9 @@ fun AssistantScreen(
                 favorites = favorites,
                 onSetUp = { settingUp = true },
                 onAsk = ::send,
+                hints = hints,
+                onOpenTasks = onOpenTasks,
+                onOpenChat = viewModel::openChat,
                 onRemoveFavorite = viewModel::toggleFavorite,
                 contentPadding = padding
             )
@@ -247,10 +259,13 @@ fun AssistantScreen(
                                 onChangeModel = { if (ready == true) choosingModel = true else settingUp = true }
                             )
 
-                            is ChatItem.Step -> if (item.status == StepStatus.WAITING) {
-                                ApprovalCard(item.action, onAnswer = viewModel::answer)
-                            } else {
-                                StepRow(item, onUndo = { viewModel.undo(item.id) })
+                            is ChatItem.Step -> when (item.status) {
+                                StepStatus.WAITING -> ApprovalCard(item.action, onAnswer = viewModel::answer)
+                                StepStatus.HELD -> ApprovalCard(item.action, stringResource(Res.string.autotasks_held)) { yes ->
+                                    viewModel.answerHeld(item.id, yes)
+                                }
+
+                                else -> StepRow(item, onUndo = { viewModel.undo(item.id) })
                             }
                         }
                     }

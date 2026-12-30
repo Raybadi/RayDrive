@@ -74,6 +74,7 @@ import com.drdisagree.teledrive.resources.home_backup_never
 import com.drdisagree.teledrive.resources.home_backup_nothing_to_back_up
 import com.drdisagree.teledrive.resources.home_backup_paused
 import com.drdisagree.teledrive.resources.home_backup_waiting_charger
+import com.drdisagree.teledrive.resources.home_backup_waiting_hours
 import com.drdisagree.teledrive.resources.home_backup_waiting_wifi
 import com.drdisagree.teledrive.resources.home_choose_folders
 import com.drdisagree.teledrive.resources.home_failed_count
@@ -220,6 +221,7 @@ private fun BackupCardBody(
                                     when (state.backupHold) {
                                         BackupHold.CHARGER -> Res.string.home_backup_waiting_charger
                                         BackupHold.WIFI -> Res.string.home_backup_waiting_wifi
+                                        BackupHold.HOURS -> Res.string.home_backup_waiting_hours
                                         null -> Res.string.home_backing_up
                                     }
                                 )

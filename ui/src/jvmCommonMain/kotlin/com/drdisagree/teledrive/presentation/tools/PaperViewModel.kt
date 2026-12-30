@@ -8,6 +8,7 @@ import com.drdisagree.teledrive.core.common.AppResult
 import com.drdisagree.teledrive.core.common.SafeLog
 import com.drdisagree.teledrive.core.documents.Ink
 import com.drdisagree.teledrive.core.documents.PdfJobs
+import com.drdisagree.teledrive.core.documents.PdfMark
 import com.drdisagree.teledrive.core.documents.PdfTools
 import com.drdisagree.teledrive.core.documents.PhotoCodec
 import com.drdisagree.teledrive.core.files.FileFetcher
@@ -76,6 +77,8 @@ class PaperViewModel(
     fun unprotect(file: DriveFile, password: String, name: String) = make { pdfs.unprotect(file, password, name) }
 
     fun sign(file: DriveFile, ink: Ink, place: PdfTools.Place, name: String) = make { pdfs.sign(file, ink, place, name) }
+
+    fun mark(file: DriveFile, marks: List<PdfMark>, name: String) = make { pdfs.mark(file, marks, name) }
 
     /** [nameOf] adds what the copies are called to the name of the original. */
     fun watermark(fileIds: List<String>, text: String, place: WatermarkPlace, measurer: TextMeasurer, nameOf: (String) -> String) {

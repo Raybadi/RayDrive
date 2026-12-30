@@ -90,4 +90,6 @@
     <string name="voice_prompt">Tell Raybot what you need</string>
     <string name="notification_recording_title">Recording sound</string>
     <string name="notification_recording_text">RayDrive is using the microphone</string>
+    <string name="notification_task_held">Something waits for your yes</string>
+    <string name="notification_task_failed">It did not work this time</string>
 </resources>

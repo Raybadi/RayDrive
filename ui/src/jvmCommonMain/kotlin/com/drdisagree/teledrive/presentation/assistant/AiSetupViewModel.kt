@@ -7,8 +7,10 @@ import com.drdisagree.teledrive.core.ai.AiAccountStore
 import com.drdisagree.teledrive.core.ai.AiAccounts
 import com.drdisagree.teledrive.core.ai.AiClients
 import com.drdisagree.teledrive.core.ai.AiException
+import com.drdisagree.teledrive.core.ai.AssistantMemories
 import com.drdisagree.teledrive.core.search.PhotoLabels
 import com.drdisagree.teledrive.domain.model.AiProvider
+import com.drdisagree.teledrive.domain.model.AssistantMemory
 import com.drdisagree.teledrive.domain.repository.FileTextRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -24,6 +26,7 @@ import kotlinx.coroutines.withContext
 class AiSetupViewModel(
     private val store: AiAccountStore,
     private val clients: AiClients,
+    private val remembered: AssistantMemories,
     texts: FileTextRepository,
     labels: PhotoLabels
 ) : ViewModel() {
@@ -46,6 +49,17 @@ class AiSetupViewModel(
 
     val labelledPhotos: StateFlow<Int> = labels.observeCount()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+
+    val memories: StateFlow<List<AssistantMemory>> = remembered.observe()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    fun rememberThis(text: String) {
+        viewModelScope.launch { withContext(NonCancellable) { remembered.add(text) } }
+    }
+
+    fun forget(id: Long) {
+        viewModelScope.launch { withContext(NonCancellable) { remembered.remove(id) } }
+    }
 
     private var job: Job? = null
 

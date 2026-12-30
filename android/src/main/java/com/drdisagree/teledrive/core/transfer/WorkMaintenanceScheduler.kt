@@ -9,6 +9,7 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import com.drdisagree.teledrive.core.search.PeopleWorker
 import com.drdisagree.teledrive.core.search.PhotoLabelWorker
 import com.drdisagree.teledrive.core.search.PhotoTextWorker
 import com.drdisagree.teledrive.core.update.UpdateCheckWorker
@@ -44,6 +45,9 @@ class WorkMaintenanceScheduler(
 
     override fun schedulePhotoLabels(enabled: Boolean) =
         schedulePhotoWork<PhotoLabelWorker>(enabled, PhotoLabelWorker.UNIQUE_NAME, PhotoLabelWorker.UNIQUE_NAME_NOW)
+
+    override fun schedulePeople(enabled: Boolean) =
+        schedulePhotoWork<PeopleWorker>(enabled, PeopleWorker.UNIQUE_NAME, PeopleWorker.UNIQUE_NAME_NOW)
 
     private inline fun <reified W : ListenableWorker> schedulePhotoWork(enabled: Boolean, name: String, nameNow: String) {
         val workManager = WorkManager.getInstance(context)

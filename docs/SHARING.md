@@ -16,6 +16,15 @@ Yang perlu diketahui:
 - File terenkripsi tidak bisa dibuka anggota, karena kuncinya tetap milikmu.
 - Cadangan data aplikasi (pengaturan, obrolan Raybot) dihapus dari drive yang dibagikan dan tidak disimpan ke sana.
 
+## Komentar
+
+Di drive bersama, buka menu sebuah file lalu **Alat → Komentar**.
+
+- Hanya pemilik drive yang bisa menyalakannya, sekali untuk semua file. RayDrive lalu membuat satu grup Telegram pribadi untuk komentar, dan tautannya ditaruh di deskripsi channel.
+- Semua anggota bisa menulis, termasuk yang hanya boleh melihat file. Saat pertama kali membuka komentar, mereka otomatis masuk ke grup itu dan akan melihatnya di Telegram.
+- Isi komentar tidak dienkripsi oleh RayDrive, dan nama file ikut tertulis di pesannya.
+- Orang yang kamu keluarkan dari drive lewat RayDrive juga dikeluarkan dari grup komentar, dan tautan grupnya diganti.
+
 ## Album bersama
 
 Untuk membagikan beberapa file saja, pilih filenya lalu **Alat → Bagikan sebagai album**. File disalin ke drive baru, dan penerima hanya melihat album itu. File terenkripsi disalin tanpa enkripsi supaya bisa mereka buka.

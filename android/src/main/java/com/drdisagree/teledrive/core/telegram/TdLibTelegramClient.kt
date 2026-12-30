@@ -391,12 +391,16 @@ class TdLibTelegramClient(
 
     private val storageChatMutex = Mutex()
 
-    private val access = TdDriveSharing(object : TdDriveSharing.Sender {
+    private val sender = object : TdDriveSharing.Sender {
         override suspend fun <T : TdApi.Object> request(function: TdApi.Function<T>): T {
             awaitAuthorized()
             return send(function)
         }
-    })
+    }
+
+    private val talk = TdDriveComments(sender)
+    private val access = TdDriveSharing(sender, talk)
+    val comments: DriveComments get() = talk
 
     /** Who can reach the drives, kept apart because none of it touches files. */
     val sharing: DriveSharing get() = access

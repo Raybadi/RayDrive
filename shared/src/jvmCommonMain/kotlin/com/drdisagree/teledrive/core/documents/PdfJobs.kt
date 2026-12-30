@@ -4,6 +4,7 @@ import com.drdisagree.teledrive.core.common.AppResult
 import com.drdisagree.teledrive.core.files.FileFetcher
 import com.drdisagree.teledrive.core.files.GeneratedFiles
 import com.drdisagree.teledrive.domain.model.DriveFile
+import io.github.yuroyami.kitepdf.PdfDocument
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -55,6 +56,24 @@ class PdfJobs(
 
     suspend fun sign(file: DriveFile, ink: Ink, place: PdfTools.Place, name: String): AppResult<DriveFile> =
         fromOne(file, name) { source, target -> PdfTools.sign(source, ink, place, target) }
+
+    suspend fun mark(file: DriveFile, marks: List<PdfMark>, name: String): AppResult<DriveFile> =
+        fromOne(file, name) { source, target -> PdfTools.mark(source, marks, target) }
+
+    /** Colors every place where one of [texts] stands; returns null when none of them does. */
+    suspend fun highlight(file: DriveFile, texts: List<String>, rgb: Int, name: String): AppResult<DriveFile>? {
+        val marks = fetcher.withFile(file) { copy ->
+            withContext(Dispatchers.IO) {
+                PdfDocument.open(copy.readBytes()).use { document ->
+                    document.pages.flatMapIndexed { index, page ->
+                        val words = PdfTools.wordsOf(page)
+                        texts.flatMap { words.find(it) }.map { PdfMark.Highlight(index, it, rgb) }
+                    }
+                }
+            }
+        } ?: throw NotFetched()
+        return if (marks.isEmpty()) null else mark(file, marks, name)
+    }
 
     private suspend fun fromOne(file: DriveFile, name: String, make: (File, File) -> Unit): AppResult<DriveFile> =
         generated.save(pdfName(name), file.folderId) { target -> fetcher.withFile(file) { make(it, target) } ?: throw NotFetched() }

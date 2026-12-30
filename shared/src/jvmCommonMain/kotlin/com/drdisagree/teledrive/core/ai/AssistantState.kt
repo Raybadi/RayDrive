@@ -2,6 +2,7 @@ package com.drdisagree.teledrive.core.ai
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonObject
 
 data class AssistantState(
     /** Null while a new conversation has not started yet. */
@@ -18,7 +19,15 @@ data class AssistantState(
     val waiting: ChatItem.Step? get() = items.lastOrNull { it is ChatItem.Step && it.status == StepStatus.WAITING } as? ChatItem.Step
 }
 
-data class ChatSummary(val id: String, val title: String, val pinned: Boolean, val updatedAt: Long, val messages: Int)
+data class ChatSummary(
+    val id: String,
+    val title: String,
+    val pinned: Boolean,
+    val updatedAt: Long,
+    val messages: Int,
+    /** Steps of scheduled tasks that wait for a yes. */
+    val held: Int = 0
+)
 
 @Serializable
 sealed interface ChatItem {
@@ -32,7 +41,9 @@ sealed interface ChatItem {
         /** Name of the kept picture, see [ChatPhotos]. */
         val photo: String? = null,
         val fileId: String? = null,
-        val fileName: String? = null
+        val fileName: String? = null,
+        /** Asked by a scheduled task and not by the user just now. */
+        val scheduled: Boolean = false
     ) : ChatItem
 
     /** [by] is the model that wrote it. */
@@ -46,7 +57,9 @@ sealed interface ChatItem {
         override val id: Long,
         val action: AiAction,
         val status: StepStatus,
-        val canUndo: Boolean = false
+        val canUndo: Boolean = false,
+        /** What to do when the user agrees to a [StepStatus.HELD] step later, maybe after a restart. */
+        val held: HeldCall? = null
     ) : ChatItem
 
     @Serializable
@@ -59,4 +72,13 @@ sealed interface ChatItem {
 }
 
 @Serializable
-enum class StepStatus { RUNNING, WAITING, DONE, FAILED, DECLINED, UNDONE }
+enum class StepStatus {
+    RUNNING, WAITING, DONE, FAILED, DECLINED, UNDONE,
+
+    /** Put aside by a scheduled task until the user says yes or no. */
+    HELD
+}
+
+/** A tool call to be made later. [ids] says what its short names stood for. */
+@Serializable
+data class HeldCall(val name: String, val arguments: JsonObject, val ids: Map<String, String>)

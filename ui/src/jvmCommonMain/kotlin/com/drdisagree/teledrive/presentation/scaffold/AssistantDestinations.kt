@@ -1,5 +1,7 @@
 package com.drdisagree.teledrive.presentation.scaffold
 
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Slideshow
 import com.drdisagree.teledrive.core.ai.AiDestination
 import com.drdisagree.teledrive.domain.repository.FileRepository
 import com.drdisagree.teledrive.presentation.navigation.Route
@@ -14,6 +16,9 @@ internal suspend fun AiDestination.route(files: FileRepository): Route = when (t
     AiDestination.PhotoCleanup -> Route.PhotoCleanup
     AiDestination.MonthlyReport -> Route.MonthlyReport
     AiDestination.Activity -> Route.Activity
+    AiDestination.Tasks -> Route.AssistantTasks
+    AiDestination.People -> Route.People
+    is AiDestination.Slideshow -> Route.Slideshow(fileIds)
     AiDestination.Home -> Route.Home
     AiDestination.Gallery -> Route.Gallery
     AiDestination.Transfers -> Route.Transfers

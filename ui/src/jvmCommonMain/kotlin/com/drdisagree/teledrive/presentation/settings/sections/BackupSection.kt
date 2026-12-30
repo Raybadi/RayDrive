@@ -304,6 +304,7 @@ internal fun BackupSection(
             )
         }
     }
+    PaceGroup(prefs, viewModel::update)
     SettingsSectionTitle(stringResource(Res.string.settings_backup_folders_title))
 
     val backupFolders by viewModel.backupFolders.collectAsStateWithLifecycle()

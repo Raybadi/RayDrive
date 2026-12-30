@@ -23,7 +23,7 @@ Kamu bisa menyimpan beberapa layanan sekaligus. Ganti layanan atau model kapan s
 ## Mengobrol
 
 - Obrolan disimpan di perangkat ini, paling banyak 30. Yang disematkan tidak ikut terhapus. Saat keluar dari akun, semuanya dihapus dari perangkat.
-- Obrolan juga ikut dalam cadangan data aplikasi di channel Telegram-mu, tanpa fotonya, supaya kembali saat ganti perangkat. Matikan di **Pengaturan > Cadangan > Sertakan obrolan Raybot**. Kalau enkripsi drive menyala, cadangan itu juga terenkripsi.
+- Obrolan juga ikut dalam cadangan data aplikasi di channel Telegram-mu, tanpa fotonya, supaya kembali saat ganti perangkat. Matikan di **Pengaturan > Cadangan > Sertakan obrolan dan ingatan Raybot**. Kalau enkripsi drive menyala, cadangan itu juga terenkripsi.
 - Tekan bintang di bawah pertanyaanmu untuk menyimpannya sebagai favorit.
 - Tombol foto melampirkan gambar. Di Android ada tombol mikrofon yang memakai layar suara bawaan ponsel, jadi RayDrive tidak meminta izin mikrofon.
 - Untuk bertanya soal satu file, buka menu file itu, lalu **Alat > Tanya Raybot**.
@@ -41,19 +41,41 @@ Kamu bisa menyimpan beberapa layanan sekaligus. Ganti layanan atau model kapan s
 - **Mendengar rekaman:** menulis isi rekaman suara dan merangkumnya
 - **Bersih-bersih dan laporan:** foto mirip, buram, atau screenshot lama, dan laporan bulanan
 - **Menyimpan dari tautan:** mengunduh file dari tautan https yang kamu berikan
-- **Mengolah PDF:** gabung, ambil atau urutkan halaman, putar, dan foto jadi PDF
+- **Mengolah PDF:** gabung, ambil atau urutkan halaman, putar, foto jadi PDF, dan menstabilo kata yang kamu sebut
+- **Membuat file:** tabel Excel (misalnya rekap struk dengan totalnya), dokumen Word, daftar tugas, dan kolase
+- **Mengolah video:** memotong bagian tertentu atau mengambil suaranya
+- **Mencari orang:** "foto Ibu dan Dimas", kalau **Orang di foto** menyala dan orangnya sudah kamu beri nama
+- **Bekerja sama:** membaca dan menulis komentar di drive bersama. Menulis komentar selalu minta persetujuan
+- **Menyinkronkan:** sinkron folder di komputer, atau mencadangkan kontak dan kalender di HP
 - **Mengatur aplikasi:** cadangan, transfer, tema dan pengaturan lain, drive, daftar putar, Google Drive dan OneDrive, tautan berbagi
+
+## Tugas terjadwal
+
+Bilang saja "tiap Jumat jam 8 malam, rapikan folder Unduhan", atau buka menu titik tiga di layar Raybot lalu **Tugas terjadwal**. Di sana juga ada beberapa ide siap pakai.
+
+- Setiap kali jalan, tugas memakai kuota AI-mu seperti satu obrolan biasa. Karena itu tugas baru selalu minta persetujuan.
+- Hasilnya masuk ke obrolan tugas itu, dan kamu mendapat notifikasi.
+- Menghapus, membagikan, dan hal lain yang butuh izin tidak dikerjakan saat kamu tidak ada. Raybot menyisihkannya, lalu kamu tinggal menekan **Izinkan** atau **Jangan**. Kalau isi drive sudah berubah sejak itu, daftar terbarunya ditampilkan dulu.
+- Di Android, sistem bisa menunda tugas beberapa menit, atau lebih lama kalau hemat baterai aktif. Satu kali jalan paling lama sekitar 10 menit.
+- Di komputer, tugas hanya jalan selama RayDrive terbuka atau ada di baki sistem. Yang terlewat dikerjakan sekali saat aplikasi dibuka lagi.
+- Tanpa internet, Raybot mencoba lagi setengah jam kemudian.
+- Tugas yang dipulihkan di perangkat baru dalam keadaan mati, supaya tidak dikerjakan dua kali.
+
+## Yang diingat Raybot
+
+Bilang "ingat ya, struk disimpan di folder Keuangan", dan Raybot mengikutinya di semua obrolan. Lihat, tambah, atau hapus di **Pengaturan > Asisten AI > Yang diingat Raybot**, paling banyak 50 hal. Jangan menyimpan kata sandi di sana, karena isinya ikut terkirim ke layanan AI bersama setiap pertanyaan.
 
 ## Batas yang dijaga aplikasi
 
 - Menghapus, mengosongkan sampah, membuat tautan publik, mengunduh dari tautan, dan menghapus salinan di perangkat **selalu** meminta persetujuan. Daftar file di kartu persetujuan dibuat oleh aplikasi, bukan oleh AI.
+- Mengirim komentar dan menjadwalkan tugas baru juga selalu meminta persetujuan.
 - Memindah, mengganti nama, dan memberi tag langsung dilakukan dan bisa **diurungkan**. Matikan **Langsung mengubah tanpa bertanya** kalau mau ditanya dulu.
-- Isi dokumen, catatan, dan pratinjau foto baru dikirim setelah kamu setuju, kecuali **Membaca isi file** dinyalakan.
+- Isi dokumen, catatan, komentar, nama orang di foto, dan pratinjau foto baru dikirim setelah kamu setuju, kecuali **Membaca isi file** dinyalakan.
 - File tersembunyi tidak pernah dikirim.
 
 ## Yang dikirim ke layanan AI
 
-Permintaanmu, isi obrolan yang sedang dibuka, serta nama, folder, ukuran, tanggal, dan tag file yang cocok. Foto yang kamu lampirkan dan teks dokumen yang kamu izinkan dibaca juga dikirim. Selain itu, file aslinya tidak dikirim. Cara layanan menyimpan data itu mengikuti ketentuan layanan yang kamu pilih.
+Permintaanmu, isi obrolan yang sedang dibuka, hal-hal yang kamu minta untuk diingat, serta nama, folder, ukuran, tanggal, dan tag file yang cocok. Foto yang kamu lampirkan dan teks dokumen yang kamu izinkan dibaca juga dikirim. Selain itu, file aslinya tidak dikirim. Cara layanan menyimpan data itu mengikuti ketentuan layanan yang kamu pilih.
 
 ## Tanpa API key
 

@@ -79,6 +79,7 @@ fun SettingsSectionScreen(
     onOpenExclusions: () -> Unit,
     onOpenProxy: () -> Unit,
     onOpenCloudDrive: (CloudProvider) -> Unit,
+    onOpenTasks: () -> Unit,
     onLoggedOut: () -> Unit,
     viewModel: SettingsViewModel = koinViewModel()
 ) {
@@ -173,7 +174,7 @@ fun SettingsSectionScreen(
                         }
                     )
 
-                    SettingsSectionType.ASSISTANT -> AssistantSection(state, viewModel)
+                    SettingsSectionType.ASSISTANT -> AssistantSection(state, viewModel, onOpenTasks)
 
                     SettingsSectionType.AUTOMATION -> AutomationSection()
 

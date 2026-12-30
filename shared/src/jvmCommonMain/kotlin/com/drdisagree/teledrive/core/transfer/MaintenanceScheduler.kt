@@ -10,6 +10,9 @@ interface MaintenanceScheduler {
     /** Naming what photos show; only Android can. */
     fun schedulePhotoLabels(enabled: Boolean) = Unit
 
+    /** Looking for faces in photos. */
+    fun schedulePeople(enabled: Boolean) = Unit
+
     fun scheduleAll(
         backupEnabled: Boolean,
         backupIntervalHours: Int,

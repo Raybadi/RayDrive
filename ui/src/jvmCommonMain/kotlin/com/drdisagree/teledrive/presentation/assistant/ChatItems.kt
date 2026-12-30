@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Warning
@@ -94,6 +95,7 @@ import com.drdisagree.teledrive.resources.ai_target
 import com.drdisagree.teledrive.resources.ai_thinking
 import com.drdisagree.teledrive.resources.ai_undo
 import com.drdisagree.teledrive.resources.ai_undone
+import com.drdisagree.teledrive.resources.autotasks_title
 import java.io.File
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
@@ -139,6 +141,16 @@ internal fun QuestionBubble(item: ChatItem.Question, photo: File?, favorite: Boo
                         name, color = color, style = MaterialTheme.typography.labelMedium,
                         maxLines = 1, overflow = TextOverflow.MiddleEllipsis
                     )
+                }
+            }
+            if (item.scheduled) {
+                Row(
+                    Modifier.padding(start = 14.dp, top = 10.dp, end = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Filled.Schedule, contentDescription = null, tint = color, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(Res.string.autotasks_title), color = color, style = MaterialTheme.typography.labelMedium)
                 }
             }
             if (item.text.isNotEmpty()) {
@@ -267,7 +279,7 @@ internal fun StepRow(step: ChatItem.Step, onUndo: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         when (step.status) {
-            StepStatus.RUNNING, StepStatus.WAITING -> CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+            StepStatus.RUNNING, StepStatus.WAITING, StepStatus.HELD -> CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
             StepStatus.DONE -> Icon(
                 Icons.Filled.CheckCircle,
                 contentDescription = null,
@@ -316,7 +328,7 @@ internal fun StepRow(step: ChatItem.Step, onUndo: () -> Unit) {
 /** Shows exactly what will be touched, taken from the call itself and not from what the model says about it. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun ApprovalCard(action: AiAction, onAnswer: (Boolean) -> Unit) {
+internal fun ApprovalCard(action: AiAction, note: String? = null, onAnswer: (Boolean) -> Unit) {
     val serious = action.kind.serious
     val accent = if (serious) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
     Column(
@@ -335,6 +347,14 @@ internal fun ApprovalCard(action: AiAction, onAnswer: (Boolean) -> Unit) {
             )
             Spacer(Modifier.width(10.dp))
             Text(headline(action), style = MaterialTheme.typography.titleMedium)
+        }
+        note?.let {
+            Text(
+                it,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp)
+            )
         }
         Spacer(Modifier.height(8.dp))
         action.names.forEach { name ->

@@ -7,9 +7,10 @@ import com.drdisagree.teledrive.domain.model.UserPreferences
 /** Applies to backup transfers only; uploads and downloads the user starts are never held. */
 object BackupGate {
 
-    fun hold(prefs: UserPreferences, network: NetworkStatus, charging: Boolean): BackupHold? = when {
+    fun hold(prefs: UserPreferences, network: NetworkStatus, charging: Boolean, minuteOfDay: Int): BackupHold? = when {
         prefs.backupChargingOnly && !charging -> BackupHold.CHARGER
         prefs.backupWifiOnly && network != NetworkStatus.UNMETERED -> BackupHold.WIFI
+        prefs.freeHoursEnabled && prefs.backupInFreeHours && !FreeHours.isNow(prefs, minuteOfDay) -> BackupHold.HOURS
         else -> null
     }
 }

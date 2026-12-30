@@ -56,5 +56,16 @@ enum class AiActionKind {
     UNDO,
     ACTIVITY,
     TEMPORARY,
-    UNPACK
+    UNPACK,
+    TABLE,
+    DOCUMENT,
+    CHECKLIST,
+    VIDEO,
+    COLLAGE,
+    REMEMBER,
+    TASK,
+    PEOPLE,
+    COMMENT,
+    PHONE,
+    SYNC
 }

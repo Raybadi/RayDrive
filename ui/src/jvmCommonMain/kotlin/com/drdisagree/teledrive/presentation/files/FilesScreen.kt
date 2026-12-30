@@ -16,6 +16,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.DriveFileMove
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Archive
+import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
@@ -124,6 +125,7 @@ import com.drdisagree.teledrive.presentation.files.fab.FilesFabBinding
 import com.drdisagree.teledrive.presentation.files.fab.LocalFilesFab
 import com.drdisagree.teledrive.presentation.navigation.FabScaffoldInset
 import com.drdisagree.teledrive.presentation.navigation.LocalBottomBarInset
+import com.drdisagree.teledrive.presentation.navigation.Route
 import com.drdisagree.teledrive.presentation.platform.FileDropArea
 import com.drdisagree.teledrive.presentation.platform.LocalDeleteConsentLauncher
 import com.drdisagree.teledrive.presentation.platform.LocalDocumentScanner
@@ -208,6 +210,7 @@ import com.drdisagree.teledrive.resources.note_edit_action
 import com.drdisagree.teledrive.resources.note_new
 import com.drdisagree.teledrive.resources.preview_remove_favorites
 import com.drdisagree.teledrive.resources.preview_share_chooser_title
+import com.drdisagree.teledrive.resources.tasks_title
 import java.io.File
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
@@ -508,7 +511,11 @@ fun FilesScreen(
         MenuAction(
             label = stringResource(Res.string.note_new),
             icon = Icons.Filled.EditNote
-        ) { onNewNote(state.folderId) }
+        ) { onNewNote(state.folderId) },
+        MenuAction(
+            label = stringResource(Res.string.tasks_title),
+            icon = Icons.Filled.Checklist
+        ) { tools.go(Route.NoteEditor(folderId = state.folderId, checklist = true)) }
     )
 
     val gridState = rememberLazyGridState()
@@ -587,6 +594,7 @@ fun FilesScreen(
         fabBinding.onAddFiles = onPickUploads
         fabBinding.onAddFolder = onPickUploadFolder
         fabBinding.onNewNote = { onNewNote(state.folderId) }
+        fabBinding.onNewChecklist = { tools.go(Route.NoteEditor(folderId = state.folderId, checklist = true)) }
         fabBinding.onFromLink = { tools.open(FileToolRequest.FromLink(state.folderId)) }
         fabBinding.onRecord = recorder?.let { { tools.open(FileToolRequest.Record(state.folderId)) } }
         fabBinding.onScan = scanner?.let { { it.scan { scan -> tools.open(FileToolRequest.TidyScan(scan, state.folderId)) } } }

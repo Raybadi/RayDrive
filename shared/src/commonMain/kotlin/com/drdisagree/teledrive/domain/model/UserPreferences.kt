@@ -104,5 +104,25 @@ data class UserPreferences(
     /** A fresh install looks for a backup once. */
     val appDataOffered: Boolean = false,
     /** The last month whose report was opened, such as 2026-12. */
-    val reportSeen: String = ""
+    val reportSeen: String = "",
+
+    /** Kilobytes per second; 0 for as fast as it goes. */
+    val uploadLimitKb: Int = 0,
+    val downloadLimitKb: Int = 0,
+    /** Hours of the day in which nothing is slowed down, also across midnight. */
+    val freeHoursEnabled: Boolean = false,
+    val freeHoursStart: Int = 23,
+    val freeHoursEnd: Int = 5,
+    /** Keeps automatic backups waiting until the free hours. */
+    val backupInFreeHours: Boolean = false,
+
+    val groupFaces: Boolean = false,
+    /** How often contacts and calendar are saved; 0 for only by hand. */
+    val phoneBackupDays: Int = 0,
+    val phoneBackupContacts: Boolean = true,
+    val phoneBackupCalendar: Boolean = true,
+    val phoneBackupAt: Long = 0L,
+    val slideshowSeconds: Int = 5,
+    /** Ideas from the assistant that are worked out on the device. */
+    val aiSuggestions: Boolean = true
 )

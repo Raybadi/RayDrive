@@ -27,5 +27,8 @@ sealed interface FileToolRequest {
     data class Record(val folderId: String?) : FileToolRequest
     data class ProtectPdf(val fileId: String) : FileToolRequest
     data class Watermark(val fileIds: List<String>, val photos: Boolean) : FileToolRequest
+    data class CutVideo(val fileId: String, val soundOnly: Boolean) : FileToolRequest
+    data class Collage(val fileIds: List<String>) : FileToolRequest
+    data class Comments(val fileId: String) : FileToolRequest
     data class Unpack(val fileId: String) : FileToolRequest
 }

@@ -5,6 +5,8 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.drdisagree.teledrive.data.local.entity.AssistantChatEntity
+import com.drdisagree.teledrive.data.local.entity.AssistantMemoryEntity
+import com.drdisagree.teledrive.data.local.entity.AssistantTaskEntity
 import com.drdisagree.teledrive.data.local.entity.FileRuleEntity
 import com.drdisagree.teledrive.data.local.entity.PlaylistEntity
 import com.drdisagree.teledrive.data.local.entity.PlaylistItemEntity
@@ -40,6 +42,18 @@ interface AppDataDao {
 
     @Query("SELECT * FROM assistant_chats ORDER BY id")
     suspend fun chats(): List<AssistantChatEntity>
+
+    @Query("SELECT * FROM assistant_tasks ORDER BY id")
+    suspend fun tasks(): List<AssistantTaskEntity>
+
+    @Query("SELECT * FROM assistant_memories ORDER BY id")
+    suspend fun memories(): List<AssistantMemoryEntity>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun addTasks(rows: List<AssistantTaskEntity>): List<Long>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun addMemories(rows: List<AssistantMemoryEntity>): List<Long>
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun addSmartFolders(rows: List<SmartFolderEntity>): List<Long>

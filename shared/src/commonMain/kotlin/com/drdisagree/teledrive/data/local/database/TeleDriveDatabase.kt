@@ -6,12 +6,15 @@ import androidx.room.RoomDatabase
 import com.drdisagree.teledrive.data.local.dao.ActivityDao
 import com.drdisagree.teledrive.data.local.dao.AppDataDao
 import com.drdisagree.teledrive.data.local.dao.AssistantChatDao
+import com.drdisagree.teledrive.data.local.dao.AssistantMemoryDao
+import com.drdisagree.teledrive.data.local.dao.AssistantTaskDao
 import com.drdisagree.teledrive.data.local.dao.AutomationDao
 import com.drdisagree.teledrive.data.local.dao.BackupDao
 import com.drdisagree.teledrive.data.local.dao.CacheDao
 import com.drdisagree.teledrive.data.local.dao.CaptionOverrideDao
 import com.drdisagree.teledrive.data.local.dao.CloudDao
 import com.drdisagree.teledrive.data.local.dao.ExclusionDao
+import com.drdisagree.teledrive.data.local.dao.FaceDao
 import com.drdisagree.teledrive.data.local.dao.FileCheckDao
 import com.drdisagree.teledrive.data.local.dao.FileDao
 import com.drdisagree.teledrive.data.local.dao.FileExpiryDao
@@ -28,11 +31,14 @@ import com.drdisagree.teledrive.data.local.dao.PlaybackPositionDao
 import com.drdisagree.teledrive.data.local.dao.PlaylistDao
 import com.drdisagree.teledrive.data.local.dao.ProxyDao
 import com.drdisagree.teledrive.data.local.dao.StorageChannelDao
+import com.drdisagree.teledrive.data.local.dao.SyncPairDao
 import com.drdisagree.teledrive.data.local.dao.TagDao
 import com.drdisagree.teledrive.data.local.dao.ThumbnailDao
 import com.drdisagree.teledrive.data.local.dao.TransferDao
 import com.drdisagree.teledrive.data.local.entity.ActivityEntity
 import com.drdisagree.teledrive.data.local.entity.AssistantChatEntity
+import com.drdisagree.teledrive.data.local.entity.AssistantMemoryEntity
+import com.drdisagree.teledrive.data.local.entity.AssistantTaskEntity
 import com.drdisagree.teledrive.data.local.entity.BackupRecordEntity
 import com.drdisagree.teledrive.data.local.entity.BackupSessionEntity
 import com.drdisagree.teledrive.data.local.entity.CacheEntryEntity
@@ -40,6 +46,8 @@ import com.drdisagree.teledrive.data.local.entity.CaptionOverrideEntity
 import com.drdisagree.teledrive.data.local.entity.CloudJobEntity
 import com.drdisagree.teledrive.data.local.entity.CloudMirrorEntity
 import com.drdisagree.teledrive.data.local.entity.ExclusionEntity
+import com.drdisagree.teledrive.data.local.entity.FaceEntity
+import com.drdisagree.teledrive.data.local.entity.FaceScanEntity
 import com.drdisagree.teledrive.data.local.entity.FileCheckEntity
 import com.drdisagree.teledrive.data.local.entity.FileEntity
 import com.drdisagree.teledrive.data.local.entity.FileExpiryEntity
@@ -51,6 +59,7 @@ import com.drdisagree.teledrive.data.local.entity.FolderEntity
 import com.drdisagree.teledrive.data.local.entity.FolderTombstoneEntity
 import com.drdisagree.teledrive.data.local.entity.LockedFolderEntity
 import com.drdisagree.teledrive.data.local.entity.PendingDeleteEntity
+import com.drdisagree.teledrive.data.local.entity.PersonEntity
 import com.drdisagree.teledrive.data.local.entity.PhotoLabelEntity
 import com.drdisagree.teledrive.data.local.entity.PhotoLookEntity
 import com.drdisagree.teledrive.data.local.entity.PhotoPlaceEntity
@@ -62,6 +71,8 @@ import com.drdisagree.teledrive.data.local.entity.ReminderEntity
 import com.drdisagree.teledrive.data.local.entity.ShareLinkEntity
 import com.drdisagree.teledrive.data.local.entity.SmartFolderEntity
 import com.drdisagree.teledrive.data.local.entity.StorageChannelEntity
+import com.drdisagree.teledrive.data.local.entity.SyncItemEntity
+import com.drdisagree.teledrive.data.local.entity.SyncPairEntity
 import com.drdisagree.teledrive.data.local.entity.TagEntity
 import com.drdisagree.teledrive.data.local.entity.ThumbnailEntity
 import com.drdisagree.teledrive.data.local.entity.TransferEntity
@@ -101,9 +112,16 @@ import com.drdisagree.teledrive.data.local.entity.TransferEntity
         FileCheckEntity::class,
         ActivityEntity::class,
         FileExpiryEntity::class,
-        LockedFolderEntity::class
+        LockedFolderEntity::class,
+        SyncPairEntity::class,
+        SyncItemEntity::class,
+        AssistantTaskEntity::class,
+        AssistantMemoryEntity::class,
+        FaceScanEntity::class,
+        FaceEntity::class,
+        PersonEntity::class
     ],
-    version = 35,
+    version = 36,
     exportSchema = true
 )
 @ConstructedBy(TeleDriveDatabaseConstructor::class)
@@ -138,6 +156,10 @@ abstract class TeleDriveDatabase : RoomDatabase() {
     abstract fun activityDao(): ActivityDao
     abstract fun fileExpiryDao(): FileExpiryDao
     abstract fun lockedFolderDao(): LockedFolderDao
+    abstract fun syncPairDao(): SyncPairDao
+    abstract fun assistantTaskDao(): AssistantTaskDao
+    abstract fun assistantMemoryDao(): AssistantMemoryDao
+    abstract fun faceDao(): FaceDao
 
     companion object {
         const val NAME = "teledrive.db"

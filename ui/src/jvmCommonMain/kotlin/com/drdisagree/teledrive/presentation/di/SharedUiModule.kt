@@ -1,11 +1,13 @@
 package com.drdisagree.teledrive.presentation.di
 
+import com.drdisagree.teledrive.core.media.CollageMaker
 import com.drdisagree.teledrive.presentation.AppViewModel
 import com.drdisagree.teledrive.presentation.activity.ActivityViewModel
 import com.drdisagree.teledrive.presentation.analysis.StorageAnalysisViewModel
 import com.drdisagree.teledrive.presentation.applock.FolderPinViewModel
 import com.drdisagree.teledrive.presentation.assistant.AiSetupViewModel
 import com.drdisagree.teledrive.presentation.assistant.AssistantViewModel
+import com.drdisagree.teledrive.presentation.assistant.TasksViewModel
 import com.drdisagree.teledrive.presentation.automation.AutomationViewModel
 import com.drdisagree.teledrive.presentation.automation.BackupCheckViewModel
 import com.drdisagree.teledrive.presentation.channels.ChannelsViewModel
@@ -23,6 +25,9 @@ import com.drdisagree.teledrive.presentation.home.HomeViewModel
 import com.drdisagree.teledrive.presentation.map.PhotoMapViewModel
 import com.drdisagree.teledrive.presentation.note.NoteEditorViewModel
 import com.drdisagree.teledrive.presentation.onboarding.OnboardingViewModel
+import com.drdisagree.teledrive.presentation.people.PeopleViewModel
+import com.drdisagree.teledrive.presentation.people.PersonViewModel
+import com.drdisagree.teledrive.presentation.photoedit.DrawnCollage
 import com.drdisagree.teledrive.presentation.photoedit.PhotoEditorViewModel
 import com.drdisagree.teledrive.presentation.playlist.PlaylistViewModel
 import com.drdisagree.teledrive.presentation.playlist.PlaylistsViewModel
@@ -35,7 +40,12 @@ import com.drdisagree.teledrive.presentation.search.SearchViewModel
 import com.drdisagree.teledrive.presentation.settings.AppDataViewModel
 import com.drdisagree.teledrive.presentation.settings.ExclusionsViewModel
 import com.drdisagree.teledrive.presentation.settings.SettingsViewModel
+import com.drdisagree.teledrive.presentation.sign.MarkPdfViewModel
 import com.drdisagree.teledrive.presentation.sign.SignPdfViewModel
+import com.drdisagree.teledrive.presentation.slideshow.SlideshowViewModel
+import com.drdisagree.teledrive.presentation.tools.CollageViewModel
+import com.drdisagree.teledrive.presentation.tools.CommentsViewModel
+import com.drdisagree.teledrive.presentation.tools.CutVideoViewModel
 import com.drdisagree.teledrive.presentation.tools.DriveCopyViewModel
 import com.drdisagree.teledrive.presentation.tools.FileToolsViewModel
 import com.drdisagree.teledrive.presentation.tools.LinksViewModel
@@ -56,6 +66,7 @@ val sharedUiModule = module {
     singleOf(::FileClipboard)
     single { UserNotices() }
     single { PreviewLists() }
+    single<CollageMaker> { DrawnCollage(get(), get(), get()) }
     viewModelOf(::AppViewModel)
     viewModelOf(::PreviewViewModel)
     viewModelOf(::ChannelsViewModel)
@@ -69,6 +80,14 @@ val sharedUiModule = module {
     viewModelOf(::SignPdfViewModel)
     viewModelOf(::FolderPinViewModel)
     viewModelOf(::ActivityViewModel)
+    viewModelOf(::TasksViewModel)
+    viewModelOf(::MarkPdfViewModel)
+    viewModelOf(::PersonViewModel)
+    viewModelOf(::PeopleViewModel)
+    viewModelOf(::CutVideoViewModel)
+    viewModelOf(::CollageViewModel)
+    viewModelOf(::SlideshowViewModel)
+    viewModelOf(::CommentsViewModel)
     viewModelOf(::TemporaryViewModel)
     viewModelOf(::CollectionViewModel)
     viewModelOf(::FilesViewModel)

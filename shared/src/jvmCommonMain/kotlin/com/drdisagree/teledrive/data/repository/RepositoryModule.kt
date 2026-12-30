@@ -2,6 +2,7 @@ package com.drdisagree.teledrive.data.repository
 
 import com.drdisagree.teledrive.core.crypto.DriveKeys
 import com.drdisagree.teledrive.core.files.MergedFolders
+import com.drdisagree.teledrive.core.network.SpeedGate
 import com.drdisagree.teledrive.core.security.FolderLock
 import com.drdisagree.teledrive.core.settings.SettingsChanges
 import com.drdisagree.teledrive.core.telegram.TelegramSession
@@ -46,6 +47,7 @@ val repositoryModule = module {
     single<TagRepository> { RecordedTags(get<TagRepositoryImpl>(), get<GuardedFiles>(), get()) }
     singleOf(::DriveAccess)
     singleOf(::DriveCopies)
+    singleOf(::FileTalk)
     single { FolderLock(get(), get(), get()) }
     single { ActivityLog(get(), get<GuardedFiles>(), get<GuardedTrash>(), get<TagRepositoryImpl>(), get(), get()) }
     singleOf(::FileTextRepositoryImpl) bind FileTextRepository::class
@@ -65,6 +67,7 @@ val repositoryModule = module {
     singleOf(::ExclusionRepositoryImpl) bind ExclusionRepository::class
     singleOf(::TelegramAuthRepositoryImpl) bind TelegramAuthRepository::class
     singleOf(::TelegramSession)
+    single { SpeedGate() }
     singleOf(::ProxyRepositoryImpl) bind ProxyRepository::class
     singleOf(::SyncRepositoryImpl) bind SyncRepository::class
     single<ChannelRepository> {

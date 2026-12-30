@@ -236,7 +236,8 @@ class AppControlTools(
     private fun changeSettings() = tool(
         "change_settings",
         "Change settings by the names from get_settings. Enum values are upper case: theme SYSTEM, LIGHT, DARK; " +
-                "startPage HOME, FILES, GALLERY; viewMode GRID, LIST; language is a code such as id or en.",
+                "startPage HOME, FILES, GALLERY; viewMode GRID, LIST; language is a code such as id or en; uploadLimitKb and downloadLimitKb are kilobytes per second with 0 for " +
+                "no limit; freeHoursStart and freeHoursEnd are hours in which the limits rest.",
         { child("changes", "Setting names with their new values", need = true, fill = {}) }
     ) { args ->
         val changes = args.raw("changes")?.filterKeys { it !in OWN_FIELDS }.orEmpty()
@@ -393,6 +394,8 @@ class AppControlTools(
             "backup_check" -> AiDestination.BackupCheck
             "activity" -> AiDestination.Activity
             "photo_cleanup" -> AiDestination.PhotoCleanup
+            "assistant_tasks" -> AiDestination.Tasks
+            "people" -> AiDestination.People
             "monthly_report" -> AiDestination.MonthlyReport
             "folder" -> AiDestination.Folder(ids.folderId(args.need("id")))
             "file" -> AiDestination.File(ids.fileId(args.need("id")))
@@ -412,6 +415,7 @@ class AppControlTools(
         val SCREENS = listOf(
             "home", "gallery", "transfers", "trash", "settings", "storage_analysis", "drives", "playlists",
             "rules", "reminders", "photo_map", "backup_check", "photo_cleanup", "monthly_report", "activity",
+            "assistant_tasks", "people",
             "folder", "file", "search"
         )
     }

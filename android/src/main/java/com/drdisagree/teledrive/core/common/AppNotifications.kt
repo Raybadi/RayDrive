@@ -14,7 +14,9 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.drdisagree.teledrive.R
+import com.drdisagree.teledrive.core.ai.AssistantSession
 import com.drdisagree.teledrive.core.update.UpdateSkipReceiver
+import com.drdisagree.teledrive.domain.model.AssistantTask
 import com.drdisagree.teledrive.domain.model.Reminder
 import com.drdisagree.teledrive.presentation.MainActivity
 import java.util.Date
@@ -90,6 +92,17 @@ class AppNotifications(
         tag = "assistant",
         title = context.getString(R.string.notification_answered),
         message = chat,
+        destination = NotificationDestinations.ASSISTANT,
+        requestCode = REQUEST_ANSWER
+    )
+
+    fun notifyTask(task: AssistantTask, outcome: AssistantSession.TaskOutcome) = notifyPersonal(
+        tag = task.id,
+        title = task.title,
+        message = when {
+            outcome.held > 0 -> context.getString(R.string.notification_task_held)
+            else -> outcome.answer?.lineSequence()?.firstOrNull { it.isNotBlank() } ?: context.getString(R.string.notification_task_failed)
+        },
         destination = NotificationDestinations.ASSISTANT,
         requestCode = REQUEST_ANSWER
     )

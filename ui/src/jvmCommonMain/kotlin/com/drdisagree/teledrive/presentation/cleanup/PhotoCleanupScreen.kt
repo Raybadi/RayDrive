@@ -279,7 +279,7 @@ private fun SelectAll(text: StringResource, ids: List<String>, state: PhotoClean
 }
 
 @Composable
-private fun PhotoTile(
+internal fun PhotoTile(
     photo: DriveFile,
     selected: Boolean,
     badge: String?,

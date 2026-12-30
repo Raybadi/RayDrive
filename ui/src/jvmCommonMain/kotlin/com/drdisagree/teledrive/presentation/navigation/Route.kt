@@ -91,6 +91,24 @@ sealed interface Route {
     data object Activity : Route
 
     @Serializable
+    data object AssistantTasks : Route
+
+    @Serializable
+    data class MarkPdf(val fileId: String) : Route
+
+    @Serializable
+    data class Person(val id: Long) : Route
+
+    @Serializable
+    data object People : Route
+
+    @Serializable
+    data class Slideshow(val fileIds: List<String>, val startId: String? = null) : Route
+
+    @Serializable
+    data object FolderSync : Route
+
+    @Serializable
     data class SignPdf(val fileId: String) : Route
 
     @Serializable
@@ -114,7 +132,9 @@ sealed interface Route {
         val fileId: String? = null,
         val folderId: String? = null,
         val title: String? = null,
-        val sharedText: String? = null
+        val sharedText: String? = null,
+        /** Starts as a list of tasks instead of plain text. */
+        val checklist: Boolean = false
     ) : Route
 
     @Serializable

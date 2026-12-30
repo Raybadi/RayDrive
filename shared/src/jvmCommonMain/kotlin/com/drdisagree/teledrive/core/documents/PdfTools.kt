@@ -4,9 +4,12 @@ import androidx.datastore.preferences.core.edit
 import io.github.yuroyami.kitepdf.PdfDocument
 import io.github.yuroyami.kitepdf.PdfPage
 import io.github.yuroyami.kitepdf.PdfPermissions
+import io.github.yuroyami.kitepdf.core.KiteRectangle
 import io.github.yuroyami.kitepdf.core.KiteWrongPasswordException
+import io.github.yuroyami.kitepdf.core.render.RgbColor
 import io.github.yuroyami.kitepdf.writer.PdfBuilder
 import io.github.yuroyami.kitepdf.writer.PdfImage
+import io.github.yuroyami.kitepdf.writer.PdfNewAnnotation
 import io.github.yuroyami.kitepdf.writer.StandardFont
 import io.github.yuroyami.kitepdf.writer.stringWidth
 import java.io.File
@@ -177,6 +180,53 @@ object PdfTools {
         }
     }
 
+    /** Empty for scans, whose words are only a picture. */
+    fun wordsOf(page: PdfPage): PageWords {
+        val width = page.displayWidth.toFloat()
+        val height = page.displayHeight.toFloat()
+        val words = page.textContent()?.words().orEmpty().filter { it.text.any(Char::isLetterOrDigit) }
+        return PageWords(words.map { word ->
+            val box = word.bounds.normalized()
+            PageWords.Word(
+                word.text,
+                PageBox((box.left / width).toFloat(), (box.bottom / height).toFloat(), (box.right / width).toFloat(), (box.top / height).toFloat())
+            )
+        })
+    }
+
+    /** Adds [marks] the way every PDF reader knows them, so they can be changed or removed elsewhere too. */
+    fun mark(file: File, marks: List<PdfMark>, target: File) {
+        require(marks.isNotEmpty())
+        open(file).use { document ->
+            val editor = document.edit()
+            marks.forEach { mark ->
+                val page = document.pages[mark.page]
+                val display = PageSpace(page)
+                fun at(x: Float, y: Float) = display.toPage(x * display.width, y * display.height)
+                when (mark) {
+                    is PdfMark.Highlight -> editor.addAnnotation(
+                        page,
+                        PdfNewAnnotation.Highlight(
+                            mark.boxes.flatMap { box ->
+                                listOf(at(box.left, box.top), at(box.right, box.top), at(box.left, box.bottom), at(box.right, box.bottom))
+                                    .flatMap { listOf(it.first, it.second) }
+                            },
+                            RgbColor((mark.rgb shr 16 and 0xFF) / 255.0, (mark.rgb shr 8 and 0xFF) / 255.0, (mark.rgb and 0xFF) / 255.0)
+                        )
+                    )
+
+                    is PdfMark.Note -> {
+                        val (x, y) = at(mark.x, mark.y)
+                        editor.addAnnotation(
+                            page, PdfNewAnnotation.Text(KiteRectangle(x - NOTE / 2, y - NOTE / 2, x + NOTE / 2, y + NOTE / 2), mark.text)
+                        )
+                    }
+                }
+            }
+            target.writeBytes(editor.saveRewritten())
+        }
+    }
+
     /** Turns places on the page as shown, counted from the top left, into the page's own coordinates. */
     private class PageSpace(page: PdfPage) {
         private val box = page.displayBox
@@ -200,4 +250,5 @@ object PdfTools {
     private const val A4_SHORT = 595.0
     private const val A4_LONG = 842.0
     private const val MARGIN = 24.0
+    private const val NOTE = 20.0
 }

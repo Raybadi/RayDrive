@@ -7,6 +7,74 @@ import com.drdisagree.teledrive.core.files.MimeTypes
 import com.drdisagree.teledrive.data.local.NameSortKey
 import com.drdisagree.teledrive.domain.model.FileCategory
 
+val MIGRATION_35_36 = object : Migration(35, 36) {
+    override fun migrate(connection: SQLiteConnection) {
+        listOf(
+            """CREATE TABLE IF NOT EXISTS sync_pairs (
+                   id TEXT NOT NULL PRIMARY KEY,
+                   chatId INTEGER,
+                   folderId TEXT NOT NULL,
+                   localPath TEXT NOT NULL,
+                   enabled INTEGER NOT NULL,
+                   createdAt INTEGER NOT NULL,
+                   lastRunAt INTEGER,
+                   problem TEXT,
+                   heldLocal INTEGER NOT NULL,
+                   heldDrive INTEGER NOT NULL
+               )""",
+            """CREATE TABLE IF NOT EXISTS sync_items (
+                   pairId TEXT NOT NULL,
+                   path TEXT NOT NULL,
+                   fileId TEXT NOT NULL,
+                   sizeBytes INTEGER NOT NULL,
+                   modifiedAt INTEGER NOT NULL,
+                   contentHash TEXT NOT NULL,
+                   PRIMARY KEY(pairId, path)
+               )""",
+            "CREATE INDEX IF NOT EXISTS index_sync_items_fileId ON sync_items (fileId)",
+            """CREATE TABLE IF NOT EXISTS assistant_tasks (
+                   id TEXT NOT NULL PRIMARY KEY,
+                   title TEXT NOT NULL,
+                   prompt TEXT NOT NULL,
+                   minuteOfDay INTEGER NOT NULL,
+                   days TEXT NOT NULL,
+                   enabled INTEGER NOT NULL,
+                   nextRunAt INTEGER NOT NULL,
+                   lastRunAt INTEGER,
+                   chatId TEXT,
+                   createdAt INTEGER NOT NULL
+               )""",
+            """CREATE TABLE IF NOT EXISTS assistant_memories (
+                   id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                   text TEXT NOT NULL,
+                   createdAt INTEGER NOT NULL
+               )""",
+            """CREATE TABLE IF NOT EXISTS face_scans (
+                   fileId TEXT NOT NULL PRIMARY KEY,
+                   scannedAt INTEGER NOT NULL
+               )""",
+            """CREATE TABLE IF NOT EXISTS faces (
+                   id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                   fileId TEXT NOT NULL,
+                   `left` REAL NOT NULL,
+                   top REAL NOT NULL,
+                   `right` REAL NOT NULL,
+                   bottom REAL NOT NULL,
+                   print BLOB NOT NULL,
+                   personId INTEGER
+               )""",
+            "CREATE INDEX IF NOT EXISTS index_faces_fileId ON faces (fileId)",
+            "CREATE INDEX IF NOT EXISTS index_faces_personId ON faces (personId)",
+            """CREATE TABLE IF NOT EXISTS people (
+                   id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                   name TEXT NOT NULL,
+                   isHidden INTEGER NOT NULL,
+                   createdAt INTEGER NOT NULL
+               )"""
+        ).forEach(connection::execSQL)
+    }
+}
+
 val MIGRATION_34_35 = object : Migration(34, 35) {
     override fun migrate(connection: SQLiteConnection) {
         connection.execSQL("ALTER TABLE storage_channels ADD COLUMN role TEXT NOT NULL DEFAULT 'OWNER'")

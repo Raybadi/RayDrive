@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.filled.Map
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
@@ -43,6 +44,23 @@ internal fun rememberLanAccess(): LanAccess {
             if (allowed) return@LanAccess onReady()
             callback.arm { granted -> if (granted) onReady() else onRefused() }
             launcher.launch(LOCAL_NETWORK)
+        }
+    }
+}
+
+@Composable
+internal fun rememberPhoneDataAccess(): PhoneDataAccess {
+    val callback = remember { CallbackHolder<Map<String, Boolean>>() }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions(), callback::fire)
+    return remember {
+        PhoneDataAccess { contacts, calendar, onDone ->
+            callback.arm { onDone() }
+            launcher.launch(
+                buildList {
+                    if (contacts) add(Manifest.permission.READ_CONTACTS)
+                    if (calendar) addAll(listOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR))
+                }.toTypedArray()
+            )
         }
     }
 }

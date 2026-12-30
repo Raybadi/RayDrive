@@ -37,8 +37,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 
 /**
@@ -54,6 +56,7 @@ class AssistantSession(
     private val channels: ChannelRepository,
     private val store: ChatStore,
     private val photos: ChatPhotos,
+    private val memories: AssistantMemories,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 ) {
 
@@ -81,7 +84,8 @@ class AssistantSession(
             .map { chat ->
                 ChatSummary(
                     chat.id, chat.title, chat.pinned, chat.updatedAt,
-                    chat.items.count { it is ChatItem.Question || it is ChatItem.Answer }
+                    chat.items.count { it is ChatItem.Question || it is ChatItem.Answer },
+                    chat.items.count { it is ChatItem.Step && it.status == StepStatus.HELD }
                 )
             },
         busyChat = busy
@@ -107,6 +111,10 @@ class AssistantSession(
     private val nextId = AtomicLong(1)
     private var job: Job? = null
     private var approval: CompletableDeferred<Boolean>? = null
+
+    /** The title of the scheduled task that is running, while nobody is there to be asked. */
+    @Volatile
+    private var task: String? = null
 
     private val loading = scope.launch { load() }
 
@@ -134,14 +142,95 @@ class AssistantSession(
         val chatId = shelf.open ?: UUID.randomUUID().toString()
         start(chatId) {
             val question = ChatItem.Question(nextId.getAndIncrement(), clean, photo?.let { photos.keep(it) }, file?.first, file?.second)
-            arrange { shelf ->
-                val old = shelf.chats.firstOrNull { it.id == chatId }
-                val chat = old ?: ChatStore.Chat(chatId, titleOf(question), false, 0, emptyList())
-                val next = chat.copy(items = chat.items + question, updatedAt = System.currentTimeMillis())
-                shelf.copy(chats = shelf.chats.filterNot { it.id == chatId } + next)
-            }
-            save(chatId)
+            ask(chatId, question, titleOf(question))
         }
+    }
+
+    private suspend fun ask(chatId: String, question: ChatItem.Question, title: String) {
+        arrange { shelf ->
+            val chat = shelf.chats.firstOrNull { it.id == chatId } ?: ChatStore.Chat(chatId, title, false, 0, emptyList())
+            val next = chat.copy(items = chat.items + question, updatedAt = System.currentTimeMillis())
+            shelf.copy(chats = shelf.chats.filterNot { it.id == chatId } + next)
+        }
+        save(chatId)
+    }
+
+    data class TaskOutcome(
+        val chatId: String,
+        /** The last thing that was said; null when it did not get that far. */
+        val answer: String?,
+        /** Steps that wait for a yes. */
+        val held: Int,
+        val problem: Reason?
+    )
+
+    /**
+     * Does [prompt] with nobody watching, after whatever is being answered now. Each run starts fresh in
+     * the task's own chat, and what needs a yes is put aside there instead of waiting for it.
+     */
+    suspend fun runTask(title: String, prompt: String, chatId: String?): TaskOutcome {
+        loading.join()
+        val chat = chatId ?: UUID.randomUUID().toString()
+        val first = nextId.get()
+        while (true) {
+            state.first { !it.busy }
+            val running = start(chat, show = false) {
+                task = title
+                turnsOf = null
+                ask(chat, ChatItem.Question(nextId.getAndIncrement(), prompt, scheduled = true), title)
+            } ?: continue
+            try {
+                running.join()
+            } catch (e: CancellationException) {
+                running.cancel()
+                throw e
+            }
+            break
+        }
+        val items = shelf.chats.firstOrNull { it.id == chat }?.items.orEmpty().filter { it.id >= first }
+        return TaskOutcome(
+            chat,
+            (items.lastOrNull { it is ChatItem.Answer } as? ChatItem.Answer)?.text,
+            items.count { it is ChatItem.Step && it.status == StepStatus.HELD },
+            (items.lastOrNull { it is ChatItem.Problem } as? ChatItem.Problem)?.reason
+        )
+    }
+
+    /** Does or drops what a scheduled task had put aside. */
+    fun answerHeld(stepId: Long, approved: Boolean) {
+        val step = step(stepId)?.takeIf { it.status == StepStatus.HELD } ?: return
+        val call = step.held
+        if (!approved || call == null) {
+            change(stepId) { it.copy(status = StepStatus.DECLINED, held = null) }
+            synchronized(notes) { notes += "The user declined: ${actionOf(stepId)}" }
+            saveChatOf(stepId)
+            return
+        }
+        change(stepId) { it.copy(status = StepStatus.RUNNING) }
+        scope.launch {
+            val result = carryOut(stepId, AiToolCall("held", call.name, renewed(call))) { prepared ->
+                val same = prepared.action == step.action
+                // The drive has changed since, so the user sees what it means now before it happens.
+                if (!same) change(stepId) { it.copy(action = prepared.action, status = StepStatus.HELD) }
+                same
+            }
+            if (result != null) {
+                change(stepId) { it.copy(held = null) }
+                synchronized(notes) { notes += "The user approved ${actionOf(stepId)}. Result: ${result.text.take(MAX_NOTE)}" }
+            }
+            saveChatOf(stepId)
+        }
+    }
+
+    private fun renewed(call: HeldCall): JsonObject {
+        val names = ids.renew(call.ids)
+        val text = SHORT_NAME.replace(call.arguments.toString()) { found -> names[found.groupValues[1]]?.let { "\"$it\"" } ?: found.value }
+        return Json.parseToJsonElement(text).jsonObject
+    }
+
+    private fun saveChatOf(stepId: Long) {
+        val chatId = shelf.chats.firstOrNull { chat -> chat.items.any { it.id == stepId } }?.id ?: return
+        scope.launch { save(chatId) }
     }
 
     private fun titleOf(question: ChatItem.Question): String =
@@ -204,6 +293,7 @@ class AssistantSession(
         store.clear()
         accounts.removeAll()
         photos.keepOnly(emptySet())
+        memories.clear()
     }
 
     fun undo(stepId: Long) {
@@ -225,16 +315,20 @@ class AssistantSession(
         "${action.kind.name.lowercase()} ${action.names.joinToString()}"
     }.orEmpty()
 
-    private fun start(chatId: String, before: suspend () -> Unit) {
+    /** Only one answer at a time: null when another one is still being worked on. */
+    private fun start(chatId: String, show: Boolean = true, before: suspend () -> Unit): Job? {
+        val free = synchronized(_state) {
+            (shelf.busy == null).also { free -> if (free) arrange { it.copy(open = if (show) chatId else it.open, busy = chatId) } }
+        }
+        if (!free) return null
         val previous = job
-        arrange { it.copy(open = chatId, busy = chatId) }
-        job = scope.launch {
+        return scope.launch {
             loading.join()
             previous?.join()
             try {
                 before()
                 converse(chatId)
-                _finished.tryEmit(chatId)
+                if (show) _finished.tryEmit(chatId)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: AiException) {
@@ -243,9 +337,10 @@ class AssistantSession(
                 SafeLog.w(TAG, "The assistant stopped", e)
                 add(chatId, ChatItem.Problem(nextId.getAndIncrement(), Reason.OTHER, e.message))
             } finally {
+                task = null
                 withContext(NonCancellable) { settle(chatId) }
             }
-        }
+        }.also { job = it }
     }
 
     /**
@@ -267,7 +362,8 @@ class AssistantSession(
         turnsOf = null
         turns.clear()
         synchronized(notes) { notes.clear() }
-        turns += retell(items)
+        // A scheduled run costs the same each time, however often it ran before.
+        turns += retell(if (task != null) items.takeLast(1) else items)
         turnsOf = key
         toldUpTo = items.last { it is ChatItem.Question }.id
     }
@@ -328,7 +424,9 @@ class AssistantSession(
             trim()
             val drive = channels.observeChannels().first().firstOrNull { it.isActive }?.displayName
                 ?: DriveChannel.displayNameOf("")
-            val system = AssistantPrompt.system(ZonedDateTime.now(), drive, settings.preferences.first().aiShortAnswers)
+            val system = AssistantPrompt.system(
+                ZonedDateTime.now(), drive, settings.preferences.first().aiShortAnswers, memories.all(), task
+            )
             val answer = withRetries { client.complete(system, turns.toList(), specs) }
             val reply = answer.reply
             if (reply.text.isEmpty() && reply.calls.isEmpty()) throw AiException(Reason.OTHER, "Empty answer")
@@ -369,14 +467,33 @@ class AssistantSession(
     }
 
     private suspend fun run(chatId: String, call: AiToolCall): AiToolResult {
-        var stepId: Long? = null
+        val id = nextId.getAndIncrement()
+        var held = false
+        val result = carryOut(id, call) { prepared ->
+            when (allowed(chatId, id, call, prepared)) {
+                Permission.YES -> true
+                Permission.NO -> false
+                Permission.LATER -> false.also { held = true }
+            }
+        }
+        return result ?: AiToolResult(
+            call.id,
+            if (held) {
+                "This needs the user's yes. It has been put aside and the app will ask later. Do not repeat it; go on with the rest."
+            } else {
+                "The user declined this. Do not retry it or work around it."
+            },
+            failed = true
+        )
+    }
+
+    /** Null when [mayRun] did not let it. */
+    private suspend fun carryOut(id: Long, call: AiToolCall, mayRun: suspend (Prepared) -> Boolean): AiToolResult? {
         return try {
             val tool = tools[call.name] ?: throw ToolException("There is no tool \"${call.name}\".")
+            if (task != null && call.name in NOT_ALONE) throw ToolException("A scheduled task cannot do this.")
             val prepared = tool.prepare(ToolArgs(call.arguments))
-            val id = nextId.getAndIncrement().also { stepId = it }
-            if (!allowed(chatId, id, prepared)) {
-                return AiToolResult(call.id, "The user declined this. Do not retry it or work around it.", failed = true)
-            }
+            if (!mayRun(prepared)) return null
             val output = prepared.run()
             output.undo?.let { undo ->
                 synchronized(undos) {
@@ -389,37 +506,50 @@ class AssistantSession(
                 }
             }
             change(id) { it.copy(status = StepStatus.DONE, canUndo = output.undo != null) }
-            if (output.files.isNotEmpty()) add(chatId, ChatItem.Files(nextId.getAndIncrement(), output.files))
-            output.open?.let { _destinations.tryEmit(it) }
+            val chatId = shelf.chats.firstOrNull { chat -> chat.items.any { it.id == id } }?.id
+            if (output.files.isNotEmpty() && chatId != null) add(chatId, ChatItem.Files(nextId.getAndIncrement(), output.files))
+            // Nobody asked to be taken anywhere by something that runs by itself.
+            if (task == null) output.open?.let { _destinations.tryEmit(it) }
             AiToolResult(call.id, output.text.capped(), images = output.images)
         } catch (e: CancellationException) {
-            stepId?.let { id -> change(id) { it.copy(status = StepStatus.FAILED) } }
+            change(id) { it.copy(status = StepStatus.FAILED) }
             throw e
         } catch (e: ToolException) {
-            stepId?.let { id -> change(id) { it.copy(status = StepStatus.FAILED) } }
+            change(id) { it.copy(status = StepStatus.FAILED) }
             AiToolResult(call.id, e.message.orEmpty(), failed = true)
         } catch (e: Exception) {
             SafeLog.w(TAG, "Tool ${call.name} failed", e)
-            stepId?.let { id -> change(id) { it.copy(status = StepStatus.FAILED) } }
+            change(id) { it.copy(status = StepStatus.FAILED) }
             AiToolResult(call.id, "It failed unexpectedly.", failed = true)
         }
     }
 
-    private suspend fun allowed(chatId: String, id: Long, prepared: Prepared): Boolean {
+    private enum class Permission { YES, NO, LATER }
+
+    private suspend fun allowed(chatId: String, id: Long, call: AiToolCall, prepared: Prepared): Permission {
         val prefs = settings.preferences.first()
         val ask = prepared.risk.needsApproval(prefs.aiAutoApply, prefs.aiReadContents, prepared.action.count)
+        if (ask && task != null) {
+            val later = HeldCall(call.name, call.arguments, ids.meanings(call.arguments.toString()))
+            // The same question from the run before is still open; asking it once is enough.
+            edit(chatId) { items ->
+                items.filterNot { it is ChatItem.Step && it.status == StepStatus.HELD && it.action == prepared.action && it.held?.name == call.name }
+            }
+            add(chatId, ChatItem.Step(id, prepared.action, StepStatus.HELD, held = later))
+            return Permission.LATER
+        }
         // Ready before the question shows, so a quick answer is never lost.
         val decision = CompletableDeferred<Boolean>()
         if (ask) approval = decision
         add(chatId, ChatItem.Step(id, prepared.action, if (ask) StepStatus.WAITING else StepStatus.RUNNING))
-        if (!ask) return true
+        if (!ask) return Permission.YES
         val approved = try {
             decision.await()
         } finally {
             approval = null
         }
         change(id) { it.copy(status = if (approved) StepStatus.RUNNING else StepStatus.DECLINED) }
-        return approved
+        return if (approved) Permission.YES else Permission.NO
     }
 
     private fun undoTool() = tool(
@@ -513,6 +643,11 @@ class AssistantSession(
         /** Enough to follow the talk without paying for all of it again. */
         const val MAX_RETOLD = 40
         const val MAX_UNDOS = 20
+        const val MAX_NOTE = 600
+        val SHORT_NAME = Regex("\"([a-z]\\d+)\"")
+
+        /** A task must not make more tasks, teach itself things or take back what the user did. */
+        val NOT_ALONE = setOf("edit_task", "remember", "forget", "undo_last_change", "switch_drive")
         const val MAX_RESULT = 24_000
         const val MAX_CHARS = 400_000
         val RETRY_WAITS_MS = listOf(3_000L, 10_000L)

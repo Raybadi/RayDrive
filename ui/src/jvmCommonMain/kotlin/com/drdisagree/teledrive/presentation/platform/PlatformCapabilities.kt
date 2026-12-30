@@ -32,6 +32,9 @@ interface PlatformCapabilities {
 
     /** Words in photos are read on the device, which only Android has a recognizer for. */
     val supportsPhotoText: Boolean get() = false
+
+    /** Free access to folders of the device, which keeping them in sync needs. */
+    val supportsFolderSync: Boolean get() = false
 }
 
 val LocalPlatformCapabilities = staticCompositionLocalOf<PlatformCapabilities> {

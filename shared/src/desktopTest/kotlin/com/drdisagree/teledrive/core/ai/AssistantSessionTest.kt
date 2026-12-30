@@ -27,6 +27,7 @@ import com.drdisagree.teledrive.domain.usecase.MakeAvailableOfflineUseCase
 import com.drdisagree.teledrive.testing.unused
 import java.io.File
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
@@ -156,7 +157,7 @@ class AssistantSessionTest {
             object : ChannelRepository by unused() {
                 override fun observeChannels() = flowOf(emptyList<DriveChannel>())
             },
-            chatStore, photos
+            chatStore, photos, AssistantMemories(harness.database.assistantMemoryDao())
         )
         return session to script
     }
@@ -311,7 +312,7 @@ class AssistantSessionTest {
             object : ChannelRepository by unused() {
                 override fun observeChannels() = flowOf(emptyList<DriveChannel>())
             },
-            chatStore, photos
+            chatStore, photos, AssistantMemories(harness.database.assistantMemoryDao())
         )
         val chat = withTimeout(10_000) { second.state.first { it.chats.isNotEmpty() } }.chats.single()
         assertEquals("halo dunia", chat.title)
@@ -388,5 +389,70 @@ class AssistantSessionTest {
         session.idle()
         assertEquals(1, script.asked.last().size)
         assertEquals("Hai.", (session.state.value.items.last() as ChatItem.Answer).text)
+    }
+
+    @Test
+    fun `a scheduled task puts deletions aside and they can be allowed later`() = runBlocking {
+        val (session, script) = session(
+            { listOf("search_files" to """{"words":["struk"]}""") },
+            { listOf("trash_files" to """{"file_ids":["f1"]}""", "create_folder" to """{"name":"Arsip"}""") },
+            { "1 struk menunggu izinmu." }
+        )
+        val outcome = session.runTask("Rapikan", "hapus struk lama", null)
+
+        assertEquals(1, outcome.held)
+        assertEquals("1 struk menunggu izinmu.", outcome.answer)
+        assertEquals(null, session.state.value.chatId)
+        assertEquals(1, session.state.value.chats.single().held)
+        assertEquals("Rapikan", session.state.value.chats.single().title)
+        assertEquals(null, rows.byId("a")!!.trashedAt)
+        val results = script.lastResults()
+        assertTrue(results[0].failed && !results[1].failed)
+
+        // After a restart the short names are new, but the step still means the same file.
+        val ids = IdBook().apply { file("something else") }
+        val later = AssistantSession(
+            store, { script }, tools(ids), ids, harness.settings, object : ChannelRepository by unused() {}, chatStore, photos,
+            AssistantMemories(harness.database.assistantMemoryDao())
+        )
+        withTimeout(10_000) { later.state.first { it.chats.isNotEmpty() } }
+        later.openChat(outcome.chatId)
+        val step = later.steps().first { it.status == StepStatus.HELD }
+        later.answerHeld(step.id, true)
+        withTimeout(10_000) { later.state.first { s -> s.items.any { it.id == step.id && (it as ChatItem.Step).status == StepStatus.DONE } } }
+        assertTrue(rows.byId("a")!!.trashedAt != null)
+        assertEquals(null, rows.byId("b")!!.trashedAt)
+    }
+
+    @Test
+    fun `declining what was put aside does nothing`() = runBlocking {
+        val (session, _) = session({ listOf("trash_files" to """{"filter":{"words":["struk"]}}""") }, { "Oke." })
+        val outcome = session.runTask("Rapikan", "hapus struk", null)
+        session.openChat(outcome.chatId)
+        val step = session.steps().single()
+        session.answerHeld(step.id, false)
+        assertEquals(StepStatus.DECLINED, session.steps().single().status)
+        session.answerHeld(step.id, true)
+        assertEquals(null, rows.byId("a")!!.trashedAt)
+    }
+
+    @Test
+    fun `a task waits for the answer that is under way and starts fresh each time`() = runBlocking {
+        val gate = CompletableDeferred<Unit>()
+        val (session, script) = session(
+            { runBlocking { gate.await() }; "Halo juga." }, { "Beres satu." }, { "Beres dua." }, { AiException(AiException.Reason.KEY_REFUSED) }
+        )
+        session.send("halo")
+        val first = async { session.runTask("Harian", "cek", null) }
+        delay(100)
+        assertFalse(first.isCompleted)
+        gate.complete(Unit)
+        val chat = first.await().chatId
+        assertEquals("Beres dua.", session.runTask("Harian", "cek", chat).answer)
+        assertEquals(1, script.asked.last().size)
+        val failed = session.runTask("Harian", "cek", chat)
+        assertEquals(AiException.Reason.KEY_REFUSED, failed.problem)
+        assertEquals(null, failed.answer)
+        assertEquals(2, session.state.value.chats.size)
     }
 }
