@@ -43,10 +43,13 @@ class DriveKeysTest {
             shared += chatId
         }
 
+        override suspend fun othersChatIds(): List<Long> = others.toList()
+
         override suspend fun shareKeyWithUntouchedDrives() = Unit
 
         override suspend fun byId(chatId: Long): StorageChannelEntity? = null
     }
+    private val others = mutableSetOf<Long>()
     private val keys = DriveKeys(
         wrapped,
         channels,

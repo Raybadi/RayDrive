@@ -468,7 +468,6 @@
     <string name="preview_chevron">chevron</string>
     <string name="preview_confirm_trash_file_message">“%1$s” sẽ được chuyển vào thùng rác. Bạn có thể khôi phục sau.</string>
     <string name="preview_download_view">Tải xuống để xem</string>
-    <string name="preview_extraction_supported_yet_download">Chưa hỗ trợ giải nén. Tải tệp nén xuống để mở.</string>
     <string name="preview_fetch_failed">Không thể lấy tệp</string>
     <string name="preview_file_info">Thông tin tệp</string>
     <string name="preview_forward_10_seconds">Tiến 10 giây</string>

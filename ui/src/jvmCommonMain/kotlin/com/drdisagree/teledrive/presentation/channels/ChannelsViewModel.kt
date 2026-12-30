@@ -17,6 +17,7 @@ import com.drdisagree.teledrive.resources.channels_opening_drive
 import com.drdisagree.teledrive.resources.channels_removed_missing
 import com.drdisagree.teledrive.resources.channels_renaming
 import com.drdisagree.teledrive.resources.channels_updating_picture
+import com.drdisagree.teledrive.resources.leave_working
 import com.drdisagree.teledrive.resources.message_created_drive
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -53,7 +54,7 @@ class ChannelsViewModel(
             )
         }
         val result = channelRepository.refresh()
-        if (result is AppResult.Success && result.value.isEmpty()) {
+        if (result is AppResult.Success && result.value.none { it.isOwn }) {
             channelRepository.create(DEFAULT_DRIVE_LABEL).let { created ->
                 if (created is AppResult.Success) {
                     channelRepository.switchTo(created.value.chatId)
@@ -114,6 +115,8 @@ class ChannelsViewModel(
     fun deleteRemotely(chatId: Long) = run(UiText.Resource(Res.string.channels_deleting)) {
         channelRepository.deleteRemotely(chatId)
     }
+
+    fun leave(chatId: Long) = run(UiText.Resource(Res.string.leave_working)) { channelRepository.leave(chatId) }
 
     private fun run(label: UiText, block: suspend () -> AppResult<*>) {
         if (_working.value != null) return

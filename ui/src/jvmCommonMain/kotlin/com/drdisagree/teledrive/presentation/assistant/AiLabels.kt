@@ -9,6 +9,7 @@ import com.drdisagree.teledrive.domain.model.AiProvider
 import com.drdisagree.teledrive.domain.model.CloudProvider
 import com.drdisagree.teledrive.presentation.cloud.titleRes
 import com.drdisagree.teledrive.resources.Res
+import com.drdisagree.teledrive.resources.ai_act_activity
 import com.drdisagree.teledrive.resources.ai_act_back_up
 import com.drdisagree.teledrive.resources.ai_act_browse
 import com.drdisagree.teledrive.resources.ai_act_check_app
@@ -43,12 +44,15 @@ import com.drdisagree.teledrive.resources.ai_act_share_link
 import com.drdisagree.teledrive.resources.ai_act_smart_folder
 import com.drdisagree.teledrive.resources.ai_act_switch_drive
 import com.drdisagree.teledrive.resources.ai_act_tag
+import com.drdisagree.teledrive.resources.ai_act_temporary
 import com.drdisagree.teledrive.resources.ai_act_transfers
 import com.drdisagree.teledrive.resources.ai_act_trash
 import com.drdisagree.teledrive.resources.ai_act_undo
+import com.drdisagree.teledrive.resources.ai_act_unpack
 import com.drdisagree.teledrive.resources.ai_act_unshare
 import com.drdisagree.teledrive.resources.ai_act_view_photos
 import com.drdisagree.teledrive.resources.ai_act_write_note
+import com.drdisagree.teledrive.resources.ai_after_days
 import com.drdisagree.teledrive.resources.ai_do_cancel
 import com.drdisagree.teledrive.resources.ai_do_clear
 import com.drdisagree.teledrive.resources.ai_do_pause
@@ -78,7 +82,9 @@ import com.drdisagree.teledrive.resources.ai_provider_openrouter
 import com.drdisagree.teledrive.resources.ai_removed
 import com.drdisagree.teledrive.resources.ai_setup_needed
 import com.drdisagree.teledrive.resources.ai_target_root
+import com.drdisagree.teledrive.resources.temporary_keep
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 val AiProvider.titleRes: StringResource
@@ -111,6 +117,9 @@ internal val AiActionKind.titleRes: StringResource
         AiActionKind.READ_TEXT -> Res.string.ai_act_read_text
         AiActionKind.LISTEN -> Res.string.ai_act_listen
         AiActionKind.FROM_LINK -> Res.string.ai_act_from_link
+        AiActionKind.ACTIVITY -> Res.string.ai_act_activity
+        AiActionKind.TEMPORARY -> Res.string.ai_act_temporary
+        AiActionKind.UNPACK -> Res.string.ai_act_unpack
         AiActionKind.VIEW_PHOTOS -> Res.string.ai_act_view_photos
         AiActionKind.CHECK_STORAGE -> Res.string.ai_act_check_storage
         AiActionKind.CHECK_APP -> Res.string.ai_act_check_app
@@ -186,6 +195,10 @@ internal fun AiAction.targetLabel(): String? {
     return when (kind) {
         AiActionKind.MARK -> Words[raw.removePrefix("-")]?.let { word ->
             if (raw.startsWith("-")) stringResource(Res.string.ai_mark_off, stringResource(word)) else stringResource(word)
+        }
+
+        AiActionKind.TEMPORARY -> raw.toIntOrNull()?.let { days ->
+            if (days == 0) stringResource(Res.string.temporary_keep) else pluralStringResource(Res.plurals.ai_after_days, days, days)
         }
 
         AiActionKind.BACK_UP, AiActionKind.TRANSFERS -> Words[raw]?.let { stringResource(it) }

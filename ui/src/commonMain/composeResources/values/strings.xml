@@ -161,7 +161,7 @@
     <string name="common_select">Select</string>
     <string name="common_selection_count">%1$d selected</string>
     <string name="common_share">Share</string>
-    <string name="common_storage_channels">Storage channels</string>
+    <string name="common_storage_channels">Drives</string>
     <string name="common_try_again">Try again</string>
     <string name="common_upload">Upload</string>
 
@@ -490,7 +490,6 @@
     <string name="preview_chevron">chevron</string>
     <string name="preview_confirm_trash_file_message">"%1$s" will move to trash. You can restore it later.</string>
     <string name="preview_download_view">Download to view</string>
-    <string name="preview_extraction_supported_yet_download">Extraction is not supported yet. Download the archive to open it.</string>
     <string name="preview_fetch_failed">Could not fetch file</string>
     <string name="preview_file_info">File info</string>
     <string name="preview_forward_10_seconds">Forward 10 seconds</string>
@@ -709,7 +708,7 @@
     <string name="settings_state_syncing">Syncing</string>
     <string name="settings_state_waiting_network">Waiting for network</string>
     <string name="settings_account_premium">Premium (4 GB uploads)</string>
-    <string name="settings_switch_drives_create_another">Switch drives, create another, or remove one</string>
+    <string name="settings_switch_drives_create_another">Switch drives, invite people, or join a shared one</string>
     <string name="settings_telegram_account">Telegram account</string>
 
     <!-- Settings: backup -->
@@ -1773,4 +1772,220 @@
         <item quantity="one">%1$d photo moved to the trash</item>
         <item quantity="other">%1$d photos moved to the trash</item>
     </plurals>
+    <string name="error_read_only_drive">You can only view this shared drive. Ask its owner to let you make changes.</string>
+    <string name="error_not_a_drive_link">That link does not lead to a RayDrive drive.</string>
+    <string name="error_folder_locked">This folder is locked. Open it with your PIN first.</string>
+    <string name="error_drive_is_shared">App data is never saved to a shared drive, because everyone in it could read it. Open a drive that is only yours.</string>
+    <string name="role_owner">Owner</string>
+    <string name="role_editor">Can change files</string>
+    <string name="role_viewer">Can only view</string>
+    <string name="channels_shared">Shared</string>
+    <string name="people_menu">People and invites</string>
+    <string name="people_title">People in %1$s</string>
+    <string name="people_you">%1$s (you)</string>
+    <string name="people_only_you">Only you can open this drive right now.</string>
+    <string name="people_invite">Invite people</string>
+    <string name="people_make_link">Create link</string>
+    <string name="people_invite_text">Everyone with the link can see and download everything in this drive, including files added later. New members can only view until you let them change files. The drive also shows up as a channel in their Telegram.</string>
+    <string name="people_invite_app_data">Backups of your app data, such as settings and chats, are removed from this drive and are not saved to it while it is shared.</string>
+    <string name="people_invite_album">To share only some files, choose them and use Tools, Share as album.</string>
+    <string name="people_invite_own_key">This drive is encrypted. Members also need its passphrase to open the files.</string>
+    <string name="people_invite_account_key">Files here are encrypted with the key that also opens your other drives, so members cannot open them. Never give them that passphrase.</string>
+    <string name="people_revoke">Turn off invite links</string>
+    <string name="people_remove">Remove from drive</string>
+    <string name="people_remove_title">Remove %1$s?</string>
+    <string name="people_remove_text">They can no longer open this drive. The invite links stop working too, so make a new one for anyone who still needs it. Files they already downloaded stay with them.</string>
+    <string name="people_change">Options for %1$s</string>
+    <string name="people_let_edit">Let them change files</string>
+    <string name="people_only_view">Only let them view</string>
+    <string name="people_link_qr">Invite link as a QR code</string>
+    <string name="people_copied">Copied</string>
+    <string name="people_send_telegram">Send with Telegram</string>
+    <string name="people_share_message">Open this in RayDrive: Drives, Join a shared drive.</string>
+    <string name="join_title">Join a shared drive</string>
+    <string name="join_text">Paste the invite link you were sent.</string>
+    <string name="join_link">Invite link</string>
+    <string name="join_look">Check link</string>
+    <string name="join_action">Join</string>
+    <string name="join_seen">The owner and other members will see your Telegram name.</string>
+    <string name="join_already">You are already in this drive. Joining opens it.</string>
+    <string name="join_done">You joined %1$s</string>
+    <string name="leave_action">Leave drive</string>
+    <string name="leave_title">Leave %1$s?</string>
+    <string name="leave_text">The drive disappears from this device and from your Telegram. Nothing in it is deleted. To come back you need a new invite.</string>
+    <string name="leave_working">Leaving drive</string>
+    <string name="album_menu">Share as album</string>
+    <string name="album_title">Share as album</string>
+    <string name="album_action">Create album</string>
+    <string name="album_name">Album name</string>
+    <string name="album_done_title">Album ready</string>
+    <string name="album_done_text">Send this link. Whoever opens it in RayDrive sees only this album. You can manage it under Drives.</string>
+    <string name="copy_drive_title">Copy to another drive</string>
+    <string name="copy_drive_action">Copy</string>
+    <string name="copy_drive_none">There is no other drive you can add files to. Create one or join a shared drive first.</string>
+    <string name="copy_drive_progress">File %1$d of %2$d</string>
+    <plurals name="people_count"><item quantity="one">%1$d person</item><item quantity="other">%1$d people</item></plurals>
+    <plurals name="album_text"><item quantity="one">The chosen file is copied to a new drive of its own. People you send the link to see that album and nothing else. Encrypted files are copied without encryption so they can open them.</item><item quantity="other">The %1$d chosen files are copied to a new drive of their own. People you send the link to see that album and nothing else. Encrypted files are copied without encryption so they can open them.</item></plurals>
+    <plurals name="copy_drive_text"><item quantity="one">Copy the chosen file. The original stays here.</item><item quantity="other">Copy the %1$d chosen files. The originals stay here.</item></plurals>
+    <plurals name="copy_drive_done"><item quantity="one">%1$d file copied to %2$s</item><item quantity="other">%1$d files copied to %2$s</item></plurals>
+    <plurals name="copy_drive_failed"><item quantity="one">%1$d file could not be copied</item><item quantity="other">%1$d files could not be copied</item></plurals>
+    <string name="lock_folder">Lock folder</string>
+    <string name="lock_action">Lock</string>
+    <string name="lock_remove">Remove lock</string>
+    <string name="lock_remove_action">Remove</string>
+    <string name="lock_remove_text">The folder opens without a PIN again and shows up in search.</string>
+    <string name="lock_locked">Locked</string>
+    <string name="lock_open">Open</string>
+    <string name="lock_done">Folder locked</string>
+    <string name="lock_removed">Lock removed</string>
+    <string name="lock_text">The folder only opens with your PIN on this device. Its files stay out of search, the gallery, cleanup and Raybot. They stay in your Telegram channel as they are, so the lock does not encrypt them.</string>
+    <string name="lock_gate_title">This folder is locked</string>
+    <string name="lock_gate_fingerprint_text">Use your fingerprint to open it</string>
+    <string name="lock_use_pin">Use PIN</string>
+    <string name="lock_use_fingerprint">Use fingerprint</string>
+    <string name="pin_label">PIN</string>
+    <string name="pin_new">New PIN</string>
+    <string name="pin_again">Repeat PIN</string>
+    <string name="pin_differs">The PINs are different</string>
+    <string name="pin_save">Save PIN</string>
+    <string name="pin_new_text">Choose a PIN of at least %1$d digits. It is only for locked folders.</string>
+    <string name="pin_change">PIN for locked folders</string>
+    <string name="pin_change_subtitle">Set or change the PIN that opens them</string>
+    <string name="pin_forgot">Forgot PIN</string>
+    <string name="pin_forgot_fingerprint">Open the folder with your fingerprint, then set a new PIN in Settings, Security.</string>
+    <string name="pin_forgot_sign_out">The PIN cannot be recovered. Signing out of RayDrive and back in removes it together with all folder locks. Your files stay in Telegram.</string>
+    <string name="activity_title">Activity</string>
+    <string name="activity_subtitle">What changed in your files, with undo</string>
+    <string name="activity_empty">Nothing yet</string>
+    <string name="activity_empty_text">Renames, moves, deletions and other changes you make on this device show up here for 90 days.</string>
+    <string name="activity_clear">Clear activity</string>
+    <string name="activity_clear_action">Clear</string>
+    <string name="activity_clear_text">The list is emptied and its changes can no longer be undone. Your files stay as they are.</string>
+    <string name="activity_undo">Undo</string>
+    <string name="activity_undone">Undone</string>
+    <string name="activity_undone_message">Change undone</string>
+    <string name="activity_today">Today</string>
+    <string name="activity_yesterday">Yesterday</string>
+    <string name="activity_added">Added</string>
+    <string name="activity_renamed">Renamed from %1$s</string>
+    <string name="activity_moved">Moved to %1$s</string>
+    <string name="activity_copied">Copied to %1$s</string>
+    <string name="activity_trashed">Moved to trash</string>
+    <string name="activity_restored">Restored from trash</string>
+    <string name="activity_deleted">Deleted forever</string>
+    <string name="activity_folder">Folder created</string>
+    <string name="activity_hidden">Hidden</string>
+    <string name="activity_unhidden">No longer hidden</string>
+    <string name="activity_archived">Archived</string>
+    <string name="activity_unarchived">Taken out of the archive</string>
+    <string name="activity_tagged">Tagged %1$s</string>
+    <string name="activity_untagged">Tag %1$s removed</string>
+    <string name="activity_expired">Time was up, moved to trash</string>
+    <string name="temporary_title">Temporary file</string>
+    <string name="temporary_action">Set</string>
+    <string name="temporary_keep">Keep</string>
+    <string name="temporary_section">Will be deleted by itself</string>
+    <string name="temporary_when">Goes to the trash on %1$s</string>
+    <string name="temporary_hour">After 1 hour</string>
+    <string name="temporary_day">After 1 day</string>
+    <string name="temporary_week">After 7 days</string>
+    <string name="temporary_month">After 30 days</string>
+    <string name="temporary_quarter">After 90 days</string>
+    <plurals name="pin_wrong"><item quantity="one">Wrong PIN. %1$d try left before you have to wait.</item><item quantity="other">Wrong PIN. %1$d tries left before you have to wait.</item></plurals>
+    <plurals name="pin_wait_seconds"><item quantity="one">Too many wrong tries. Wait %1$d second.</item><item quantity="other">Too many wrong tries. Wait %1$d seconds.</item></plurals>
+    <plurals name="pin_wait_minutes"><item quantity="one">Too many wrong tries. Wait %1$d minute.</item><item quantity="other">Too many wrong tries. Wait %1$d minutes.</item></plurals>
+    <plurals name="activity_and_more"><item quantity="one">%1$s and %2$d more</item><item quantity="other">%1$s and %2$d more</item></plurals>
+    <plurals name="temporary_text"><item quantity="one">The file moves to the trash by itself while the app is open or during its daily cleanup. You can still restore it from there.</item><item quantity="other">The %1$d files move to the trash by themselves while the app is open or during its daily cleanup. You can still restore them from there.</item></plurals>
+    <plurals name="temporary_done"><item quantity="one">File will delete itself</item><item quantity="other">%1$d files will delete themselves</item></plurals>
+    <string name="common_next">Next</string>
+    <string name="pdf_password_menu">Password for PDF</string>
+    <string name="pdf_protect">Protect PDF with a password</string>
+    <string name="pdf_unprotect">Remove password from PDF</string>
+    <string name="pdf_protect_text">A copy is made that only opens with this password. If you forget it, nobody can open that copy. The original without a password stays in your drive.</string>
+    <string name="pdf_unprotect_text">A copy is made that opens without a password.</string>
+    <string name="pdf_password">Password</string>
+    <string name="pdf_password_again">Repeat password</string>
+    <string name="pdf_password_differs">The passwords are different</string>
+    <string name="pdf_locked_name">%1$s (locked)</string>
+    <string name="pdf_open_name">%1$s (no password)</string>
+    <string name="pdf_locked_title">This PDF has a password</string>
+    <string name="watermark_title">Add watermark</string>
+    <string name="watermark_action">Add</string>
+    <string name="watermark_label">Text</string>
+    <string name="watermark_example">For the bank only</string>
+    <string name="watermark_letters">PDFs only take Latin letters, digits and common signs here.</string>
+    <string name="watermark_across">Across</string>
+    <string name="watermark_corner">Corner</string>
+    <string name="watermark_name">%1$s (watermark)</string>
+    <string name="unpack_title">Extract archive</string>
+    <string name="unpack_action">Extract</string>
+    <string name="unpack_where">They go into a new folder next to the archive.</string>
+    <string name="unpack_password">Archive password</string>
+    <string name="unpack_too_big">This archive unpacks to more than the app can handle safely.</string>
+    <string name="unpack_unreadable">This archive is damaged or of a kind the app cannot open.</string>
+    <string name="unpack_no_space">There is not enough space on this device to extract it.</string>
+    <string name="unpack_not_fetched">The archive could not be downloaded.</string>
+    <string name="sign_title">Sign PDF</string>
+    <string name="sign_name">%1$s (signed)</string>
+    <string name="sign_draw">Draw signature</string>
+    <string name="sign_draw_again">Draw again</string>
+    <string name="sign_pad">Signature pad</string>
+    <string name="sign_failed">This PDF could not be opened. If it has a password, remove that first.</string>
+    <string name="sign_page">Page %1$d of %2$d</string>
+    <string name="sign_page_before">Previous page</string>
+    <string name="sign_page_after">Next page</string>
+    <string name="sign_size">Size</string>
+    <string name="sign_hint">Drag the signature to its place. This is a drawn signature, not a certified electronic one.</string>
+    <string name="sign_black">Black</string>
+    <string name="sign_blue">Blue</string>
+    <string name="sign_clear">Clear</string>
+    <string name="sign_keep">Remember on this device</string>
+    <plurals name="watermark_text"><item quantity="one">A copy with your text is made. The original stays as it is.</item><item quantity="other">Copies of the %1$d files with your text are made. The originals stay as they are.</item></plurals>
+    <plurals name="watermark_done"><item quantity="one">%1$d copy with watermark saved</item><item quantity="other">%1$d copies with watermark saved</item></plurals>
+    <plurals name="unpack_chosen"><item quantity="one">%1$d of %2$d files, %3$s</item><item quantity="other">%1$d of %2$d files, %3$s</item></plurals>
+    <plurals name="unpack_skipped"><item quantity="one">%1$d entry is left out because its name is not safe or it is only a link.</item><item quantity="other">%1$d entries are left out because their names are not safe or they are only links.</item></plurals>
+    <plurals name="unpack_more"><item quantity="one">And %1$d more</item><item quantity="other">And %1$d more</item></plurals>
+    <plurals name="unpack_done"><item quantity="one">%1$d file extracted to %2$s</item><item quantity="other">%1$d files extracted to %2$s</item></plurals>
+    <string name="wifi_send">Send over Wi-Fi</string>
+    <string name="wifi_receive">Receive over Wi-Fi</string>
+    <string name="wifi_receive_subtitle">Take files from another phone or computer nearby</string>
+    <string name="wifi_stop">Stop</string>
+    <string name="wifi_text">Connect the other device to the same Wi-Fi, then scan this code or type the address in its browser. It does not need RayDrive.</string>
+    <string name="wifi_qr">Address as a QR code</string>
+    <string name="wifi_allow_upload">Also accept files from that device</string>
+    <string name="wifi_connected">A device opened the page</string>
+    <string name="wifi_safety">Keep this open while files are moving. Only use it on a Wi-Fi you trust, because the transfer is not encrypted.</string>
+    <string name="wifi_no_network">Connect this device to Wi-Fi first.</string>
+    <string name="wifi_refused">Allow access to nearby devices in the app settings to use this.</string>
+    <string name="wifi_page_title">Files from RayDrive</string>
+    <string name="wifi_page_empty">Nothing is shared here.</string>
+    <string name="wifi_page_upload">Send files to RayDrive</string>
+    <string name="wifi_page_choose">Choose files</string>
+    <string name="wifi_page_sending">Sending</string>
+    <string name="wifi_page_sent">Received</string>
+    <string name="wifi_page_failed">Could not be sent</string>
+    <string name="record_title">Record sound</string>
+    <string name="record_text">For meetings, lectures or voice notes. The recording is saved to this folder, and Raybot can summarise it.</string>
+    <string name="record_start">Record</string>
+    <string name="record_pause">Pause</string>
+    <string name="record_resume">Continue</string>
+    <string name="record_save">Save</string>
+    <string name="record_discard">Discard</string>
+    <string name="record_name">Recording %1$s</string>
+    <string name="record_name_label">Name</string>
+    <string name="record_saved">%1$s saved</string>
+    <string name="record_not_allowed">Allow the microphone in the app settings to record.</string>
+    <string name="record_failed">The microphone could not be used. Another app may be using it.</string>
+    <plurals name="wifi_sent"><item quantity="one">%1$d file sent</item><item quantity="other">%1$d files sent</item></plurals>
+    <plurals name="wifi_received"><item quantity="one">%1$d file received, last %2$s</item><item quantity="other">%1$d files received, last %2$s</item></plurals>
+    <string name="ai_act_activity">Look at recent activity</string>
+    <string name="ai_act_temporary">Set when files delete themselves</string>
+    <string name="ai_act_unpack">Extract archive</string>
+    <plurals name="ai_after_days"><item quantity="one">after %1$d day</item><item quantity="other">after %1$d days</item></plurals>
+    <string name="channels_opens_first_use">opens on first use</string>
+    <string name="common_close">Close</string>
+    <plurals name="channels_backup_folders"><item quantity="one">%1$d backup folder</item><item quantity="other">%1$d backup folders</item></plurals>
+    <string name="home_shared_drive">Shared drive</string>
+    <string name="home_read_only">You can view and download</string>
+    <string name="files_empty_shared">Files the owner adds will show up here.</string>
 </resources>

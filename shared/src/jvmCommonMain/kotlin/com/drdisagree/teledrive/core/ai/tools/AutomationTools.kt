@@ -57,7 +57,7 @@ class AutomationTools(
                 })
                 put("rules", buildJsonArray { rules.observeRules().first().forEach { add(describe(it)) } })
                 put("reminders", buildJsonArray {
-                    reminders.observeReminders().first().forEach { reminder ->
+                    reminders.observeReminders().first().filter { files.getFile(it.fileId) != null }.forEach { reminder ->
                         add(buildJsonObject {
                             put("id", ids.reminder(reminder.id))
                             put("file_id", ids.file(reminder.fileId))

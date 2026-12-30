@@ -32,5 +32,5 @@ internal fun rememberTvCaster(): TvCaster {
     }
 }
 
-private const val LOCAL_NETWORK = "android.permission.ACCESS_LOCAL_NETWORK"
-private const val LOCAL_NETWORK_SDK = 37
+internal const val LOCAL_NETWORK = "android.permission.ACCESS_LOCAL_NETWORK"
+internal const val LOCAL_NETWORK_SDK = 37

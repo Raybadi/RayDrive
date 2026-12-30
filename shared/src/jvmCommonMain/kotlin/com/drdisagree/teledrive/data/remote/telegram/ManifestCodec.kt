@@ -59,7 +59,7 @@ class ManifestCodec(
         if (caption.startsWith(PREFIX_DRIVE_KEY)) {
             chatId?.let(driveKeys::ownKey)
         } else {
-            driveKeys.sharedKey()
+            driveKeys.sharedKey().takeUnless { driveKeys.isOthers(chatId) }
         }
 
     private fun parse(payload: String): RemoteFileManifest {
@@ -79,7 +79,7 @@ class ManifestCodec(
     /** True when the caption is encrypted and the key backup has not been restored yet. */
     fun isLocked(caption: String, chatId: Long?): Boolean = when {
         caption.startsWith(PREFIX_DRIVE_KEY) -> chatId == null || !driveKeys.hasOwnKey(chatId)
-        caption.startsWith(PREFIX_ENCRYPTED) -> !driveKeys.hasSharedKey()
+        caption.startsWith(PREFIX_ENCRYPTED) -> driveKeys.isOthers(chatId) || !driveKeys.hasSharedKey()
         else -> false
     }
 

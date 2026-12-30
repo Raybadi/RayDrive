@@ -7,6 +7,42 @@ import com.drdisagree.teledrive.core.files.MimeTypes
 import com.drdisagree.teledrive.data.local.NameSortKey
 import com.drdisagree.teledrive.domain.model.FileCategory
 
+val MIGRATION_34_35 = object : Migration(34, 35) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL("ALTER TABLE storage_channels ADD COLUMN role TEXT NOT NULL DEFAULT 'OWNER'")
+        connection.execSQL("ALTER TABLE storage_channels ADD COLUMN memberCount INTEGER NOT NULL DEFAULT 0")
+        connection.execSQL(
+            """CREATE TABLE IF NOT EXISTS activities (
+                   id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                   chatId INTEGER,
+                   kind TEXT NOT NULL,
+                   title TEXT NOT NULL,
+                   detail TEXT,
+                   count INTEGER NOT NULL,
+                   undo TEXT,
+                   undoneAt INTEGER,
+                   createdAt INTEGER NOT NULL
+               )"""
+        )
+        connection.execSQL(
+            "CREATE INDEX IF NOT EXISTS index_activities_chatId_createdAt ON activities (chatId, createdAt)"
+        )
+        connection.execSQL(
+            """CREATE TABLE IF NOT EXISTS file_expiries (
+                   fileId TEXT NOT NULL PRIMARY KEY,
+                   expiresAt INTEGER NOT NULL,
+                   createdAt INTEGER NOT NULL
+               )"""
+        )
+        connection.execSQL(
+            """CREATE TABLE IF NOT EXISTS locked_folders (
+                   folderId TEXT NOT NULL PRIMARY KEY,
+                   lockedAt INTEGER NOT NULL
+               )"""
+        )
+    }
+}
+
 val MIGRATION_33_34 = object : Migration(33, 34) {
     override fun migrate(connection: SQLiteConnection) {
         connection.execSQL(

@@ -281,7 +281,7 @@ class OnboardingViewModel(
         var channels = refreshed.getOrNull().orEmpty()
         var created = false
         var failure: UiText? = null
-        if (channels.isEmpty()) {
+        if (channels.none { it.isOwn }) {
             when (val result = channelRepository.create(DEFAULT_DRIVE_LABEL)) {
                 is AppResult.Success -> created = true
                 is AppResult.Failure -> failure = result.error.toUiText()
@@ -299,7 +299,7 @@ class OnboardingViewModel(
                 channels = channels,
                 channelCreated = created,
                 selectedChatId = channels.firstOrNull { channel -> channel.isActive }?.chatId
-                    ?: channels.firstOrNull()?.chatId,
+                    ?: (channels.firstOrNull { channel -> channel.isOwn } ?: channels.firstOrNull())?.chatId,
                 error = failure.takeIf { channels.isEmpty() },
                 working = false
             )

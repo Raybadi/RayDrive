@@ -36,10 +36,22 @@ class DriveKeys(
         }
     }
 
+    /** Drives someone else owns; the key of this account never belongs in one, nor theirs in ours. */
+    private val othersDrives: MutableSet<Long> by lazy {
+        ConcurrentHashMap.newKeySet<Long>().apply { addAll(runBlocking { channelDao.othersChatIds() }) }
+    }
+
+    fun isOthers(chatId: Long?): Boolean = chatId != null && chatId in othersDrives
+
+    fun markOthers(chatId: Long, others: Boolean) {
+        val changed = if (others) othersDrives.add(chatId) else othersDrives.remove(chatId)
+        if (changed) _changes.update { it + 1 }
+    }
+
     fun usesOwnKey(chatId: Long?): Boolean = chatId != null && chatId in ownDrives
 
     fun usesSharedKey(chatId: Long?): Boolean =
-        chatId != null && chatId in sharedDrives && chatId !in ownDrives
+        chatId != null && chatId in sharedDrives && chatId !in ownDrives && !isOthers(chatId)
 
     fun aliasFor(chatId: Long?): String =
         if (usesOwnKey(chatId)) ownAlias(chatId!!) else CryptoKeys.CONTENT
@@ -83,7 +95,7 @@ class DriveKeys(
     }
 
     suspend fun markSharedKey(chatId: Long) {
-        if (usesOwnKey(chatId)) return
+        if (usesOwnKey(chatId) || isOthers(chatId)) return
         if (sharedDrives.add(chatId)) {
             channelDao.setSharedKey(chatId)
             _changes.update { it + 1 }
@@ -93,6 +105,7 @@ class DriveKeys(
     suspend fun encryptsUploads(chatId: Long?): Boolean {
         val prefs = settingsRepository.preferences.first()
         val channel = chatId?.let { channelDao.byId(it) }
+        if (isOthers(chatId)) return usesOwnKey(chatId) && channel?.encryptUploads != false
         return channel?.encryptUploads ?: (usesOwnKey(chatId) || prefs.encryptFiles)
     }
 

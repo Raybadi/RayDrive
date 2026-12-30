@@ -53,5 +53,8 @@ enum class AiActionKind {
     CHECK_BACKUP,
     PDF,
     OPEN,
-    UNDO
+    UNDO,
+    ACTIVITY,
+    TEMPORARY,
+    UNPACK
 }

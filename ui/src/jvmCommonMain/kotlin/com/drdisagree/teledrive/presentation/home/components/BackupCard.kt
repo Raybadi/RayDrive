@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.CloudUpload
+import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material3.Button
@@ -77,10 +78,12 @@ import com.drdisagree.teledrive.resources.home_backup_waiting_wifi
 import com.drdisagree.teledrive.resources.home_choose_folders
 import com.drdisagree.teledrive.resources.home_failed_count
 import com.drdisagree.teledrive.resources.home_not_backed_up_count
+import com.drdisagree.teledrive.resources.home_read_only
 import com.drdisagree.teledrive.resources.home_scan_now
 import com.drdisagree.teledrive.resources.home_scanning
 import com.drdisagree.teledrive.resources.home_session_detail
 import com.drdisagree.teledrive.resources.home_session_progress
+import com.drdisagree.teledrive.resources.home_shared_drive
 import com.drdisagree.teledrive.resources.home_status_rebuilding
 import com.drdisagree.teledrive.resources.home_transfers_done
 import com.drdisagree.teledrive.resources.home_transfers_failed
@@ -147,10 +150,13 @@ private fun BackupCardBody(
         val idle = state.activeBackup == null && !state.rebuilding
         val transfersRunning = idle && state.transferProgress.count > 0
         val transfersFailedOnly = idle && !transfersRunning && state.failedTransferCount > 0
+        // Someone else's drive is not backed up to, so there is nothing to scan or choose.
+        val readOnly = state.activeChannel?.role?.canWrite == false
         val statusIcon = when {
             state.rebuilding -> Icons.Filled.CloudSync
             transfersRunning -> Icons.Filled.SwapVert
             transfersFailedOnly -> Icons.Outlined.ErrorOutline
+            readOnly -> Icons.Filled.Group
             state.failedCount > 0 -> Icons.Outlined.ErrorOutline
             state.activeBackup?.status == BackupSessionStatus.PAUSED -> Icons.Filled.CloudSync
             state.activeBackup?.status == BackupSessionStatus.RUNNING -> Icons.Filled.CloudUpload
@@ -234,6 +240,7 @@ private fun BackupCardBody(
                                 state.failedTransferCount
                             )
 
+                            readOnly -> stringResource(Res.string.home_shared_drive)
                             state.totalFiles == 0 ->
                                 stringResource(Res.string.home_backup_nothing_to_back_up)
 
@@ -275,6 +282,7 @@ private fun BackupCardBody(
                                 Formatters.bytes(state.transferProgress.totalBytes)
                             )
 
+                            readOnly -> stringResource(Res.string.home_read_only)
                             else -> backupFreshnessLabel(
                                 autoBackupEnabled = state.autoBackupEnabled,
                                 lastBackupAt = state.lastBackupAt,
@@ -287,7 +295,7 @@ private fun BackupCardBody(
                     )
                 }
             }
-            if (state.totalFiles > 0) {
+            if (state.totalFiles > 0 && !readOnly) {
                 BackupSummary(
                     backedUp = state.backedUpCount,
                     waiting = state.pendingCount + state.localOnlyCount,
@@ -360,7 +368,7 @@ private fun BackupCardBody(
                 }
             }
             AnimatedVisibility(
-                visible = state.activeBackup == null && !transfersRunning,
+                visible = state.activeBackup == null && !transfersRunning && (!readOnly || transfersFailedOnly),
                 enter = fadeIn() + expandVertically(),
                 exit = fadeOut() + shrinkVertically()
             ) {
@@ -372,7 +380,7 @@ private fun BackupCardBody(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Button(
+                        if (!readOnly) Button(
                             onClick = when {
                                 pending > 0 -> onBackUpPending
                                 foldersSelected -> onScanNow

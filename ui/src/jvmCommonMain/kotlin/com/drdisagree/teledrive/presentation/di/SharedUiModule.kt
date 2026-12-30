@@ -1,12 +1,16 @@
 package com.drdisagree.teledrive.presentation.di
 
 import com.drdisagree.teledrive.presentation.AppViewModel
+import com.drdisagree.teledrive.presentation.activity.ActivityViewModel
 import com.drdisagree.teledrive.presentation.analysis.StorageAnalysisViewModel
+import com.drdisagree.teledrive.presentation.applock.FolderPinViewModel
 import com.drdisagree.teledrive.presentation.assistant.AiSetupViewModel
 import com.drdisagree.teledrive.presentation.assistant.AssistantViewModel
 import com.drdisagree.teledrive.presentation.automation.AutomationViewModel
 import com.drdisagree.teledrive.presentation.automation.BackupCheckViewModel
 import com.drdisagree.teledrive.presentation.channels.ChannelsViewModel
+import com.drdisagree.teledrive.presentation.channels.DrivePeopleViewModel
+import com.drdisagree.teledrive.presentation.channels.JoinDriveViewModel
 import com.drdisagree.teledrive.presentation.cleanup.PhotoCleanupViewModel
 import com.drdisagree.teledrive.presentation.cloud.CloudAccountsViewModel
 import com.drdisagree.teledrive.presentation.cloud.CloudBrowserViewModel
@@ -31,9 +35,16 @@ import com.drdisagree.teledrive.presentation.search.SearchViewModel
 import com.drdisagree.teledrive.presentation.settings.AppDataViewModel
 import com.drdisagree.teledrive.presentation.settings.ExclusionsViewModel
 import com.drdisagree.teledrive.presentation.settings.SettingsViewModel
+import com.drdisagree.teledrive.presentation.sign.SignPdfViewModel
+import com.drdisagree.teledrive.presentation.tools.DriveCopyViewModel
 import com.drdisagree.teledrive.presentation.tools.FileToolsViewModel
 import com.drdisagree.teledrive.presentation.tools.LinksViewModel
+import com.drdisagree.teledrive.presentation.tools.PaperViewModel
+import com.drdisagree.teledrive.presentation.tools.RecorderViewModel
 import com.drdisagree.teledrive.presentation.tools.ScanViewModel
+import com.drdisagree.teledrive.presentation.tools.TemporaryViewModel
+import com.drdisagree.teledrive.presentation.tools.UnpackViewModel
+import com.drdisagree.teledrive.presentation.tools.WifiShareViewModel
 import com.drdisagree.teledrive.presentation.transfers.TransfersViewModel
 import com.drdisagree.teledrive.presentation.trash.TrashViewModel
 import org.koin.core.module.dsl.singleOf
@@ -48,6 +59,17 @@ val sharedUiModule = module {
     viewModelOf(::AppViewModel)
     viewModelOf(::PreviewViewModel)
     viewModelOf(::ChannelsViewModel)
+    viewModelOf(::DrivePeopleViewModel)
+    viewModelOf(::JoinDriveViewModel)
+    viewModelOf(::DriveCopyViewModel)
+    viewModelOf(::WifiShareViewModel)
+    viewModelOf(::RecorderViewModel)
+    viewModelOf(::PaperViewModel)
+    viewModelOf(::UnpackViewModel)
+    viewModelOf(::SignPdfViewModel)
+    viewModelOf(::FolderPinViewModel)
+    viewModelOf(::ActivityViewModel)
+    viewModelOf(::TemporaryViewModel)
     viewModelOf(::CollectionViewModel)
     viewModelOf(::FilesViewModel)
     viewModelOf(::GalleryViewModel)

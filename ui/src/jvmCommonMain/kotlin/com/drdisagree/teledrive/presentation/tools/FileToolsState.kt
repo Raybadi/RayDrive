@@ -16,6 +16,10 @@ class FileToolsState(val filesOf: suspend (List<String>) -> List<DriveFile> = { 
     var request by mutableStateOf<FileToolRequest?>(null)
         private set
 
+    /** The open drive is someone else's, and only for looking. */
+    var readOnly by mutableStateOf(false)
+        internal set
+
     private val _routes = MutableSharedFlow<Route>(extraBufferCapacity = 1)
 
     /** Screens a tool wants to open; the scaffold follows them. */

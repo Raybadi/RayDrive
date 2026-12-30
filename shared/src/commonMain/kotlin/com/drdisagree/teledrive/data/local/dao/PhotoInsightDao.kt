@@ -19,6 +19,7 @@ interface PhotoInsightDao {
     @Query(
         """SELECT * FROM files
             WHERE category = 'IMAGE' AND localPath IS NOT NULL AND trashedAt IS NULL AND chatId IS :chatId
+              AND $FILES_NOT_LOCKED
               AND id NOT IN (SELECT fileId FROM photo_labels) AND id NOT IN (:skip)
             ORDER BY addedAt DESC LIMIT :limit"""
     )
@@ -39,6 +40,7 @@ interface PhotoInsightDao {
     @Query(
         """SELECT * FROM files
             WHERE category = 'IMAGE' AND trashedAt IS NULL AND isHidden = 0 AND chatId IS :chatId
+              AND $FILES_NOT_LOCKED
               AND id NOT IN (SELECT fileId FROM photo_looks) AND id NOT IN (:skip)
             ORDER BY createdAt DESC LIMIT :limit"""
     )
@@ -46,7 +48,8 @@ interface PhotoInsightDao {
 
     @Query(
         """SELECT photo_looks.* FROM photo_looks JOIN files ON files.id = photo_looks.fileId
-            WHERE files.trashedAt IS NULL AND files.isHidden = 0 AND files.chatId IS :chatId"""
+            WHERE files.trashedAt IS NULL AND files.isHidden = 0 AND files.chatId IS :chatId
+              AND $FILES_NOT_LOCKED"""
     )
     fun observeLooks(chatId: Long?): Flow<List<PhotoLookEntity>>
 

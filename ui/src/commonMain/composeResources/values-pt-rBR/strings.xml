@@ -490,7 +490,6 @@
     <string name="preview_chevron">Seta</string>
     <string name="preview_confirm_trash_file_message">&quot;%1$s&quot; será movido para a lixeira. Você poderá restaurá-lo mais tarde.</string>
     <string name="preview_download_view">Baixar para visualizar</string>
-    <string name="preview_extraction_supported_yet_download">A extração ainda não é suportada. Baixe o arquivo compactado para abri-lo.</string>
     <string name="preview_fetch_failed">Não foi possível obter o arquivo</string>
     <string name="preview_file_info">Informações do arquivo</string>
     <string name="preview_forward_10_seconds">Avançar 10 segundos</string>

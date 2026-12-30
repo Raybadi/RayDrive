@@ -41,6 +41,17 @@ sealed interface AppError {
 
     data object LastDriveRemaining : AppError
 
+    /** The drive belongs to someone else, who only lets this account look. */
+    data object ReadOnlyDrive : AppError
+
+    data object NotADriveLink : AppError
+
+    /** Something private would become readable for everyone in the drive. */
+    data object DriveIsShared : AppError
+
+    /** It has to be opened with its PIN first. */
+    data object FolderLocked : AppError
+
     data object ImageUnreadable : AppError
 
     data object ChannelLimitReached : AppError

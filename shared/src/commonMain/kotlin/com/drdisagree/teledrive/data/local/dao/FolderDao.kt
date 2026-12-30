@@ -32,6 +32,10 @@ interface FolderDao {
     @Query("UPDATE folders SET parentId = :to, changedAt = :changedAt WHERE parentId = :from")
     suspend fun reparentChildren(from: String, to: String, changedAt: Long)
 
+    /** Without this, merging a locked folder into its twin would open it. */
+    @Query("INSERT OR IGNORE INTO locked_folders (folderId, lockedAt) SELECT :to, lockedAt FROM locked_folders WHERE folderId = :from")
+    suspend fun keepLocked(from: String, to: String)
+
     @Query(
         """UPDATE folders SET preTrashParentId = :to, changedAt = :changedAt
            WHERE preTrashParentId = :from"""
@@ -91,6 +95,7 @@ interface FolderDao {
              FROM folders
             WHERE parentId IS :parentId AND chatId IS :chatId AND trashedAt IS NULL
               AND (:showHidden = 1 OR isHidden = 0)
+              AND (:showHidden = 1 OR folders.parentId IS NULL OR folders.parentId NOT IN $LOCKED_IDS)
               AND (:showArchived = 1 OR isArchived = 0)
             ORDER BY name COLLATE NOCASE ASC"""
     )
@@ -124,6 +129,7 @@ interface FolderDao {
               AND name LIKE :pattern ESCAPE '\'
               AND (:underId IS NULL OR id IN (SELECT id FROM scope_folders))
               AND (:showHidden = 1 OR id NOT IN (SELECT id FROM hidden_folders))
+              AND id NOT IN $LOCKED_IDS
               AND (:showArchived = 1 OR id NOT IN (SELECT id FROM archived_folders))
             ORDER BY name COLLATE NOCASE ASC
             LIMIT :limit"""
@@ -317,7 +323,10 @@ interface FolderDao {
     )
     suspend fun untrashedChildrenOfTrashed(chatId: Long?): List<FolderEntity>
 
-    @Query("SELECT * FROM folders WHERE trashedAt IS NOT NULL AND trashedAt < :threshold")
+    @Query(
+        """SELECT * FROM folders WHERE trashedAt IS NOT NULL AND trashedAt < :threshold
+             AND (chatId IS NULL OR chatId NOT IN (SELECT chatId FROM storage_channels WHERE role != 'OWNER'))"""
+    )
     suspend fun trashOlderThan(threshold: Long): List<FolderEntity>
 
     @Query("SELECT * FROM folders WHERE trashedAt IS NOT NULL AND chatId IS :chatId")

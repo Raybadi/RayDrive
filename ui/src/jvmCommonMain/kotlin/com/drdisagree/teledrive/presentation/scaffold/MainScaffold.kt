@@ -61,6 +61,7 @@ import com.drdisagree.teledrive.core.common.NotificationDestinations
 import com.drdisagree.teledrive.core.files.LinkDownloads
 import com.drdisagree.teledrive.core.files.PendingShare
 import com.drdisagree.teledrive.core.media.queue.AudioQueue
+import com.drdisagree.teledrive.core.security.FolderLock
 import com.drdisagree.teledrive.data.repository.AppDataBackup
 import com.drdisagree.teledrive.domain.model.StartPage
 import com.drdisagree.teledrive.domain.repository.FileRepository
@@ -189,6 +190,14 @@ internal fun MainScaffold(
                 is LinkDownloads.Result.Failed -> notices.post(UiText.Resource(result.problem.textRes))
             }
         }
+    }
+    val folderLock = koinInject<FolderLock>()
+    LaunchedEffect(folderLock) {
+        folderLock.interrupted.collect { navController.popBackStack<Route.Files>(inclusive = false) }
+    }
+    LaunchedEffect(currentDestination?.route) {
+        // These list or show something else, so the user has left the locked folders.
+        if (currentDestination != null && LEAVES_LOCKED.any { currentDestination.hasRoute(it) }) folderLock.close()
     }
     val appData = koinInject<AppDataBackup>()
     LaunchedEffect(onboardingComplete) {
@@ -430,3 +439,8 @@ private val LinkDownloads.Problem.textRes: StringResource
         LinkDownloads.Problem.NO_SPACE -> Res.string.link_no_space
         LinkDownloads.Problem.INTERRUPTED -> Res.string.link_interrupted
     }
+
+private val LEAVES_LOCKED = listOf(
+    Route.Home::class, Route.Gallery::class, Route.Transfers::class, Route.Settings::class, Route.Search::class,
+    Route.Trash::class, Route.Channels::class, Route.Reminders::class, Route.Activity::class, Route.Playlists::class
+)

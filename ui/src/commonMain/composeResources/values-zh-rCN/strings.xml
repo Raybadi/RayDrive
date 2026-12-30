@@ -468,7 +468,6 @@
     <string name="preview_chevron">箭头</string>
     <string name="preview_confirm_trash_file_message">“%1$s”将被移入回收站，你可以稍后恢复。</string>
     <string name="preview_download_view">下载后查看</string>
-    <string name="preview_extraction_supported_yet_download">暂不支持解压，请下载压缩包后再打开。</string>
     <string name="preview_fetch_failed">无法获取文件</string>
     <string name="preview_file_info">文件信息</string>
     <string name="preview_forward_10_seconds">前进 10 秒</string>

@@ -29,6 +29,8 @@ import androidx.compose.material.icons.filled.DriveFileRenameOutline
 import androidx.compose.material.icons.filled.DriveFolderUpload
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.OfflinePin
 import androidx.compose.material.icons.filled.Palette
@@ -78,12 +80,14 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.drdisagree.teledrive.domain.model.DriveFolder
 import com.drdisagree.teledrive.domain.model.ViewMode
+import com.drdisagree.teledrive.presentation.applock.FolderGate
 import com.drdisagree.teledrive.presentation.common.AppBackHandler
 import com.drdisagree.teledrive.presentation.common.CollectSnackbarMessages
 import com.drdisagree.teledrive.presentation.common.add
@@ -128,6 +132,7 @@ import com.drdisagree.teledrive.presentation.platform.LocalFileSharer
 import com.drdisagree.teledrive.presentation.platform.LocalFolderPicker
 import com.drdisagree.teledrive.presentation.platform.LocalMultiFilePicker
 import com.drdisagree.teledrive.presentation.platform.LocalPlatformCapabilities
+import com.drdisagree.teledrive.presentation.platform.LocalSoundRecorder
 import com.drdisagree.teledrive.presentation.platform.PickResult
 import com.drdisagree.teledrive.presentation.preview.PreviewSequence
 import com.drdisagree.teledrive.presentation.tools.FileToolRequest
@@ -168,6 +173,7 @@ import com.drdisagree.teledrive.resources.files_copy_to
 import com.drdisagree.teledrive.resources.files_cut
 import com.drdisagree.teledrive.resources.files_delete_local
 import com.drdisagree.teledrive.resources.files_delete_local_copies
+import com.drdisagree.teledrive.resources.files_empty_shared
 import com.drdisagree.teledrive.resources.files_file_exists_message
 import com.drdisagree.teledrive.resources.files_file_keep_both
 import com.drdisagree.teledrive.resources.files_file_replace
@@ -196,6 +202,8 @@ import com.drdisagree.teledrive.resources.files_share_destination_title
 import com.drdisagree.teledrive.resources.files_show_in_file_manager
 import com.drdisagree.teledrive.resources.files_sort
 import com.drdisagree.teledrive.resources.info_details
+import com.drdisagree.teledrive.resources.lock_folder
+import com.drdisagree.teledrive.resources.lock_remove
 import com.drdisagree.teledrive.resources.note_edit_action
 import com.drdisagree.teledrive.resources.note_new
 import com.drdisagree.teledrive.resources.preview_remove_favorites
@@ -228,6 +236,7 @@ fun FilesScreen(
     viewModel: FilesViewModel = koinViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val tools = LocalFileTools.current
     val renameTarget by viewModel.renameTarget.collectAsStateWithLifecycle()
     val files = viewModel.pagedFiles.collectAsLazyPagingItems()
     val infoTarget by viewModel.infoTarget.collectAsStateWithLifecycle()
@@ -260,6 +269,11 @@ fun FilesScreen(
 
     CollectSnackbarMessages(viewModel.messages, snackbarHostState)
     val lifecycleOwner = LocalLifecycleOwner.current
+    LifecycleResumeEffect(viewModel) {
+        viewModel.onShown()
+        onPauseOrDispose { }
+    }
+    LaunchedEffect(state.gated) { if (state.gated) viewModel.clearSelection() }
     LaunchedEffect(state.folderGone) {
         if (!state.folderGone) return@LaunchedEffect
         val survivor = viewModel.onFolderGone()
@@ -421,6 +435,20 @@ fun FilesScreen(
                     children = organize
                 )
             )
+            val lockable = state.folders.singleOrNull { it.id in state.folderSelection }.takeIf { state.selectionCount == 1 }
+            lockable?.let { folder ->
+                add(
+                    MenuAction(
+                        label = stringResource(if (folder.isLocked) Res.string.lock_remove else Res.string.lock_folder),
+                        icon = if (folder.isLocked) Icons.Filled.LockOpen else Icons.Filled.Lock
+                    ) {
+                        tools.open(
+                            if (folder.isLocked) FileToolRequest.UnlockFolder(folder.id) else FileToolRequest.LockFolder(folder.id)
+                        )
+                        viewModel.clearSelection()
+                    }
+                )
+            }
             if (filesOnly) toolsMenu(state.selection, onUsed = viewModel::clearSelection)?.let { add(it) }
             if (editableNote) {
                 add(
@@ -462,7 +490,8 @@ fun FilesScreen(
         label = stringResource(Res.string.files_cut),
         icon = Icons.Filled.ContentCut
     ) { viewModel.cutSelected() }
-    val backgroundActions = listOfNotNull(
+    val canAdd = !tools.readOnly && !state.gated
+    val backgroundActions = if (!canAdd) emptyList() else listOfNotNull(
         pasteAction.takeIf { canPaste },
         MenuAction(
             label = stringResource(Res.string.files_new_folder),
@@ -539,25 +568,27 @@ fun FilesScreen(
     var snackbarHeight by remember { mutableStateOf(0.dp) }
     val fabBinding = remember { FilesFabBinding() }
     val scanner = LocalDocumentScanner.current
-    val tools = LocalFileTools.current
+    val recorder = LocalSoundRecorder.current
     val filesFab = LocalFilesFab.current
     val barLift by rememberUpdatedState(
         (LocalBottomBarInset.current - FabScaffoldInset).coerceAtLeast(0.dp)
     )
+    val gated by rememberUpdatedState(state.gated)
     val selectionHidesFab by rememberUpdatedState(state.selectionMode && !plainClick)
     LaunchedEffect(fabBinding) {
-        snapshotFlow { fabVisible && !selectionHidesFab }.collect { fabBinding.visible = it }
+        snapshotFlow { fabVisible && !selectionHidesFab && !tools.readOnly && !gated }.collect { fabBinding.visible = it }
     }
     LaunchedEffect(fabBinding) {
         snapshotFlow { snackbarHeight + barLift }.collect { fabBinding.lift = it }
     }
     SideEffect {
-        fabBinding.visible = fabVisible && !selectionHidesFab
+        fabBinding.visible = fabVisible && !selectionHidesFab && !tools.readOnly && !gated
         fabBinding.lift = snackbarHeight + barLift
         fabBinding.onAddFiles = onPickUploads
         fabBinding.onAddFolder = onPickUploadFolder
         fabBinding.onNewNote = { onNewNote(state.folderId) }
         fabBinding.onFromLink = { tools.open(FileToolRequest.FromLink(state.folderId)) }
+        fabBinding.onRecord = recorder?.let { { tools.open(FileToolRequest.Record(state.folderId)) } }
         fabBinding.onScan = scanner?.let { { it.scan { scan -> tools.open(FileToolRequest.TidyScan(scan, state.folderId)) } } }
     }
     DisposableEffect(filesFab, fabBinding) {
@@ -703,12 +734,14 @@ fun FilesScreen(
                                                     )
                                                 }
                                             }
-                                            IconTooltip(label = stringResource(Res.string.files_new_folder)) {
-                                                IconButton(onClick = { showCreateFolder = true }) {
-                                                    Icon(
-                                                        Icons.Filled.CreateNewFolder,
-                                                        contentDescription = stringResource(Res.string.files_new_folder)
-                                                    )
+                                            if (canAdd) {
+                                                IconTooltip(label = stringResource(Res.string.files_new_folder)) {
+                                                    IconButton(onClick = { showCreateFolder = true }) {
+                                                        Icon(
+                                                            Icons.Filled.CreateNewFolder,
+                                                            contentDescription = stringResource(Res.string.files_new_folder)
+                                                        )
+                                                    }
                                                 }
                                             }
                                             Box {
@@ -764,7 +797,9 @@ fun FilesScreen(
                         modifier = Modifier.fillMaxSize(),
                         indicatorPadding = PaddingValues(top = contentTop)
                     ) {
-                        if (isLoading) {
+                        if (state.gated) {
+                            FolderGate(Modifier.padding(top = contentTop, bottom = LocalBottomBarInset.current))
+                        } else if (isLoading) {
                             CollectionSkeleton(
                                 columns = if (state.viewMode == ViewMode.GRID) state.gridSize else 1,
                                 contentPadding = PaddingValues(
@@ -804,13 +839,13 @@ fun FilesScreen(
                                     EmptyState(
                                         icon = Icons.Outlined.FolderOff,
                                         title = stringResource(Res.string.files_nothing_here_yet),
-                                        description = if (state.folderId == null) {
-                                            stringResource(Res.string.files_back_import_appear)
-                                        } else {
-                                            null
+                                        description = when {
+                                            tools.readOnly -> stringResource(Res.string.files_empty_shared)
+                                            state.folderId == null -> stringResource(Res.string.files_back_import_appear)
+                                            else -> null
                                         },
                                         modifier = Modifier.padding(top = contentTop),
-                                        actionLabel = stringResource(Res.string.files_add_files),
+                                        actionLabel = if (canAdd) stringResource(Res.string.files_add_files) else null,
                                         onAction = onPickUploads
                                     )
                                 }

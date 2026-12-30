@@ -7,12 +7,14 @@ import com.drdisagree.teledrive.core.crypto.StreamCrypto
 import com.drdisagree.teledrive.core.crypto.WrappedKeyRepository
 import com.drdisagree.teledrive.core.files.AppStoragePaths
 import com.drdisagree.teledrive.core.settings.SettingsChanges
+import com.drdisagree.teledrive.core.telegram.DriveStanding
 import com.drdisagree.teledrive.core.telegram.RemoteDocument
 import com.drdisagree.teledrive.core.telegram.RemoteDocumentPage
 import com.drdisagree.teledrive.core.telegram.TelegramClient
 import com.drdisagree.teledrive.core.telegram.TelegramDownloadEvent
 import com.drdisagree.teledrive.core.telegram.TelegramUploadEvent
 import com.drdisagree.teledrive.core.transfer.MaintenanceScheduler
+import com.drdisagree.teledrive.data.local.FileQueryBuilder
 import com.drdisagree.teledrive.data.local.entity.AssistantChatEntity
 import com.drdisagree.teledrive.data.local.entity.FileRuleEntity
 import com.drdisagree.teledrive.data.local.entity.PlaylistEntity
@@ -21,16 +23,17 @@ import com.drdisagree.teledrive.data.local.entity.ReminderEntity
 import com.drdisagree.teledrive.data.local.entity.SmartFolderEntity
 import com.drdisagree.teledrive.data.local.entity.TagEntity
 import com.drdisagree.teledrive.domain.model.AppDataRestored
+import com.drdisagree.teledrive.domain.model.DriveRole
+import com.drdisagree.teledrive.domain.model.FileQuerySpec
 import com.drdisagree.teledrive.domain.model.ReminderRepeat
 import com.drdisagree.teledrive.domain.repository.BackupRepository
-import com.drdisagree.teledrive.data.local.FileQueryBuilder
-import com.drdisagree.teledrive.domain.model.FileQuerySpec
 import com.drdisagree.teledrive.testing.unused
 import java.io.File
 import java.util.zip.GZIPInputStream
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -102,11 +105,13 @@ class AppDataBackupTest {
             }, unused(), unused()
         )
         val backup = AppDataBackup(
-            harness.database.appDataDao(), telegram, harness.driveKeys, StreamCrypto(), harness.settings, changes,
+            harness.database.appDataDao(), telegram, FakeSharing(standing), harness.driveKeys, StreamCrypto(), harness.settings, changes,
             Reminders(harness.database.automationDao(), { planned += it }), { chats[0]++ }, harness.activeChannel, paths, { "Pixel" }, { clock }
         )
         return Phone(backup, harness, planned, chats)
     }
+
+    private var standing = DriveStanding(DriveRole.OWNER, memberCount = 1, invited = false)
 
     @After
     fun tearDown() {
@@ -162,6 +167,28 @@ class AppDataBackupTest {
             assertEquals(1, second.reminders.size)
             val prefs = other.settings.preferences.first()
             assertEquals(5 to listOf("Apa yang baru?"), prefs.gridSize to prefs.aiFavorites)
+        }
+    }
+
+    @Test
+    fun `nothing is saved where someone else can read it`() = runBlocking {
+        fill(harness)
+        val before = phone(harness).backup
+        assertEquals(AppResult.Success(Unit), before.save())
+        assertEquals(1, (before.copies() as AppResult.Success).value.size)
+        assertEquals(AppResult.Success(Unit), before.clear(TEST_CHAT))
+        assertEquals(0, (before.copies() as AppResult.Success).value.size)
+
+        listOf(
+            DriveStanding(DriveRole.OWNER, memberCount = 2, invited = false),
+            DriveStanding(DriveRole.OWNER, memberCount = 1, invited = true),
+            DriveStanding(DriveRole.EDITOR, memberCount = 1, invited = false),
+        ).forEach {
+            standing = it
+            val backup = phone(harness).backup
+            assertEquals(AppResult.Failure(AppError.DriveIsShared), backup.save())
+            assertEquals(AppResult.Success(Unit), backup.save(automatic = true))
+            assertEquals(0, (backup.copies() as AppResult.Success).value.size)
         }
     }
 

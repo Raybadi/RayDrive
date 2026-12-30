@@ -88,4 +88,6 @@
     <string name="notification_reminder_due">%1$s, jatuh tempo %2$s</string>
     <string name="notification_answered">Raybot sudah menjawab</string>
     <string name="voice_prompt">Mau dibantu apa?</string>
+    <string name="notification_recording_title">Merekam suara</string>
+    <string name="notification_recording_text">RayDrive sedang memakai mikrofon</string>
 </resources>

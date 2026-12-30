@@ -15,4 +15,5 @@ class FilesFabBinding {
     var onNewNote: () -> Unit = {}
     var onFromLink: () -> Unit = {}
     var onScan: (() -> Unit)? = null
+    var onRecord: (() -> Unit)? = null
 }

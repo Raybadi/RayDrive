@@ -28,4 +28,7 @@ val daosModule = module {
     single { get<TeleDriveDatabase>().photoInsightDao() }
     single { get<TeleDriveDatabase>().appDataDao() }
     single { get<TeleDriveDatabase>().fileCheckDao() }
+    single { get<TeleDriveDatabase>().activityDao() }
+    single { get<TeleDriveDatabase>().fileExpiryDao() }
+    single { get<TeleDriveDatabase>().lockedFolderDao() }
 }

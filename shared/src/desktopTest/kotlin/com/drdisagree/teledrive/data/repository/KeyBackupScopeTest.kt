@@ -48,6 +48,7 @@ class KeyBackupScopeTest {
     private val drives = mutableListOf(OLD, LEGACY, NEW)
     private val own = mutableSetOf<Long>()
     private val shared = mutableSetOf(OLD)
+    private val others = mutableSetOf<Long>()
     private val channels = object : StorageChannelDao by unused() {
         override suspend fun all(): List<StorageChannelEntity> =
             drives.map { StorageChannelEntity(chatId = it, title = "$it", addedAt = 0, lastOpenedAt = 0) }
@@ -62,6 +63,7 @@ class KeyBackupScopeTest {
             shared += chatId
         }
 
+        override suspend fun othersChatIds(): List<Long> = others.toList()
         override suspend fun shareKeyWithUntouchedDrives() = Unit
         override suspend fun byId(chatId: Long): StorageChannelEntity? = null
     }
@@ -173,6 +175,38 @@ class KeyBackupScopeTest {
         )
         assertTrue(driveKeys.usesOwnKey(LEGACY))
         assertTrue(driveKeys.ownKey(LEGACY)!!.contentEquals(ByteArray(32) { 7 }))
+    }
+
+    @Test
+    fun `the account key of whoever shares a drive never takes the place of ours`() = runBlocking {
+        backUpOldDrive()
+        val ours = driveKeys.sharedKey()!!.copyOf()
+        driveKeys.markOthers(NEW, true)
+        telegram.add(
+            NEW, KeyBackupCodec.BACKUP_FILE_NAME, KeyBackupRepositoryImpl.BACKUP_MARKER,
+            keyBackupCodec.encode(ByteArray(32) { 9 }, "theirs".toCharArray(), null)
+        )
+        telegram.add(NEW, fileName = "a.jpg", caption = sharedKeyCaption())
+
+        assertEquals(AppResult.Failure(AppError.NotFound), repository.restore(NEW, "theirs".toCharArray()))
+        assertTrue(driveKeys.sharedKey()!!.contentEquals(ours))
+        // Our key fits the caption by chance here, but in their drive it is never even tried.
+        assertTrue(manifestCodec.isLocked(sharedKeyCaption(), NEW))
+        assertEquals(null, manifestCodec.decode(sharedKeyCaption(), NEW))
+        assertFalse(driveKeys.usesSharedKey(NEW) || driveKeys.encryptsUploads(NEW))
+        assertTrue(repository.createBackup(NEW, "x".toCharArray(), null) is AppResult.Failure)
+    }
+
+    @Test
+    fun `the key of a shared drive itself opens it for members`() = runBlocking {
+        driveKeys.markOthers(NEW, true)
+        telegram.add(
+            NEW, KeyBackupCodec.BACKUP_FILE_NAME, "${KeyBackupRepositoryImpl.BACKUP_MARKER} ${KeyBackupRepositoryImpl.OWN_KEY_MARKER}",
+            keyBackupCodec.encode(ByteArray(32) { 9 }, "bersama".toCharArray(), null, ownKey = true)
+        )
+        assertEquals(AppResult.Success(true), repository.restore(NEW, "bersama".toCharArray()))
+        assertTrue(driveKeys.ownKey(NEW)!!.contentEquals(ByteArray(32) { 9 }))
+        assertTrue(driveKeys.encryptsUploads(NEW))
     }
 
     private class ChatsTelegram : TelegramClient by unused() {

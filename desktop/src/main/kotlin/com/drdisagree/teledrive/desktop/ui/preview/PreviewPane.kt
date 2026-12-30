@@ -1,12 +1,11 @@
 package com.drdisagree.teledrive.desktop.ui.preview
 
-import com.drdisagree.teledrive.core.common.SafeLog
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -24,6 +23,7 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
@@ -49,6 +49,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
+import com.drdisagree.teledrive.core.common.SafeLog
 import com.drdisagree.teledrive.core.files.MimeTypes
 import com.drdisagree.teledrive.desktop.media.player.DesktopMediaPlayer
 import com.drdisagree.teledrive.desktop.media.player.VlcPlayback
@@ -60,13 +61,15 @@ import com.drdisagree.teledrive.presentation.common.MarkdownText
 import com.drdisagree.teledrive.presentation.components.EmptyState
 import com.drdisagree.teledrive.presentation.components.ErrorState
 import com.drdisagree.teledrive.presentation.components.LoadingState
-import com.drdisagree.teledrive.presentation.components.iconFor
 import com.drdisagree.teledrive.presentation.components.VerticalScrollbar
+import com.drdisagree.teledrive.presentation.components.iconFor
 import com.drdisagree.teledrive.presentation.platform.LocalUrlOpener
-import com.drdisagree.teledrive.presentation.preview.pdf.PdfViewer
 import com.drdisagree.teledrive.presentation.preview.PreviewContent
-import com.drdisagree.teledrive.presentation.preview.SpreadsheetPreview
 import com.drdisagree.teledrive.presentation.preview.PreviewViewModel
+import com.drdisagree.teledrive.presentation.preview.SpreadsheetPreview
+import com.drdisagree.teledrive.presentation.preview.pdf.PdfViewer
+import com.drdisagree.teledrive.presentation.tools.FileToolRequest
+import com.drdisagree.teledrive.presentation.tools.LocalFileTools
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.common_download
 import com.drdisagree.teledrive.resources.preview_image_undecodable
@@ -74,11 +77,12 @@ import com.drdisagree.teledrive.resources.preview_no_preview
 import com.drdisagree.teledrive.resources.preview_preparing
 import com.drdisagree.teledrive.resources.preview_progress_bytes
 import com.drdisagree.teledrive.resources.preview_truncated_download_view
+import com.drdisagree.teledrive.resources.unpack_title
 import me.saket.telephoto.zoomable.ZoomSpec
-import org.jetbrains.compose.animatedimage.animate
 import me.saket.telephoto.zoomable.ZoomableContentLocation
 import me.saket.telephoto.zoomable.rememberZoomableState
 import me.saket.telephoto.zoomable.zoomable
+import org.jetbrains.compose.animatedimage.animate
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -322,6 +326,13 @@ internal fun PreviewPane(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp)
                 ) {
+                    item {
+                        val tools = LocalFileTools.current
+                        Button(
+                            onClick = { tools.open(FileToolRequest.Unpack(file.id)) },
+                            modifier = Modifier.padding(bottom = 8.dp)
+                        ) { Text(stringResource(Res.string.unpack_title)) }
+                    }
                     items(current.entries) { entry ->
                         Row(
                             modifier = Modifier

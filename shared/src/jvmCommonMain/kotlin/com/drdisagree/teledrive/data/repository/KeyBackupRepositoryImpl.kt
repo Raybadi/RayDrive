@@ -37,6 +37,9 @@ class KeyBackupRepositoryImpl(
         passphrase: CharArray,
         hint: String?
     ): AppResult<Unit> = runTelegram {
+        if (driveKeys.isOthers(chatId)) {
+            return@runTelegram AppResult.Failure(AppError.UnsupportedOperation("Only the owner of a drive sets its key"))
+        }
         if (driveKeys.usesSharedKey(chatId)) {
             return@runTelegram backUpSharedKey(chatId, passphrase, hint)
         }
@@ -153,7 +156,8 @@ class KeyBackupRepositoryImpl(
     }
 
     private suspend fun backupFor(chatId: Long): RemoteDocument? = when {
-        driveKeys.usesOwnKey(chatId) -> existingBackup(chatId, ownKey = true)
+        // The key of someone's whole account would replace this account's own if it were taken over.
+        driveKeys.usesOwnKey(chatId) || driveKeys.isOthers(chatId) -> existingBackup(chatId, ownKey = true)
         driveKeys.usesSharedKey(chatId) ->
             existingBackup(chatId, ownKey = false) ?: sharedBackupElsewhere(chatId)
 
@@ -185,7 +189,7 @@ class KeyBackupRepositoryImpl(
 
     private suspend fun sharedBackupElsewhere(chatId: Long): RemoteDocument? {
         val others = channelDao.all().map { it.chatId }
-            .filter { it != chatId && !driveKeys.usesOwnKey(it) }
+            .filter { it != chatId && !driveKeys.usesOwnKey(it) && !driveKeys.isOthers(it) }
         for (other in others) {
             existingBackup(other, ownKey = false)?.let { return it }
         }

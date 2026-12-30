@@ -13,7 +13,9 @@ data class DriveFolder(
     val createdAt: Long,
     val modifiedAt: Long,
     val fileCount: Int = 0,
-    val folderCount: Int = 0
+    val folderCount: Int = 0,
+    /** Filled in where folders are listed; opens only with the PIN on this device. */
+    val isLocked: Boolean = false
 ) {
     val isTrashed: Boolean get() = trashedAt != null
 }

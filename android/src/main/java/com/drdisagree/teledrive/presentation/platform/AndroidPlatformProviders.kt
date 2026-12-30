@@ -30,6 +30,8 @@ import com.drdisagree.teledrive.core.permissions.openBatteryOptimization
 import com.drdisagree.teledrive.domain.model.AppTheme
 import com.drdisagree.teledrive.domain.model.UserPreferences
 import com.drdisagree.teledrive.domain.repository.SettingsRepository
+import com.drdisagree.teledrive.presentation.applock.canRecognise
+import com.drdisagree.teledrive.presentation.applock.recognise
 import com.drdisagree.teledrive.presentation.applock.requireDeviceOwner
 import com.drdisagree.teledrive.presentation.common.openLink
 import com.drdisagree.teledrive.presentation.common.shareLocalFiles
@@ -194,14 +196,21 @@ fun ProvidePlatformActions(content: @Composable () -> Unit) {
     }
 
     val deviceOwnerGate = remember(activity) {
-        DeviceOwnerGate { title, subtitle, onDenied, onConfirmed ->
-            requireDeviceOwner(
-                activity = activity as? FragmentActivity,
-                title = title,
-                subtitle = subtitle,
-                onDenied = onDenied,
-                onConfirmed = onConfirmed
-            )
+        object : DeviceOwnerGate {
+            private val host = activity as? FragmentActivity
+
+            override fun require(
+                title: String,
+                subtitle: String,
+                onDenied: (String?) -> Unit,
+                onConfirmed: () -> Unit
+            ) = requireDeviceOwner(host, title, subtitle, onDenied, onConfirmed)
+
+            override val canRecognise: Boolean get() = canRecognise(host)
+
+            override fun recognise(title: String, subtitle: String, cancelLabel: String, onRecognised: () -> Unit) {
+                recognise(host ?: return, title, subtitle, cancelLabel, onRecognised)
+            }
         }
     }
 
@@ -240,6 +249,8 @@ fun ProvidePlatformActions(content: @Composable () -> Unit) {
         LocalVoiceInput provides voiceInput,
         LocalPhotoLocationAccess provides photoLocationAccess,
         LocalTvCaster provides tvCaster,
+        LocalSoundRecorder provides rememberSoundRecorder(),
+        LocalLanAccess provides rememberLanAccess(),
         LocalFileSharer provides fileSharer,
         LocalImageClipboard provides imageClipboard,
         LocalDeleteConsentLauncher provides deleteConsentLauncher,

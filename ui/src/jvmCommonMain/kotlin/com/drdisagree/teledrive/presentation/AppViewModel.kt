@@ -1,9 +1,11 @@
 package com.drdisagree.teledrive.presentation
 
+import kotlinx.coroutines.flow.update
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.drdisagree.teledrive.core.common.AppResult
 import com.drdisagree.teledrive.core.security.AppLockManager
+import com.drdisagree.teledrive.core.security.FolderLock
 import com.drdisagree.teledrive.core.telegram.TelegramAuthState
 import com.drdisagree.teledrive.core.transfer.DamagedUploads
 import com.drdisagree.teledrive.core.update.AppRelease
@@ -17,10 +19,12 @@ import com.drdisagree.teledrive.domain.repository.ChannelRepository
 import com.drdisagree.teledrive.domain.repository.SettingsRepository
 import com.drdisagree.teledrive.domain.repository.SyncRepository
 import com.drdisagree.teledrive.domain.repository.TelegramAuthRepository
+import com.drdisagree.teledrive.presentation.platform.PowerSaveMonitor
+import kotlin.concurrent.Volatile
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
-import com.drdisagree.teledrive.presentation.platform.PowerSaveMonitor
-import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,9 +35,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
@@ -47,6 +51,7 @@ class AppViewModel(
     private val syncRepository: SyncRepository,
     private val backupRepository: BackupRepository,
     private val channelRepository: ChannelRepository,
+    private val folderLock: FolderLock,
     private val appLockManager: AppLockManager,
     private val localDataWiper: LocalDataWiper,
     private val updateChecker: UpdateChecker,
@@ -157,6 +162,7 @@ class AppViewModel(
 
     fun onAppStopped() {
         appLockManager.onAppStopped()
+        folderLock.onAppStopped()
         stopFollowing()
     }
 

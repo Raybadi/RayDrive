@@ -1,22 +1,31 @@
 package com.drdisagree.teledrive.presentation.tools
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.DriveFileMove
 import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.BrandingWatermark
 import androidx.compose.material.icons.filled.Cast
 import androidx.compose.material.icons.filled.ContentCut
+import androidx.compose.material.icons.filled.Draw
 import androidx.compose.material.icons.filled.DriveFileRenameOutline
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.FolderZip
 import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Handyman
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.NotificationAdd
+import androidx.compose.material.icons.filled.Password
 import androidx.compose.material.icons.filled.PictureAsPdf
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import com.drdisagree.teledrive.core.ai.Transcriber
+import com.drdisagree.teledrive.core.files.MimeTypes
 import com.drdisagree.teledrive.domain.model.DriveFile
 import com.drdisagree.teledrive.domain.model.FileCategory
 import com.drdisagree.teledrive.presentation.components.MenuAction
@@ -24,19 +33,27 @@ import com.drdisagree.teledrive.presentation.navigation.Route
 import com.drdisagree.teledrive.presentation.platform.LocalTvCaster
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.ai_open
+import com.drdisagree.teledrive.resources.album_menu
+import com.drdisagree.teledrive.resources.copy_drive_title
 import com.drdisagree.teledrive.resources.edit_photo
 import com.drdisagree.teledrive.resources.pdf_arrange
 import com.drdisagree.teledrive.resources.pdf_from_photos
 import com.drdisagree.teledrive.resources.pdf_merge
+import com.drdisagree.teledrive.resources.pdf_password_menu
 import com.drdisagree.teledrive.resources.recording_prompt
 import com.drdisagree.teledrive.resources.recording_summary
 import com.drdisagree.teledrive.resources.reminder_set
 import com.drdisagree.teledrive.resources.share_link
+import com.drdisagree.teledrive.resources.sign_title
 import com.drdisagree.teledrive.resources.tags_title
+import com.drdisagree.teledrive.resources.temporary_title
 import com.drdisagree.teledrive.resources.tool_add_playlist
 import com.drdisagree.teledrive.resources.tool_more
 import com.drdisagree.teledrive.resources.tool_rename_many
 import com.drdisagree.teledrive.resources.tv_show
+import com.drdisagree.teledrive.resources.unpack_title
+import com.drdisagree.teledrive.resources.watermark_title
+import com.drdisagree.teledrive.resources.wifi_send
 import org.jetbrains.compose.resources.stringResource
 
 /** Menu entries for the selected files; [onUsed] clears the selection. */
@@ -115,10 +132,22 @@ internal fun specialActions(ids: List<String>, onUsed: () -> Unit): List<MenuAct
         }
         if (pdfs && sole != null) {
             add(MenuAction(stringResource(Res.string.pdf_arrange), Icons.Filled.ContentCut) { open(FileToolRequest.ArrangePdf(sole.id)) })
+            add(MenuAction(stringResource(Res.string.sign_title), Icons.Filled.Draw) { go(Route.SignPdf(sole.id)) })
+            add(MenuAction(stringResource(Res.string.pdf_password_menu), Icons.Filled.Password) { open(FileToolRequest.ProtectPdf(sole.id)) })
+        }
+        if (pdfs || photos) {
+            add(MenuAction(stringResource(Res.string.watermark_title), Icons.Filled.BrandingWatermark) { open(FileToolRequest.Watermark(ids, photos)) })
+        }
+        if (sole != null && MimeTypes.isArchive(sole.mimeType)) {
+            add(MenuAction(stringResource(Res.string.unpack_title), Icons.Filled.FolderZip) { open(FileToolRequest.Unpack(sole.id)) })
         }
         if (pdfs && sole == null) {
             add(MenuAction(stringResource(Res.string.pdf_merge), Icons.Filled.PictureAsPdf) { open(FileToolRequest.MergePdfs(ids)) })
         }
+        add(MenuAction(stringResource(Res.string.wifi_send), Icons.Filled.Wifi) { open(FileToolRequest.WifiShare(ids, files.first().folderId)) })
+        add(MenuAction(stringResource(Res.string.temporary_title), Icons.Filled.Timer) { open(FileToolRequest.MakeTemporary(ids)) })
+        add(MenuAction(stringResource(Res.string.album_menu), Icons.Filled.Group) { open(FileToolRequest.ShareAlbum(ids)) })
+        add(MenuAction(stringResource(Res.string.copy_drive_title), Icons.AutoMirrored.Filled.DriveFileMove) { open(FileToolRequest.CopyToDrive(ids)) })
         if (sole != null) {
             add(MenuAction(stringResource(Res.string.reminder_set), Icons.Filled.NotificationAdd) { open(FileToolRequest.Remind(sole.id)) })
         }

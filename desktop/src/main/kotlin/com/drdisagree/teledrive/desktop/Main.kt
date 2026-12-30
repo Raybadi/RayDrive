@@ -27,6 +27,7 @@ import coil3.request.Options
 import coil3.request.crossfade
 import com.drdisagree.teledrive.core.automation.Reminders
 import com.drdisagree.teledrive.core.automation.RuleRunner
+import com.drdisagree.teledrive.core.automation.TemporaryFiles
 import com.drdisagree.teledrive.core.cloud.CloudWorkScheduler
 import com.drdisagree.teledrive.core.files.AppStoragePaths
 import com.drdisagree.teledrive.core.files.PendingShare
@@ -141,6 +142,7 @@ fun main(args: Array<String>) {
         )
     }
     getKoin().get<RuleRunner>().start(backgroundScope)
+    getKoin().get<TemporaryFiles>().start(backgroundScope)
     getKoin().get<AppDataBackup>().start(backgroundScope)
     val autoStart = getKoin().get<DesktopAutoStart>()
     settingsRepository.preferences

@@ -20,6 +20,7 @@ import com.drdisagree.teledrive.domain.model.FileVersion
 import com.drdisagree.teledrive.domain.model.Playlist
 import com.drdisagree.teledrive.domain.model.SharedLink
 import com.drdisagree.teledrive.domain.model.TagColor
+import com.drdisagree.teledrive.domain.repository.ChannelRepository
 import com.drdisagree.teledrive.domain.repository.FileRepository
 import com.drdisagree.teledrive.domain.repository.FileTextRepository
 import com.drdisagree.teledrive.domain.repository.FileVersionRepository
@@ -69,6 +70,7 @@ class FileToolsViewModel(
     private val importer: FileImporter,
     private val notices: UserNotices,
     private val pdfs: PdfJobs,
+    channels: ChannelRepository,
     val sleepTimer: SleepTimer
 ) : ViewModel() {
 
@@ -77,6 +79,10 @@ class FileToolsViewModel(
 
     val allPlaylists: StateFlow<List<Playlist>> = playlists.observePlaylists()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val readOnly: StateFlow<Boolean> = channels.observeChannels()
+        .map { all -> all.firstOrNull { it.isActive }?.role?.canWrite == false }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     /** Null until the accounts are read, so "connect one first" never flashes up. */
     val connectedClouds: StateFlow<List<CloudProvider>?> = combine(

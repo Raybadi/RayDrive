@@ -7,6 +7,7 @@ import coil3.SingletonImageLoader
 import com.drdisagree.teledrive.core.automation.AssistantNotifier
 import com.drdisagree.teledrive.core.automation.Reminders
 import com.drdisagree.teledrive.core.automation.RuleRunner
+import com.drdisagree.teledrive.core.automation.TemporaryFiles
 import com.drdisagree.teledrive.core.cloud.CloudWorkScheduler
 import com.drdisagree.teledrive.core.common.AppNotifications
 import com.drdisagree.teledrive.core.common.SafeLog
@@ -69,6 +70,7 @@ class TeleDriveApplication : Application(), SingletonImageLoader.Factory {
     private val telegramClient: TelegramClient by inject()
 
     private val ruleRunner: RuleRunner by inject()
+    private val temporaryFiles: TemporaryFiles by inject()
     private val appDataBackup: AppDataBackup by inject()
 
     private val reminders: Reminders by inject()
@@ -97,6 +99,7 @@ class TeleDriveApplication : Application(), SingletonImageLoader.Factory {
         ).register(this)
         debugLogController.start(applicationScope, alwaysVerbose = BuildConfig.DEBUG)
         ruleRunner.start(applicationScope)
+        temporaryFiles.start(applicationScope)
         appDataBackup.start(applicationScope)
         assistantNotifier.start(this, applicationScope)
         applicationScope.launch {

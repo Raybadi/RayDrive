@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -32,12 +33,12 @@ import com.drdisagree.teledrive.resources.folder_count
 import com.drdisagree.teledrive.resources.preview_archive_format_title
 import com.drdisagree.teledrive.resources.preview_archive_packed_summary
 import com.drdisagree.teledrive.resources.preview_archive_packed_summary_saved
-import com.drdisagree.teledrive.resources.preview_extraction_supported_yet_download
+import com.drdisagree.teledrive.resources.unpack_title
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun ArchiveList(archive: PreviewContent.Archive) {
+internal fun ArchiveList(archive: PreviewContent.Archive, onUnpack: () -> Unit) {
     val root = remember(archive) { buildArchiveTree(archive.entries) }
     var expanded by remember(archive) { mutableStateOf(emptySet<String>()) }
     val rows = remember(root, expanded) { flattenArchive(root, expanded) }
@@ -139,12 +140,9 @@ internal fun ArchiveList(archive: PreviewContent.Archive) {
             )
         }
         item {
-            Text(
-                text = stringResource(Res.string.preview_extraction_supported_yet_download),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 16.dp)
-            )
+            Button(onClick = onUnpack, modifier = Modifier.padding(top = 16.dp)) {
+                Text(stringResource(Res.string.unpack_title))
+            }
         }
     }
 }

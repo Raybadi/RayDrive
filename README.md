@@ -163,6 +163,36 @@
       Di Android: tampilkan foto dan video di Chromecast, cari foto dengan kata seperti "kucing", dan pindai struk yang langsung diberi nama.
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>👥 Drive & Album Bersama</b><br /><br />
+      Undang orang dengan tautan atau QR, atur siapa yang boleh mengubah, atau bagikan beberapa file saja sebagai album. <a href="docs/SHARING.md">Cara kerja dan batasnya</a>.
+    </td>
+    <td width="50%" valign="top">
+      <b>🔒 Folder Terkunci</b><br /><br />
+      PIN atau sidik jari untuk folder tertentu di perangkat ini. Isinya hilang dari pencarian, galeri, dan Raybot. Ini kunci tampilan, bukan enkripsi.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>🕘 Riwayat & File Sementara</b><br /><br />
+      Lihat apa yang berubah dan urungkan. Atur file agar masuk sampah sendiri setelah waktunya.
+    </td>
+    <td width="50%" valign="top">
+      <b>🖋️ Tanda Tangan, Sandi & Watermark</b><br /><br />
+      Tanda tangani PDF, beri kata sandi, dan bubuhkan watermark pada foto atau PDF. Hasilnya selalu salinan baru.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>📡 Kirim lewat Wi-Fi</b><br /><br />
+      Kirim atau terima file dengan perangkat lain di Wi-Fi yang sama, cukup lewat browser.
+    </td>
+    <td width="50%" valign="top">
+      <b>🗜️ Ekstrak Arsip & Rekam Suara</b><br /><br />
+      Buka ZIP, 7Z, RAR, dan TAR langsung ke folder drive, dan rekam suara tanpa pindah aplikasi.
+    </td>
+  </tr>
 </table>
 
 ---

@@ -468,7 +468,6 @@
     <string name="preview_chevron">矢印</string>
     <string name="preview_confirm_trash_file_message">「%1$s」をゴミ箱に移動します。後で復元できます。</string>
     <string name="preview_download_view">ダウンロードして表示</string>
-    <string name="preview_extraction_supported_yet_download">展開にはまだ対応していません。圧縮ファイルをダウンロードして開いてください。</string>
     <string name="preview_fetch_failed">ファイルを取得できませんでした</string>
     <string name="preview_file_info">ファイル情報</string>
     <string name="preview_forward_10_seconds">10 秒進む</string>

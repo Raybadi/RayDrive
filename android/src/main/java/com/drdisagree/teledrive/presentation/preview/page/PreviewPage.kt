@@ -64,6 +64,8 @@ import com.drdisagree.teledrive.presentation.preview.ZoomableImage
 import com.drdisagree.teledrive.presentation.preview.archive.ArchiveList
 import com.drdisagree.teledrive.presentation.preview.pdf.PdfViewer
 import com.drdisagree.teledrive.presentation.preview.previewContentPadding
+import com.drdisagree.teledrive.presentation.tools.FileToolRequest
+import com.drdisagree.teledrive.presentation.tools.LocalFileTools
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.common_download
 import com.drdisagree.teledrive.resources.preview_download_view
@@ -259,7 +261,10 @@ internal fun PreviewPage(
             }
         }
 
-        is PreviewContent.Archive -> ArchiveList(content)
+        is PreviewContent.Archive -> {
+            val tools = LocalFileTools.current
+            ArchiveList(content, onUnpack = { tools.open(FileToolRequest.Unpack(file.id)) })
+        }
         is PreviewContent.Spreadsheet -> SpreadsheetPreview(
             sheets = content.sheets,
             contentPadding = previewContentPadding()

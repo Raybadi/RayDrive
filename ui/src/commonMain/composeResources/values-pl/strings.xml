@@ -534,7 +534,6 @@
     <string name="preview_chevron">strzałka</string>
     <string name="preview_confirm_trash_file_message">Plik „%1$s” trafi do kosza. Możesz go później przywrócić.</string>
     <string name="preview_download_view">Pobierz, aby wyświetlić</string>
-    <string name="preview_extraction_supported_yet_download">Rozpakowywanie nie jest jeszcze obsługiwane. Pobierz archiwum, aby je otworzyć.</string>
     <string name="preview_fetch_failed">Nie udało się pobrać pliku</string>
     <string name="preview_file_info">Informacje o pliku</string>
     <string name="preview_forward_10_seconds">10 sekund do przodu</string>

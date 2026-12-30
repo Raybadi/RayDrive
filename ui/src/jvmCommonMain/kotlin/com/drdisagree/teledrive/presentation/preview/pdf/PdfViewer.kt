@@ -59,6 +59,7 @@ import io.github.yuroyami.kitepdf.compose.rememberKiteDocViewState
 import io.github.yuroyami.kitepdf.core.KiteDocument
 import io.github.yuroyami.kitepdf.core.KiteSearchHit
 import io.github.yuroyami.kitepdf.core.KiteSearchOptions
+import io.github.yuroyami.kitepdf.core.KiteWrongPasswordException
 import io.github.yuroyami.kitepdf.text.search
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -80,14 +81,19 @@ fun PdfViewer(
     onToggleFullscreen: () -> Unit = {},
     failure: @Composable () -> Unit
 ) {
-    val opened by produceState<Result<OpenedPdf>?>(null, path) {
-        val result = withContext(Dispatchers.IO) { runCatching { OpenedPdf.open(File(path)) } }
+    // Kept in memory only, for as long as this file is on the screen.
+    var password by remember(path) { mutableStateOf<String?>(null) }
+    val opened by produceState<Result<OpenedPdf>?>(null, path, password) {
+        value = null
+        val result = withContext(Dispatchers.IO) { runCatching { OpenedPdf.open(File(path), password) } }
         value = result
         awaitDispose { result.getOrNull()?.close() }
     }
     val current = opened
     when {
         current == null -> LoadingState(modifier)
+        current.exceptionOrNull() is KiteWrongPasswordException ->
+            PdfPasswordPrompt(modifier.padding(contentPadding), wrong = password != null) { password = it }
         current.isFailure -> failure()
         else -> PdfDocumentView(
             document = current.getOrThrow().document,

@@ -13,6 +13,8 @@ import java.util.zip.ZipOutputStream
 import javax.imageio.ImageIO
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -59,6 +61,33 @@ class DocumentToolsTest {
             assertEquals(0, it.pages[1].rotationNormalized)
         }
         assertTrue("Alpha two" !in arranged.readBytes().decodeToString())
+    }
+
+    @Test
+    fun `a password locks a pdf and only the right one opens it`() {
+        val plain = pdf("a.pdf", "Slip gaji")
+        val locked = File(folder, "locked.pdf")
+        PdfTools.protect(plain, "kunci rahasia", locked)
+        assertTrue(PdfTools.needsPassword(locked))
+        assertFalse(PdfTools.needsPassword(plain))
+        assertFalse(locked.readBytes().decodeToString(throwOnInvalidSequence = false).contains("Slip gaji"))
+
+        val open = File(folder, "open.pdf")
+        assertThrows(PdfTools.WrongPassword::class.java) { PdfTools.unprotect(locked, "salah", open) }
+        assertFalse(open.exists())
+        PdfTools.unprotect(locked, "kunci rahasia", open)
+        assertEquals(listOf("Slip gaji"), words(open))
+    }
+
+    @Test
+    fun `a watermark lands on every page and keeps the text`() {
+        val marked = File(folder, "marked.pdf")
+        PdfTools.watermark(pdf("a.pdf", "Satu", "Dua"), "  Hanya   untuk bank ", marked)
+        words(marked).zip(listOf("Satu", "Dua")).forEach { (page, text) ->
+            assertTrue(page, page.contains(text) && page.contains("Hanya untuk bank"))
+        }
+        assertTrue(PdfTools.canWrite("Rp 500 – café"))
+        assertFalse(PdfTools.canWrite("\u6b63\u5f0f") || PdfTools.canWrite("  "))
     }
 
     @Test

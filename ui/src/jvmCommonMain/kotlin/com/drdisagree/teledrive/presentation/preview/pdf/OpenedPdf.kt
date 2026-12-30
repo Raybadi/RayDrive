@@ -19,13 +19,13 @@ internal class OpenedPdf private constructor(
     }
 
     companion object {
-        fun open(file: File): OpenedPdf {
+        fun open(file: File, password: String? = null): OpenedPdf {
             if (DocumentFormat.of(file.name) == DocumentFormat.EPUB) {
                 return OpenedPdf(null, EpubDocument.open(file.readBytes(), EpubSettings()))
             }
             val source = KiteFileSource(file)
             return try {
-                OpenedPdf(source, PdfDocument.open(source, null))
+                OpenedPdf(source, PdfDocument.open(source, password))
             } catch (e: Throwable) {
                 source.close()
                 throw e

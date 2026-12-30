@@ -390,7 +390,8 @@ class AppControlTools(
             "rules" -> AiDestination.Rules
             "reminders" -> AiDestination.Reminders
             "photo_map" -> AiDestination.PhotoMap
-            "backup_check", "photo_cleanup", "monthly_report" -> AiDestination.BackupCheck
+            "backup_check" -> AiDestination.BackupCheck
+            "activity" -> AiDestination.Activity
             "photo_cleanup" -> AiDestination.PhotoCleanup
             "monthly_report" -> AiDestination.MonthlyReport
             "folder" -> AiDestination.Folder(ids.folderId(args.need("id")))
@@ -410,7 +411,7 @@ class AppControlTools(
         val PROVIDERS = CloudProvider.entries.map { it.name.lowercase() }
         val SCREENS = listOf(
             "home", "gallery", "transfers", "trash", "settings", "storage_analysis", "drives", "playlists",
-            "rules", "reminders", "photo_map", "backup_check",
+            "rules", "reminders", "photo_map", "backup_check", "photo_cleanup", "monthly_report", "activity",
             "folder", "file", "search"
         )
     }

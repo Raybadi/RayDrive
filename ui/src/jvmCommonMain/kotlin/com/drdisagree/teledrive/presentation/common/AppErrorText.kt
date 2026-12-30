@@ -6,10 +6,12 @@ import com.drdisagree.teledrive.resources.error_authentication_failed
 import com.drdisagree.teledrive.resources.error_backup_folders_unreadable
 import com.drdisagree.teledrive.resources.error_backup_running
 import com.drdisagree.teledrive.resources.error_channel_limit
+import com.drdisagree.teledrive.resources.error_drive_is_shared
 import com.drdisagree.teledrive.resources.error_encryption_failed
 import com.drdisagree.teledrive.resources.error_file_too_large
 import com.drdisagree.teledrive.resources.error_folder_exists
 import com.drdisagree.teledrive.resources.error_folder_into_itself
+import com.drdisagree.teledrive.resources.error_folder_locked
 import com.drdisagree.teledrive.resources.error_image_unreadable
 import com.drdisagree.teledrive.resources.error_incorrect_code
 import com.drdisagree.teledrive.resources.error_incorrect_password
@@ -21,10 +23,12 @@ import com.drdisagree.teledrive.resources.error_last_drive
 import com.drdisagree.teledrive.resources.error_no_internet
 import com.drdisagree.teledrive.resources.error_no_local_copy
 import com.drdisagree.teledrive.resources.error_no_remote_copy
+import com.drdisagree.teledrive.resources.error_not_a_drive_link
 import com.drdisagree.teledrive.resources.error_not_found
 import com.drdisagree.teledrive.resources.error_not_supported
 import com.drdisagree.teledrive.resources.error_permission_denied
 import com.drdisagree.teledrive.resources.error_rate_limited
+import com.drdisagree.teledrive.resources.error_read_only_drive
 import com.drdisagree.teledrive.resources.error_sign_in_required
 import com.drdisagree.teledrive.resources.error_telegram
 import com.drdisagree.teledrive.resources.error_timed_out
@@ -64,6 +68,10 @@ fun AppError.toUiText(): UiText = when (this) {
     is AppError.NoRemoteCopy -> UiText.Resource(Res.string.error_no_remote_copy)
     is AppError.NoLocalCopy -> UiText.Resource(Res.string.error_no_local_copy)
     is AppError.LastDriveRemaining -> UiText.Resource(Res.string.error_last_drive)
+    is AppError.ReadOnlyDrive -> UiText.Resource(Res.string.error_read_only_drive)
+    is AppError.DriveIsShared -> UiText.Resource(Res.string.error_drive_is_shared)
+    is AppError.NotADriveLink -> UiText.Resource(Res.string.error_not_a_drive_link)
+    is AppError.FolderLocked -> UiText.Resource(Res.string.error_folder_locked)
     is AppError.ChannelLimitReached -> UiText.Resource(Res.string.error_channel_limit)
     is AppError.InvalidApiCredentials -> UiText.Resource(Res.string.error_invalid_api)
     is AppError.InvalidPhoneNumber -> UiText.Resource(Res.string.error_invalid_phone)

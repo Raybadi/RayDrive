@@ -215,6 +215,7 @@ class AppNotifications(
         const val NOTIFICATION_ID_TRANSFER_QUEUE = 1001
         const val NOTIFICATION_ID_CLOUD = 1027
         const val NOTIFICATION_ID_PERSONAL = 1031
+        const val NOTIFICATION_ID_RECORDING = 1033
         const val NOTIFICATION_ID_BACKUP = 1002
         const val NOTIFICATION_ID_FAILURE = 1003
         const val NOTIFICATION_ID_UPDATE = 1004

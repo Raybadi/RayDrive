@@ -29,6 +29,7 @@ class FolderMerger(
             val now = System.currentTimeMillis()
             fileDao.moveAllBetweenFolders(fromId, toId)
             fileDao.retargetTrashedBetweenFolders(fromId, toId)
+            folderDao.keepLocked(fromId, toId)
             folderDao.reparentChildren(fromId, toId, now)
             folderDao.retargetTrashedChildren(fromId, toId, now)
         }
@@ -51,6 +52,7 @@ class FolderMerger(
                 ordered.drop(1).forEach { loser ->
                     fileDao.moveAllBetweenFolders(loser.id, survivor.id)
                     fileDao.retargetTrashedBetweenFolders(loser.id, survivor.id)
+                    folderDao.keepLocked(loser.id, survivor.id)
                     folderDao.reparentChildren(loser.id, survivor.id, now)
                     folderDao.retargetTrashedChildren(loser.id, survivor.id, now)
                     tombstoneDao.upsert(

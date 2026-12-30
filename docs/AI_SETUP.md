@@ -77,3 +77,10 @@ dicari dan bertanya lagi tidak menghabiskan biaya kedua.
 
 Kalau kamu memakai Claude tetapi juga menyimpan key Gemini atau OpenAI, key itulah yang dipakai untuk
 mendengar, sedangkan rangkumannya tetap dari Claude.
+
+## Riwayat, file sementara, dan arsip
+
+Raybot bisa menceritakan apa yang berubah belakangan ini, mengurungkannya, membuat file terhapus
+sendiri setelah beberapa hari, dan mengekstrak arsip. Semua yang mengubah isi drive tetap minta izin
+sesuai pengaturan izin asisten. Isi folder terkunci tidak terlihat oleh Raybot kecuali foldernya
+sedang kamu buka.

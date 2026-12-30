@@ -41,6 +41,24 @@ class PdfJobs(
             PdfTools.fromPhotos(pages, target)
         }
 
+    suspend fun needsPassword(file: DriveFile): Boolean =
+        fetcher.withFile(file) { withContext(Dispatchers.IO) { PdfTools.needsPassword(it) } } ?: throw NotFetched()
+
+    suspend fun protect(file: DriveFile, password: String, name: String): AppResult<DriveFile> =
+        fromOne(file, name) { source, target -> PdfTools.protect(source, password, target) }
+
+    suspend fun unprotect(file: DriveFile, password: String, name: String): AppResult<DriveFile> =
+        fromOne(file, name) { source, target -> PdfTools.unprotect(source, password, target) }
+
+    suspend fun watermark(file: DriveFile, text: String, name: String): AppResult<DriveFile> =
+        fromOne(file, name) { source, target -> PdfTools.watermark(source, text, target) }
+
+    suspend fun sign(file: DriveFile, ink: Ink, place: PdfTools.Place, name: String): AppResult<DriveFile> =
+        fromOne(file, name) { source, target -> PdfTools.sign(source, ink, place, target) }
+
+    private suspend fun fromOne(file: DriveFile, name: String, make: (File, File) -> Unit): AppResult<DriveFile> =
+        generated.save(pdfName(name), file.folderId) { target -> fetcher.withFile(file) { make(it, target) } ?: throw NotFetched() }
+
     /** Fetched copies vanish when their block ends, so the blocks are nested until all are there. */
     private suspend fun withAll(rest: List<DriveFile>, ready: List<File> = emptyList(), use: suspend (List<File>) -> Unit) {
         if (rest.isEmpty()) return use(ready)

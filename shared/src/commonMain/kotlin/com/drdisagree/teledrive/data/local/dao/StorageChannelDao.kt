@@ -5,6 +5,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.drdisagree.teledrive.data.local.entity.StorageChannelEntity
+import com.drdisagree.teledrive.domain.model.DriveRole
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -24,6 +25,12 @@ interface StorageChannelDao {
 
     @Query("UPDATE storage_channels SET title = :title WHERE chatId = :chatId")
     suspend fun setTitle(chatId: Long, title: String)
+
+    @Query("UPDATE storage_channels SET role = :role, memberCount = :memberCount WHERE chatId = :chatId")
+    suspend fun setStanding(chatId: Long, role: DriveRole, memberCount: Int)
+
+    @Query("SELECT chatId FROM storage_channels WHERE role != 'OWNER'")
+    suspend fun othersChatIds(): List<Long>
 
     @Query("UPDATE storage_channels SET backupFolders = :folders WHERE chatId = :chatId")
     suspend fun setBackupFolders(chatId: Long, folders: String)

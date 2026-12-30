@@ -33,6 +33,12 @@ class IdBook {
     fun reminder(id: String): String = name(REMINDER, id)
 
     @Synchronized
+    fun activity(id: Long): String = name(ACTIVITY, id.toString())
+
+    @Synchronized
+    fun activityId(name: String): Long = realId(ACTIVITY, name, "change").toLong()
+
+    @Synchronized
     fun cloudEntry(provider: CloudProvider, entry: CloudEntry): String =
         "$CLOUD${next++}".also { cloud[it] = provider to entry }
 
@@ -83,6 +89,7 @@ class IdBook {
         const val SMART = 's'
         const val RULE = 'r'
         const val REMINDER = 'm'
+        const val ACTIVITY = 'a'
         val ROOTS = setOf("root", "/", "top")
     }
 }

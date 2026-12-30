@@ -40,6 +40,7 @@ kotlin {
             dependsOn(commonMain.get())
             dependencies {
                 implementation(libs.kitepdf.pdf)
+                implementation(libs.archivekodec.io)
             }
         }
         val jvmCommonTest = create("jvmCommonTest") {

@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.presentation.files
 
+import androidx.compose.ui.semantics.expand
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -14,6 +15,7 @@ import com.drdisagree.teledrive.core.files.ImportedFile
 import com.drdisagree.teledrive.core.files.MergedFolders
 import com.drdisagree.teledrive.core.files.MimeTypes
 import com.drdisagree.teledrive.core.files.PendingShare
+import com.drdisagree.teledrive.core.security.FolderLock
 import com.drdisagree.teledrive.domain.model.DriveFile
 import com.drdisagree.teledrive.domain.model.DriveFolder
 import com.drdisagree.teledrive.domain.model.FileQuerySpec
@@ -73,6 +75,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -90,6 +93,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -108,7 +112,8 @@ class FilesViewModel(
     private val makeAvailableOffline: MakeAvailableOfflineUseCase,
     private val clipboard: FileClipboard,
     private val notices: UserNotices,
-    private val mergedFolders: MergedFolders
+    private val mergedFolders: MergedFolders,
+    private val locks: FolderLock
 ) : ViewModel() {
 
     private val folderId: String? = savedStateHandle.toRoute<Route.Files>().folderId
@@ -180,8 +185,23 @@ class FilesViewModel(
     private val folderPath: Flow<List<DriveFolder>> =
         folderId?.let(fileRepository::observeFolderPath) ?: flowOf(emptyList())
 
-    private val insideHidden: Flow<Boolean> = folderPath.map { path -> path.any { it.isHidden } }
+    private val insideLocked: Flow<Boolean> = combine(folderPath, locks.observeIds()) { path, locked ->
+        path.any { it.id in locked }
+    }.distinctUntilChanged()
+
+    private val gated: Flow<Boolean> = combine(insideLocked, locks.open) { locked, open -> locked && !open }
         .distinctUntilChanged()
+
+    /** What is locked counts as hidden everywhere else, and shows here once the PIN was right. */
+    private val insideHidden: Flow<Boolean> =
+        combine(folderPath, insideLocked, locks.open) { path, locked, open ->
+            path.any { it.isHidden } || locked && open
+        }.distinctUntilChanged()
+
+    /** Called whenever a folder comes to the front; one outside the locked ones locks them again. */
+    fun onShown() {
+        viewModelScope.launch { if (!insideLocked.first()) locks.close() }
+    }
 
     private val insideArchived: Flow<Boolean> = folderPath.map { path -> path.any { it.isArchived } }
         .distinctUntilChanged()
@@ -198,8 +218,8 @@ class FilesViewModel(
             )
         }.distinctUntilChanged()
 
-    val pagedFiles: Flow<PagingData<DriveFile>> = querySpec
-        .flatMapLatest { fileRepository.pagedFiles(it) }
+    val pagedFiles: Flow<PagingData<DriveFile>> = combine(querySpec, gated) { spec, closed -> spec.takeUnless { closed } }
+        .flatMapLatest { spec -> spec?.let(fileRepository::pagedFiles) ?: flowOf(PagingData.empty()) }
         .cachedIn(viewModelScope)
 
     /**
@@ -226,16 +246,20 @@ class FilesViewModel(
         selectionCapabilities,
         folderSelection,
         combine(currentFolder, folderPath) { folder, path -> folder to path },
-        combine(settingsRepository.preferences, insideHidden, insideArchived) { prefs, hidden, archived ->
-            Triple(prefs, hidden, archived)
-        }.flatMapLatest { (prefs, hidden, archived) ->
-            fileRepository.observeFolders(
+        combine(settingsRepository.preferences, insideHidden, insideArchived, gated) { prefs, hidden, archived, closed ->
+            Listing(prefs, hidden, archived, closed)
+        }.flatMapLatest { (prefs, hidden, archived, closed) ->
+            if (closed) flowOf(Triple<List<DriveFolder>?, Boolean, Boolean>(null, false, archived)) else combine(fileRepository.observeFolders(
                 parentId = folderId,
                 showHidden = hidden,
                 showArchived = archived,
                 sortField = prefs.sortField,
                 sortDirection = prefs.sortDirection
-            ).map { folders -> Triple(folders, hidden, archived) }
+            ), locks.observeIds()) { folders, locked ->
+                Triple<List<DriveFolder>?, Boolean, Boolean>(
+                    folders.map { if (it.id in locked) it.copy(isLocked = true) else it }, hidden, archived
+                )
+            }
         }
     ) { prefs: UserPreferences, selectionState, selectedFolders, location, listing ->
         val (folder, path) = location
@@ -246,7 +270,8 @@ class FilesViewModel(
             folderName = folder?.name?.let(UiText::Plain)
                 ?: UiText.Resource(Res.string.files_root_name),
             breadcrumbs = breadcrumbsFor(path),
-            folders = folders,
+            folders = folders.orEmpty(),
+            gated = folders == null,
             selection = selected,
             folderSelection = selectedFolders,
             viewMode = prefs.viewMode,
@@ -260,6 +285,13 @@ class FilesViewModel(
             capabilities = capabilities
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FilesUiState())
+
+    private data class Listing(
+        val prefs: UserPreferences,
+        val hidden: Boolean,
+        val archived: Boolean,
+        val closed: Boolean
+    )
 
     private var folderGoneNoticed = false
 

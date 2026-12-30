@@ -17,4 +17,15 @@ sealed interface FileToolRequest {
     data class TidyScan(val scan: ScannedDocument, val folderId: String?) : FileToolRequest
     data class ShowOnTv(val fileId: String) : FileToolRequest
     data object RestoreAppData : FileToolRequest
+    data class ShareAlbum(val fileIds: List<String>, val name: String = "") : FileToolRequest
+    data class CopyToDrive(val fileIds: List<String>) : FileToolRequest
+    data class MakeTemporary(val fileIds: List<String>) : FileToolRequest
+    data class LockFolder(val folderId: String) : FileToolRequest
+    data class UnlockFolder(val folderId: String) : FileToolRequest
+    data object ChangeFolderPin : FileToolRequest
+    data class WifiShare(val fileIds: List<String>, val folderId: String? = null) : FileToolRequest
+    data class Record(val folderId: String?) : FileToolRequest
+    data class ProtectPdf(val fileId: String) : FileToolRequest
+    data class Watermark(val fileIds: List<String>, val photos: Boolean) : FileToolRequest
+    data class Unpack(val fileId: String) : FileToolRequest
 }

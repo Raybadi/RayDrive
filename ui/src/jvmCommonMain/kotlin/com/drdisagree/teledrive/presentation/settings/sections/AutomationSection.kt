@@ -9,9 +9,11 @@ import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.FolderSpecial
 import androidx.compose.material.icons.filled.HealthAndSafety
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -30,6 +32,8 @@ import com.drdisagree.teledrive.presentation.settings.SettingsSectionTitle
 import com.drdisagree.teledrive.presentation.tools.FileToolRequest
 import com.drdisagree.teledrive.presentation.tools.LocalFileTools
 import com.drdisagree.teledrive.resources.Res
+import com.drdisagree.teledrive.resources.activity_subtitle
+import com.drdisagree.teledrive.resources.activity_title
 import com.drdisagree.teledrive.resources.check_subtitle
 import com.drdisagree.teledrive.resources.check_title
 import com.drdisagree.teledrive.resources.cleanup_subtitle
@@ -47,6 +51,8 @@ import com.drdisagree.teledrive.resources.rules_title
 import com.drdisagree.teledrive.resources.smart_folder_delete
 import com.drdisagree.teledrive.resources.smart_folders
 import com.drdisagree.teledrive.resources.smart_folders_empty
+import com.drdisagree.teledrive.resources.wifi_receive
+import com.drdisagree.teledrive.resources.wifi_receive_subtitle
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -63,6 +69,14 @@ internal fun AutomationSection(smartFolders: SmartFolderRepository = koinInject(
                 title = stringResource(Res.string.rules_title),
                 subtitle = stringResource(Res.string.rules_subtitle),
                 onClick = { tools.go(Route.Rules) }
+            )
+        }
+        add {
+            SettingsClickRow(
+                icon = Icons.Filled.History,
+                title = stringResource(Res.string.activity_title),
+                subtitle = stringResource(Res.string.activity_subtitle),
+                onClick = { tools.go(Route.Activity) }
             )
         }
         add {
@@ -103,6 +117,14 @@ internal fun AutomationSection(smartFolders: SmartFolderRepository = koinInject(
                 title = stringResource(Res.string.report_title),
                 subtitle = stringResource(Res.string.report_subtitle),
                 onClick = { tools.go(Route.MonthlyReport) }
+            )
+        }
+        add {
+            SettingsClickRow(
+                icon = Icons.Filled.Wifi,
+                title = stringResource(Res.string.wifi_receive),
+                subtitle = stringResource(Res.string.wifi_receive_subtitle),
+                onClick = { tools.open(FileToolRequest.WifiShare(emptyList())) }
             )
         }
         add {

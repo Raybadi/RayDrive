@@ -16,6 +16,7 @@ import com.drdisagree.teledrive.data.local.entity.GalleryDayRow
 import com.drdisagree.teledrive.data.local.entity.GalleryRowEntity
 import com.drdisagree.teledrive.data.local.entity.HomeAggregates
 import com.drdisagree.teledrive.data.local.entity.LocalCopyRef
+import com.drdisagree.teledrive.data.local.entity.LockedFolderEntity
 import com.drdisagree.teledrive.domain.model.BackupState
 import com.drdisagree.teledrive.domain.model.FileCategory
 import kotlinx.coroutines.flow.Flow
@@ -103,19 +104,19 @@ interface FileDao {
         chatId: Long?
     ): List<FileEntity>
 
-    @RawQuery(observedEntities = [FileEntity::class, FolderEntity::class, FileTextEntity::class])
+    @RawQuery(observedEntities = [FileEntity::class, FolderEntity::class, LockedFolderEntity::class, FileTextEntity::class])
     fun pagingSource(query: RoomRawQuery): PagingSource<Int, FileEntity>
 
-    @RawQuery(observedEntities = [FileEntity::class, FolderEntity::class])
+    @RawQuery(observedEntities = [FileEntity::class, FolderEntity::class, LockedFolderEntity::class])
     fun galleryPagingSource(query: RoomRawQuery): PagingSource<Int, GalleryRowEntity>
 
-    @RawQuery(observedEntities = [FileEntity::class, FolderEntity::class])
+    @RawQuery(observedEntities = [FileEntity::class, FolderEntity::class, LockedFolderEntity::class])
     fun observeGalleryDays(query: RoomRawQuery): Flow<List<GalleryDayRow>>
 
-    @RawQuery(observedEntities = [FileEntity::class, FolderEntity::class])
+    @RawQuery(observedEntities = [FileEntity::class, FolderEntity::class, LockedFolderEntity::class])
     fun observeMediaAlbums(query: RoomRawQuery): Flow<List<AlbumSummary>>
 
-    @RawQuery(observedEntities = [FileEntity::class, FolderEntity::class, FileTextEntity::class])
+    @RawQuery(observedEntities = [FileEntity::class, FolderEntity::class, LockedFolderEntity::class, FileTextEntity::class])
     fun observeList(query: RoomRawQuery): Flow<List<FileEntity>>
 
     /** Photos and videos taken on this day of the year in earlier years, newest year first. */
@@ -455,7 +456,11 @@ interface FileDao {
     )
     suspend fun trashedFileCounts(folderIds: List<String>, chatId: Long?): List<TrashChildCount>
 
-    @Query("SELECT * FROM files WHERE trashedAt IS NOT NULL AND trashedAt < :threshold")
+    /** What other people threw away in their drive is theirs to clear. */
+    @Query(
+        """SELECT * FROM files WHERE trashedAt IS NOT NULL AND trashedAt < :threshold
+             AND (chatId IS NULL OR chatId NOT IN (SELECT chatId FROM storage_channels WHERE role != 'OWNER'))"""
+    )
     suspend fun trashOlderThan(threshold: Long): List<FileEntity>
 
     @Query("SELECT * FROM files WHERE trashedAt IS NOT NULL AND chatId IS :chatId")
@@ -628,9 +633,9 @@ interface FileDao {
     )
     fun observeSameSizeFiles(chatId: Long?): Flow<List<FileEntity>>
 
-    @Query("SELECT addedAt, sizeBytes, category, backupState FROM files WHERE chatId IS :chatId AND trashedAt IS NULL AND isHidden = 0")
+    @Query("SELECT addedAt, sizeBytes, category, backupState FROM files WHERE chatId IS :chatId AND trashedAt IS NULL AND isHidden = 0 AND $FILES_NOT_LOCKED")
     fun observeAdded(chatId: Long?): Flow<List<AddedFile>>
 
-    @Query("SELECT * FROM files WHERE chatId IS :chatId AND category = 'IMAGE' AND trashedAt IS NULL AND isHidden = 0")
+    @Query("SELECT * FROM files WHERE chatId IS :chatId AND category = 'IMAGE' AND trashedAt IS NULL AND isHidden = 0 AND $FILES_NOT_LOCKED")
     fun observeImages(chatId: Long?): Flow<List<FileEntity>>
 }

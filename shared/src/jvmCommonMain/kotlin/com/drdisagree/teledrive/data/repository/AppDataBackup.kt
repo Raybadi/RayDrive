@@ -10,6 +10,7 @@ import com.drdisagree.teledrive.core.crypto.StreamCrypto
 import com.drdisagree.teledrive.core.files.AppStoragePaths
 import com.drdisagree.teledrive.core.files.DeviceName
 import com.drdisagree.teledrive.core.settings.SettingsChanges
+import com.drdisagree.teledrive.core.telegram.DriveSharing
 import com.drdisagree.teledrive.core.telegram.RemoteDocument
 import com.drdisagree.teledrive.core.telegram.TelegramAuthState
 import com.drdisagree.teledrive.core.telegram.TelegramClient
@@ -66,6 +67,7 @@ import kotlinx.serialization.json.Json
 class AppDataBackup(
     private val dao: AppDataDao,
     private val telegram: TelegramClient,
+    private val sharing: DriveSharing,
     private val driveKeys: DriveKeys,
     private val streamCrypto: StreamCrypto,
     private val settings: SettingsRepository,
@@ -113,6 +115,10 @@ class AppDataBackup(
     suspend fun save(automatic: Boolean = false): AppResult<Unit> = guarded {
         running.withLock {
             val chatId = activeChannel.id() ?: return@guarded AppResult.Failure(AppError.NotFound)
+            // Chats and settings are nobody else's business, and members can read every file in a drive.
+            if (sharing.standing(chatId)?.isShared != false) {
+                return@guarded if (automatic) AppResult.Success(Unit) else AppResult.Failure(AppError.DriveIsShared)
+            }
             val prefs = settings.preferences.first()
             val content = collect(chatId, prefs.appDataChats)
             if (automatic && content.isEmpty) return@guarded AppResult.Success(Unit)
@@ -175,6 +181,17 @@ class AppDataBackup(
                 encrypted = words.getOrNull(2) == LOCKED
             )
         }.sortedByDescending { it.savedAt })
+    }
+
+    /** Takes every copy out of a drive, for when other people are let in. */
+    suspend fun clear(chatId: Long): AppResult<Unit> = guarded {
+        running.withLock {
+            val copies = find(chatId)
+            if (copies.isNotEmpty()) telegram.deleteMessages(chatId, copies.map { it.messageId })
+            doneFile.writeText(json.encodeToString(DONE, readDone() - chatId))
+            if (activeChannel.id() == chatId) _lastSavedAt.value = null
+            AppResult.Success(Unit)
+        }
     }
 
     private suspend fun find(chatId: Long): List<RemoteDocument> {

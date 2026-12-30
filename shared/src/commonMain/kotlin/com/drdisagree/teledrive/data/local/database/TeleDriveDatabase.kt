@@ -3,6 +3,7 @@ package com.drdisagree.teledrive.data.local.database
 import androidx.room.ConstructedBy
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import com.drdisagree.teledrive.data.local.dao.ActivityDao
 import com.drdisagree.teledrive.data.local.dao.AppDataDao
 import com.drdisagree.teledrive.data.local.dao.AssistantChatDao
 import com.drdisagree.teledrive.data.local.dao.AutomationDao
@@ -13,11 +14,13 @@ import com.drdisagree.teledrive.data.local.dao.CloudDao
 import com.drdisagree.teledrive.data.local.dao.ExclusionDao
 import com.drdisagree.teledrive.data.local.dao.FileCheckDao
 import com.drdisagree.teledrive.data.local.dao.FileDao
+import com.drdisagree.teledrive.data.local.dao.FileExpiryDao
 import com.drdisagree.teledrive.data.local.dao.FilePartDao
 import com.drdisagree.teledrive.data.local.dao.FileTextDao
 import com.drdisagree.teledrive.data.local.dao.FileVersionDao
 import com.drdisagree.teledrive.data.local.dao.FolderDao
 import com.drdisagree.teledrive.data.local.dao.FolderTombstoneDao
+import com.drdisagree.teledrive.data.local.dao.LockedFolderDao
 import com.drdisagree.teledrive.data.local.dao.PendingDeleteDao
 import com.drdisagree.teledrive.data.local.dao.PhotoInsightDao
 import com.drdisagree.teledrive.data.local.dao.PhotoPlaceDao
@@ -28,6 +31,7 @@ import com.drdisagree.teledrive.data.local.dao.StorageChannelDao
 import com.drdisagree.teledrive.data.local.dao.TagDao
 import com.drdisagree.teledrive.data.local.dao.ThumbnailDao
 import com.drdisagree.teledrive.data.local.dao.TransferDao
+import com.drdisagree.teledrive.data.local.entity.ActivityEntity
 import com.drdisagree.teledrive.data.local.entity.AssistantChatEntity
 import com.drdisagree.teledrive.data.local.entity.BackupRecordEntity
 import com.drdisagree.teledrive.data.local.entity.BackupSessionEntity
@@ -38,12 +42,14 @@ import com.drdisagree.teledrive.data.local.entity.CloudMirrorEntity
 import com.drdisagree.teledrive.data.local.entity.ExclusionEntity
 import com.drdisagree.teledrive.data.local.entity.FileCheckEntity
 import com.drdisagree.teledrive.data.local.entity.FileEntity
+import com.drdisagree.teledrive.data.local.entity.FileExpiryEntity
 import com.drdisagree.teledrive.data.local.entity.FilePartEntity
 import com.drdisagree.teledrive.data.local.entity.FileRuleEntity
 import com.drdisagree.teledrive.data.local.entity.FileTextEntity
 import com.drdisagree.teledrive.data.local.entity.FileVersionEntity
 import com.drdisagree.teledrive.data.local.entity.FolderEntity
 import com.drdisagree.teledrive.data.local.entity.FolderTombstoneEntity
+import com.drdisagree.teledrive.data.local.entity.LockedFolderEntity
 import com.drdisagree.teledrive.data.local.entity.PendingDeleteEntity
 import com.drdisagree.teledrive.data.local.entity.PhotoLabelEntity
 import com.drdisagree.teledrive.data.local.entity.PhotoLookEntity
@@ -92,9 +98,12 @@ import com.drdisagree.teledrive.data.local.entity.TransferEntity
         PhotoPlaceEntity::class,
         PhotoLabelEntity::class,
         PhotoLookEntity::class,
-        FileCheckEntity::class
+        FileCheckEntity::class,
+        ActivityEntity::class,
+        FileExpiryEntity::class,
+        LockedFolderEntity::class
     ],
-    version = 34,
+    version = 35,
     exportSchema = true
 )
 @ConstructedBy(TeleDriveDatabaseConstructor::class)
@@ -126,6 +135,9 @@ abstract class TeleDriveDatabase : RoomDatabase() {
 
     abstract fun appDataDao(): AppDataDao
     abstract fun fileCheckDao(): FileCheckDao
+    abstract fun activityDao(): ActivityDao
+    abstract fun fileExpiryDao(): FileExpiryDao
+    abstract fun lockedFolderDao(): LockedFolderDao
 
     companion object {
         const val NAME = "teledrive.db"

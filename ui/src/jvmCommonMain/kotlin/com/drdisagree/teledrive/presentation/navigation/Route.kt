@@ -88,6 +88,12 @@ sealed interface Route {
     data object MonthlyReport : Route
 
     @Serializable
+    data object Activity : Route
+
+    @Serializable
+    data class SignPdf(val fileId: String) : Route
+
+    @Serializable
     data class PhotoEditor(val fileId: String) : Route
 
     @Serializable

@@ -66,6 +66,8 @@ class GoneDriveRemovalTest {
         exclusionRepository = unused<ExclusionRepository>(),
         photoPreparer = unused<ChannelPhotoPreparer>(),
         storagePaths = unused<AppStoragePaths>(),
-        driveKeys = harness.driveKeys
+        driveKeys = harness.driveKeys,
+        sharing = unused(),
+        clearAppData = { AppResult.Success(Unit) }
     )
 }

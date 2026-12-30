@@ -45,6 +45,8 @@ import com.drdisagree.teledrive.core.publish.PublishOutboxDrainer
 import com.drdisagree.teledrive.core.publish.PublishScheduler
 import com.drdisagree.teledrive.core.security.AppLockManager
 import com.drdisagree.teledrive.core.telegram.DesktopTelegramClient
+import com.drdisagree.teledrive.core.telegram.DriveSharing
+import com.drdisagree.teledrive.core.telegram.ReadOnlyDrives
 import com.drdisagree.teledrive.core.telegram.TdlibDatabaseKeyProvider
 import com.drdisagree.teledrive.core.telegram.TelegramClient
 import com.drdisagree.teledrive.core.telegram.TelegramPacer
@@ -84,6 +86,7 @@ import com.drdisagree.teledrive.data.local.database.MIGRATION_30_31
 import com.drdisagree.teledrive.data.local.database.MIGRATION_31_32
 import com.drdisagree.teledrive.data.local.database.MIGRATION_32_33
 import com.drdisagree.teledrive.data.local.database.MIGRATION_33_34
+import com.drdisagree.teledrive.data.local.database.MIGRATION_34_35
 import com.drdisagree.teledrive.data.local.database.MIGRATION_3_4
 import com.drdisagree.teledrive.data.local.database.MIGRATION_4_5
 import com.drdisagree.teledrive.data.local.database.MIGRATION_5_6
@@ -112,6 +115,7 @@ import com.drdisagree.teledrive.desktop.files.DesktopStoragePaths
 import com.drdisagree.teledrive.desktop.media.DesktopChannelPhotoPreparer
 import com.drdisagree.teledrive.desktop.media.DesktopMediaMetadataExtractor
 import com.drdisagree.teledrive.desktop.media.DesktopPhotoCodec
+import com.drdisagree.teledrive.desktop.media.DesktopSoundRecorder
 import com.drdisagree.teledrive.desktop.media.DesktopThumbnailStore
 import com.drdisagree.teledrive.desktop.media.ExternalMediaPlayer
 import com.drdisagree.teledrive.desktop.media.MediaStreamServer
@@ -204,15 +208,16 @@ val desktopModule = module {
     }
     singleOf(::DesktopReminderAlarm) bind ReminderAlarm::class
     singleOf(::DesktopPhotoCodec) bind PhotoCodec::class
+    singleOf(::DesktopSoundRecorder)
     single { DeviceName { System.getProperty("os.name").orEmpty() } }
     singleOf(::DesktopFolderWatcher)
     singleOf(::DesktopAutoStart)
     singleOf(::DesktopBackgroundPolicy)
     singleOf(::DesktopLocalDataWiper) bind LocalDataWiper::class
     singleOf(::DesktopPublishScheduler) bind PublishScheduler::class
-    single<TelegramClient> {
-        DesktopTelegramClient(get(), get(), get(), BuildInfo.VERSION)
-    }
+    single { DesktopTelegramClient(get(), get(), get(), BuildInfo.VERSION) }
+    single<TelegramClient> { ReadOnlyDrives(get<DesktopTelegramClient>(), get()) }
+    single<DriveSharing> { get<DesktopTelegramClient>().sharing }
     single<DataStore<Preferences>> {
         val storagePaths = get<AppStoragePaths>()
         PreferenceDataStoreFactory.createWithPath {
@@ -259,7 +264,8 @@ val desktopModule = module {
                 MIGRATION_30_31,
                 MIGRATION_31_32,
                 MIGRATION_32_33,
-                MIGRATION_33_34
+                MIGRATION_33_34,
+                MIGRATION_34_35
             )
             .setDriver(BundledSQLiteDriver())
             .setQueryCoroutineContext(Dispatchers.IO)

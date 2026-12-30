@@ -1,8 +1,9 @@
 package com.drdisagree.teledrive.data.local
 
-import com.drdisagree.teledrive.domain.model.ContentFilter
 import androidx.room.RoomRawQuery
 import com.drdisagree.teledrive.data.local.FileQueryBuilder.build
+import com.drdisagree.teledrive.data.local.dao.FILES_NOT_LOCKED
+import com.drdisagree.teledrive.domain.model.ContentFilter
 import com.drdisagree.teledrive.domain.model.FileCategory
 import com.drdisagree.teledrive.domain.model.FileQuerySpec
 import com.drdisagree.teledrive.domain.model.FileSortField
@@ -29,9 +30,10 @@ object FileQueryBuilder {
         else -> null
     }
 
-    private fun folderTree(name: String, column: String): String =
+    private fun folderTree(name: String, column: String, withLocked: Boolean = false): String =
         "$name(id) AS (" +
                 "SELECT id FROM folders WHERE $column = 1 " +
+                (if (withLocked) "UNION SELECT folderId FROM locked_folders " else "") +
                 "UNION " +
                 "SELECT folders.id FROM folders " +
                 "JOIN $name ON folders.parentId = $name.id)"
@@ -263,8 +265,11 @@ object FileQueryBuilder {
         }
         if (!spec.showHidden) {
             where.append(" AND isHidden = 0")
-            trees += folderTree("hidden_folders", "isHidden")
+            trees += folderTree("hidden_folders", "isHidden", withLocked = true)
             where.append(notUnder("hidden_folders"))
+        } else if (!spec.filterByFolder) {
+            // Only the folder itself, opened with the PIN, shows what is locked in it.
+            where.append(" AND $FILES_NOT_LOCKED")
         }
         if (!spec.showArchived) {
             where.append(" AND isArchived = 0")

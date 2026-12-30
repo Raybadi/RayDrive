@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.OfflinePin
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
@@ -33,6 +34,7 @@ import com.drdisagree.teledrive.resources.common_content_description_available_o
 import com.drdisagree.teledrive.resources.common_content_description_favorite
 import com.drdisagree.teledrive.resources.common_content_description_selected
 import com.drdisagree.teledrive.resources.common_select
+import com.drdisagree.teledrive.resources.lock_locked
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -103,6 +105,14 @@ fun FolderRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
+            )
+        }
+        if (folder.isLocked) {
+            Icon(
+                imageVector = Icons.Filled.Lock,
+                contentDescription = stringResource(Res.string.lock_locked),
+                modifier = Modifier.padding(end = 6.dp).size(16.dp),
+                tint = MaterialTheme.colorScheme.primary
             )
         }
         if (folder.isFavorite && showFavorite) {

@@ -157,7 +157,7 @@
     <string name="common_select">Pilih</string>
     <string name="common_selection_count">%1$d dipilih</string>
     <string name="common_share">Bagikan</string>
-    <string name="common_storage_channels">Channel penyimpanan</string>
+    <string name="common_storage_channels">Drive</string>
     <string name="common_try_again">Coba lagi</string>
     <string name="common_upload">Unggah</string>
 
@@ -486,7 +486,6 @@
     <string name="preview_chevron">chevron</string>
     <string name="preview_confirm_trash_file_message">"%1$s" akan dipindahkan ke tempat sampah. Anda bisa memulihkannya nanti.</string>
     <string name="preview_download_view">Unduh untuk melihat</string>
-    <string name="preview_extraction_supported_yet_download">Ekstraksi belum didukung. Unduh arsip ini untuk membukanya.</string>
     <string name="preview_fetch_failed">Gagal mengambil file</string>
     <string name="preview_file_info">Informasi file</string>
     <string name="preview_forward_10_seconds">Maju 10 detik</string>
@@ -711,7 +710,7 @@
     <string name="settings_state_syncing">Menyinkronkan</string>
     <string name="settings_state_waiting_network">Menunggu jaringan</string>
     <string name="settings_account_premium">Premium (unggahan 4 GB)</string>
-    <string name="settings_switch_drives_create_another">Beralih drive, buat yang baru, atau hapus</string>
+    <string name="settings_switch_drives_create_another">Beralih drive, undang orang, atau gabung drive bersama</string>
     <string name="settings_telegram_account">Akun Telegram</string>
 
     <!-- Settings: backup -->
@@ -1759,4 +1758,220 @@
     <plurals name="cleanup_trashed">
         <item quantity="other">%1$d foto dipindahkan ke sampah</item>
     </plurals>
+    <string name="error_read_only_drive">Kamu hanya bisa melihat drive bersama ini. Minta pemiliknya memberi izin mengubah.</string>
+    <string name="error_not_a_drive_link">Tautan itu bukan undangan drive RayDrive.</string>
+    <string name="error_folder_locked">Folder ini terkunci. Buka dulu dengan PIN-mu.</string>
+    <string name="error_drive_is_shared">Data aplikasi tidak pernah disimpan ke drive bersama, karena semua anggotanya bisa membacanya. Buka drive yang hanya milikmu.</string>
+    <string name="role_owner">Pemilik</string>
+    <string name="role_editor">Bisa mengubah</string>
+    <string name="role_viewer">Hanya bisa melihat</string>
+    <string name="channels_shared">Dibagikan</string>
+    <string name="people_menu">Anggota dan undangan</string>
+    <string name="people_title">Anggota %1$s</string>
+    <string name="people_you">%1$s (kamu)</string>
+    <string name="people_only_you">Saat ini hanya kamu yang bisa membuka drive ini.</string>
+    <string name="people_invite">Undang orang</string>
+    <string name="people_make_link">Buat tautan</string>
+    <string name="people_invite_text">Siapa pun yang punya tautannya bisa melihat dan mengunduh semua isi drive ini, termasuk file yang ditambahkan nanti. Anggota baru hanya bisa melihat sampai kamu mengizinkan mereka mengubah. Drive ini juga muncul sebagai channel di Telegram mereka.</string>
+    <string name="people_invite_app_data">Cadangan data aplikasimu, seperti pengaturan dan obrolan, dihapus dari drive ini dan tidak disimpan ke sini selama drive dibagikan.</string>
+    <string name="people_invite_album">Kalau hanya ingin membagikan sebagian file, pilih filenya lalu gunakan Alat, Bagikan sebagai album.</string>
+    <string name="people_invite_own_key">Drive ini terenkripsi. Anggota juga perlu frasa sandinya untuk membuka file.</string>
+    <string name="people_invite_account_key">File di sini dienkripsi dengan kunci yang juga membuka drive lainmu, jadi anggota tidak bisa membukanya. Jangan pernah berikan frasa sandi itu.</string>
+    <string name="people_revoke">Matikan tautan undangan</string>
+    <string name="people_remove">Keluarkan dari drive</string>
+    <string name="people_remove_title">Keluarkan %1$s?</string>
+    <string name="people_remove_text">Orang ini tidak bisa lagi membuka drive. Tautan undangan juga dimatikan, jadi buat yang baru kalau masih ada yang membutuhkan. File yang sudah diunduh tetap ada padanya.</string>
+    <string name="people_change">Pilihan untuk %1$s</string>
+    <string name="people_let_edit">Izinkan mengubah file</string>
+    <string name="people_only_view">Hanya izinkan melihat</string>
+    <string name="people_link_qr">Tautan undangan dalam bentuk kode QR</string>
+    <string name="people_copied">Tersalin</string>
+    <string name="people_send_telegram">Kirim lewat Telegram</string>
+    <string name="people_share_message">Buka di RayDrive: Drive, lalu Gabung drive bersama.</string>
+    <string name="join_title">Gabung drive bersama</string>
+    <string name="join_text">Tempel tautan undangan yang kamu terima.</string>
+    <string name="join_link">Tautan undangan</string>
+    <string name="join_look">Periksa tautan</string>
+    <string name="join_action">Gabung</string>
+    <string name="join_seen">Pemilik drive akan melihat nama Telegram-mu.</string>
+    <string name="join_already">Kamu sudah ada di drive ini. Gabung akan membukanya.</string>
+    <string name="join_done">Kamu bergabung ke %1$s</string>
+    <string name="leave_action">Keluar dari drive</string>
+    <string name="leave_title">Keluar dari %1$s?</string>
+    <string name="leave_text">Drive ini hilang dari perangkat ini dan dari Telegram-mu. Isinya tidak dihapus. Untuk kembali, kamu perlu undangan lagi.</string>
+    <string name="leave_working">Keluar dari drive</string>
+    <string name="album_menu">Bagikan sebagai album</string>
+    <string name="album_title">Bagikan sebagai album</string>
+    <string name="album_action">Buat album</string>
+    <string name="album_name">Nama album</string>
+    <string name="album_done_title">Album siap</string>
+    <string name="album_done_text">Kirim tautan ini. Siapa pun yang membukanya di RayDrive hanya melihat album ini. Kamu bisa mengaturnya di bagian Drive.</string>
+    <string name="copy_drive_title">Salin ke drive lain</string>
+    <string name="copy_drive_action">Salin</string>
+    <string name="copy_drive_none">Belum ada drive lain yang bisa kamu isi. Buat drive baru atau gabung drive bersama dulu.</string>
+    <string name="copy_drive_progress">File %1$d dari %2$d</string>
+    <plurals name="people_count"><item quantity="other">%1$d orang</item></plurals>
+    <plurals name="album_text"><item quantity="other">%1$d file yang dipilih disalin ke drive baru tersendiri. Orang yang menerima tautannya hanya melihat album itu. File terenkripsi disalin tanpa enkripsi supaya bisa mereka buka.</item></plurals>
+    <plurals name="copy_drive_text"><item quantity="other">Salin %1$d file yang dipilih. Aslinya tetap di sini.</item></plurals>
+    <plurals name="copy_drive_done"><item quantity="other">%1$d file disalin ke %2$s</item></plurals>
+    <plurals name="copy_drive_failed"><item quantity="other">%1$d file tidak bisa disalin</item></plurals>
+    <string name="lock_folder">Kunci folder</string>
+    <string name="lock_action">Kunci</string>
+    <string name="lock_remove">Lepas kunci</string>
+    <string name="lock_remove_action">Lepas</string>
+    <string name="lock_remove_text">Folder ini bisa dibuka tanpa PIN lagi dan muncul di pencarian.</string>
+    <string name="lock_locked">Terkunci</string>
+    <string name="lock_open">Buka</string>
+    <string name="lock_done">Folder dikunci</string>
+    <string name="lock_removed">Kunci dilepas</string>
+    <string name="lock_text">Folder ini hanya bisa dibuka dengan PIN di perangkat ini. Isinya tidak muncul di pencarian, galeri, bersih-bersih, dan Raybot. Filenya tetap ada di channel Telegram-mu seperti biasa, jadi kunci ini bukan enkripsi.</string>
+    <string name="lock_gate_title">Folder ini terkunci</string>
+    <string name="lock_gate_fingerprint_text">Pakai sidik jari untuk membukanya</string>
+    <string name="lock_use_pin">Pakai PIN</string>
+    <string name="lock_use_fingerprint">Pakai sidik jari</string>
+    <string name="pin_label">PIN</string>
+    <string name="pin_new">PIN baru</string>
+    <string name="pin_again">Ulangi PIN</string>
+    <string name="pin_differs">PIN tidak sama</string>
+    <string name="pin_save">Simpan PIN</string>
+    <string name="pin_new_text">Pilih PIN minimal %1$d angka. PIN ini khusus untuk folder terkunci.</string>
+    <string name="pin_change">PIN folder terkunci</string>
+    <string name="pin_change_subtitle">Buat atau ganti PIN untuk membukanya</string>
+    <string name="pin_forgot">Lupa PIN</string>
+    <string name="pin_forgot_fingerprint">Buka folder dengan sidik jari, lalu buat PIN baru di Pengaturan, Keamanan.</string>
+    <string name="pin_forgot_sign_out">PIN tidak bisa dipulihkan. Keluar dari akun RayDrive lalu masuk lagi akan menghapusnya bersama semua kunci folder. Filemu tetap ada di Telegram.</string>
+    <string name="activity_title">Riwayat aktivitas</string>
+    <string name="activity_subtitle">Perubahan pada filemu, bisa diurungkan</string>
+    <string name="activity_empty">Belum ada aktivitas</string>
+    <string name="activity_empty_text">Ganti nama, pindah, hapus, dan perubahan lain di perangkat ini akan muncul di sini selama 90 hari.</string>
+    <string name="activity_clear">Hapus riwayat</string>
+    <string name="activity_clear_action">Hapus</string>
+    <string name="activity_clear_text">Daftar ini dikosongkan dan perubahannya tidak bisa diurungkan lagi. Filemu tidak berubah.</string>
+    <string name="activity_undo">Urungkan</string>
+    <string name="activity_undone">Diurungkan</string>
+    <string name="activity_undone_message">Perubahan diurungkan</string>
+    <string name="activity_today">Hari ini</string>
+    <string name="activity_yesterday">Kemarin</string>
+    <string name="activity_added">Ditambahkan</string>
+    <string name="activity_renamed">Diganti nama dari %1$s</string>
+    <string name="activity_moved">Dipindahkan ke %1$s</string>
+    <string name="activity_copied">Disalin ke %1$s</string>
+    <string name="activity_trashed">Dipindahkan ke sampah</string>
+    <string name="activity_restored">Dipulihkan dari sampah</string>
+    <string name="activity_deleted">Dihapus permanen</string>
+    <string name="activity_folder">Folder dibuat</string>
+    <string name="activity_hidden">Disembunyikan</string>
+    <string name="activity_unhidden">Tidak disembunyikan lagi</string>
+    <string name="activity_archived">Diarsipkan</string>
+    <string name="activity_unarchived">Dikeluarkan dari arsip</string>
+    <string name="activity_tagged">Diberi tag %1$s</string>
+    <string name="activity_untagged">Tag %1$s dilepas</string>
+    <string name="activity_expired">Waktunya habis, dipindahkan ke sampah</string>
+    <string name="temporary_title">File sementara</string>
+    <string name="temporary_action">Atur</string>
+    <string name="temporary_keep">Simpan</string>
+    <string name="temporary_section">Akan terhapus sendiri</string>
+    <string name="temporary_when">Masuk sampah pada %1$s</string>
+    <string name="temporary_hour">Setelah 1 jam</string>
+    <string name="temporary_day">Setelah 1 hari</string>
+    <string name="temporary_week">Setelah 7 hari</string>
+    <string name="temporary_month">Setelah 30 hari</string>
+    <string name="temporary_quarter">Setelah 90 hari</string>
+    <plurals name="pin_wrong"><item quantity="other">PIN salah. Sisa %1$d percobaan sebelum harus menunggu.</item></plurals>
+    <plurals name="pin_wait_seconds"><item quantity="other">Terlalu banyak salah. Tunggu %1$d detik.</item></plurals>
+    <plurals name="pin_wait_minutes"><item quantity="other">Terlalu banyak salah. Tunggu %1$d menit.</item></plurals>
+    <plurals name="activity_and_more"><item quantity="other">%1$s dan %2$d lainnya</item></plurals>
+    <plurals name="temporary_text"><item quantity="other">%1$d file akan masuk sampah sendiri saat aplikasi terbuka atau waktu bersih-bersih harian. Kamu masih bisa memulihkannya dari sana.</item></plurals>
+    <plurals name="temporary_done"><item quantity="other">%1$d file akan terhapus sendiri</item></plurals>
+    <string name="common_next">Lanjut</string>
+    <string name="pdf_password_menu">Kata sandi PDF</string>
+    <string name="pdf_protect">Beri kata sandi pada PDF</string>
+    <string name="pdf_unprotect">Hapus kata sandi PDF</string>
+    <string name="pdf_protect_text">Akan dibuat salinan yang hanya terbuka dengan kata sandi ini. Kalau lupa, salinan itu tidak bisa dibuka siapa pun. PDF asli tanpa kata sandi tetap ada di drive-mu.</string>
+    <string name="pdf_unprotect_text">Akan dibuat salinan yang bisa dibuka tanpa kata sandi.</string>
+    <string name="pdf_password">Kata sandi</string>
+    <string name="pdf_password_again">Ulangi kata sandi</string>
+    <string name="pdf_password_differs">Kata sandi tidak sama</string>
+    <string name="pdf_locked_name">%1$s (terkunci)</string>
+    <string name="pdf_open_name">%1$s (tanpa kata sandi)</string>
+    <string name="pdf_locked_title">PDF ini memakai kata sandi</string>
+    <string name="watermark_title">Beri watermark</string>
+    <string name="watermark_action">Beri</string>
+    <string name="watermark_label">Teks</string>
+    <string name="watermark_example">Hanya untuk bank</string>
+    <string name="watermark_letters">Untuk PDF, pakai huruf Latin, angka, dan tanda umum saja.</string>
+    <string name="watermark_across">Melintang</string>
+    <string name="watermark_corner">Pojok</string>
+    <string name="watermark_name">%1$s (watermark)</string>
+    <string name="unpack_title">Ekstrak arsip</string>
+    <string name="unpack_action">Ekstrak</string>
+    <string name="unpack_where">Hasilnya masuk ke folder baru di sebelah arsip ini.</string>
+    <string name="unpack_password">Kata sandi arsip</string>
+    <string name="unpack_too_big">Isi arsip ini terlalu besar untuk diekstrak dengan aman.</string>
+    <string name="unpack_unreadable">Arsip ini rusak atau jenisnya tidak bisa dibuka.</string>
+    <string name="unpack_no_space">Ruang di perangkat ini tidak cukup untuk mengekstraknya.</string>
+    <string name="unpack_not_fetched">Arsipnya tidak bisa diunduh.</string>
+    <string name="sign_title">Tanda tangani PDF</string>
+    <string name="sign_name">%1$s (ditandatangani)</string>
+    <string name="sign_draw">Gambar tanda tangan</string>
+    <string name="sign_draw_again">Gambar ulang</string>
+    <string name="sign_pad">Bidang tanda tangan</string>
+    <string name="sign_failed">PDF ini tidak bisa dibuka. Kalau memakai kata sandi, hapus dulu kata sandinya.</string>
+    <string name="sign_page">Halaman %1$d dari %2$d</string>
+    <string name="sign_page_before">Halaman sebelumnya</string>
+    <string name="sign_page_after">Halaman berikutnya</string>
+    <string name="sign_size">Ukuran</string>
+    <string name="sign_hint">Geser tanda tangan ke tempatnya. Ini tanda tangan gambar, bukan tanda tangan elektronik tersertifikasi.</string>
+    <string name="sign_black">Hitam</string>
+    <string name="sign_blue">Biru</string>
+    <string name="sign_clear">Bersihkan</string>
+    <string name="sign_keep">Ingat di perangkat ini</string>
+    <plurals name="watermark_text"><item quantity="other">Akan dibuat salinan %1$d file dengan teksmu. Aslinya tidak berubah.</item></plurals>
+    <plurals name="watermark_done"><item quantity="other">%1$d salinan dengan watermark disimpan</item></plurals>
+    <plurals name="unpack_chosen"><item quantity="other">%1$d dari %2$d file, %3$s</item></plurals>
+    <plurals name="unpack_skipped"><item quantity="other">%1$d isi dilewati karena namanya tidak aman atau hanya berupa pintasan.</item></plurals>
+    <plurals name="unpack_more"><item quantity="other">Dan %1$d lainnya</item></plurals>
+    <plurals name="unpack_done"><item quantity="other">%1$d file diekstrak ke %2$s</item></plurals>
+    <string name="wifi_send">Kirim lewat Wi-Fi</string>
+    <string name="wifi_receive">Terima lewat Wi-Fi</string>
+    <string name="wifi_receive_subtitle">Ambil file dari ponsel atau komputer lain di dekatmu</string>
+    <string name="wifi_stop">Berhenti</string>
+    <string name="wifi_text">Hubungkan perangkat lain ke Wi-Fi yang sama, lalu pindai kode ini atau ketik alamatnya di browser. Perangkat itu tidak perlu memakai RayDrive.</string>
+    <string name="wifi_qr">Alamat dalam bentuk kode QR</string>
+    <string name="wifi_allow_upload">Terima juga file dari perangkat itu</string>
+    <string name="wifi_connected">Ada perangkat yang membuka halamannya</string>
+    <string name="wifi_safety">Biarkan ini terbuka selama file dikirim. Pakai hanya di Wi-Fi yang kamu percaya, karena pengirimannya tidak dienkripsi.</string>
+    <string name="wifi_no_network">Hubungkan perangkat ini ke Wi-Fi dulu.</string>
+    <string name="wifi_refused">Izinkan akses ke perangkat sekitar di setelan aplikasi untuk memakai ini.</string>
+    <string name="wifi_page_title">File dari RayDrive</string>
+    <string name="wifi_page_empty">Tidak ada yang dibagikan di sini.</string>
+    <string name="wifi_page_upload">Kirim file ke RayDrive</string>
+    <string name="wifi_page_choose">Pilih file</string>
+    <string name="wifi_page_sending">Mengirim</string>
+    <string name="wifi_page_sent">Sudah diterima</string>
+    <string name="wifi_page_failed">Gagal dikirim</string>
+    <string name="record_title">Rekam suara</string>
+    <string name="record_text">Untuk rapat, kuliah, atau catatan suara. Rekaman disimpan ke folder ini, dan Raybot bisa merangkumnya.</string>
+    <string name="record_start">Rekam</string>
+    <string name="record_pause">Jeda</string>
+    <string name="record_resume">Lanjutkan</string>
+    <string name="record_save">Simpan</string>
+    <string name="record_discard">Buang</string>
+    <string name="record_name">Rekaman %1$s</string>
+    <string name="record_name_label">Nama</string>
+    <string name="record_saved">%1$s disimpan</string>
+    <string name="record_not_allowed">Izinkan mikrofon di setelan aplikasi untuk merekam.</string>
+    <string name="record_failed">Mikrofon tidak bisa dipakai. Mungkin sedang dipakai aplikasi lain.</string>
+    <plurals name="wifi_sent"><item quantity="other">%1$d file terkirim</item></plurals>
+    <plurals name="wifi_received"><item quantity="other">%1$d file diterima, terakhir %2$s</item></plurals>
+    <string name="ai_act_activity">Lihat riwayat aktivitas</string>
+    <string name="ai_act_temporary">Atur kapan file terhapus sendiri</string>
+    <string name="ai_act_unpack">Ekstrak arsip</string>
+    <plurals name="ai_after_days"><item quantity="other">setelah %1$d hari</item></plurals>
+    <string name="channels_opens_first_use">dibuka saat pertama dipakai</string>
+    <string name="common_close">Tutup</string>
+    <plurals name="channels_backup_folders"><item quantity="other">%1$d folder cadangan</item></plurals>
+    <string name="home_shared_drive">Drive bersama</string>
+    <string name="home_read_only">Kamu bisa melihat dan mengunduh</string>
+    <string name="files_empty_shared">File yang ditambahkan pemiliknya akan muncul di sini.</string>
 </resources>

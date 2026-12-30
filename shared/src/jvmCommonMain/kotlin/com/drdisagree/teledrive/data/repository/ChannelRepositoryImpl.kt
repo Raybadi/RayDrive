@@ -6,12 +6,17 @@ import com.drdisagree.teledrive.core.common.SafeLog
 import com.drdisagree.teledrive.core.crypto.DriveKeys
 import com.drdisagree.teledrive.core.files.AppStoragePaths
 import com.drdisagree.teledrive.core.media.ChannelPhotoPreparer
+import com.drdisagree.teledrive.core.telegram.DriveInvite
+import com.drdisagree.teledrive.core.telegram.DriveSharing
+import com.drdisagree.teledrive.core.telegram.InvitedDrive
 import com.drdisagree.teledrive.core.telegram.StorageChannel
 import com.drdisagree.teledrive.core.telegram.TelegramClient
 import com.drdisagree.teledrive.core.telegram.TelegramException
 import com.drdisagree.teledrive.data.local.dao.StorageChannelDao
 import com.drdisagree.teledrive.data.local.entity.StorageChannelEntity
 import com.drdisagree.teledrive.domain.model.DriveChannel
+import com.drdisagree.teledrive.domain.model.DriveMember
+import com.drdisagree.teledrive.domain.model.DriveRole
 import com.drdisagree.teledrive.domain.repository.ChannelRepository
 import com.drdisagree.teledrive.domain.repository.ExclusionRepository
 import com.drdisagree.teledrive.domain.repository.SettingsRepository
@@ -37,7 +42,10 @@ class ChannelRepositoryImpl(
     private val exclusionRepository: ExclusionRepository,
     private val photoPreparer: ChannelPhotoPreparer,
     private val storagePaths: AppStoragePaths,
-    private val driveKeys: DriveKeys
+    private val driveKeys: DriveKeys,
+    private val sharing: DriveSharing,
+    /** Takes the user's own app data out of a drive before other people can read it. */
+    private val clearAppData: suspend (Long) -> AppResult<Unit>
 ) : ChannelRepository {
 
     override fun observeChannels(): Flow<List<DriveChannel>> = combine(
@@ -64,11 +72,15 @@ class ChannelRepositoryImpl(
                         title = channel.title,
                         remoteFileCount = channel.documentCount,
                         encryptUploads = false,
+                        role = channel.role,
+                        memberCount = channel.memberCount,
                         addedAt = now,
                         lastOpenedAt = 0
                     )
                 )
+                driveKeys.markOthers(channel.chatId, channel.role != DriveRole.OWNER)
             } else {
+                noteStanding(known, channel.role, channel.memberCount)
                 if (known.title != channel.title) {
                     channelDao.setTitle(channel.chatId, channel.title)
                 }
@@ -124,8 +136,25 @@ class ChannelRepositoryImpl(
         for (channel in channelDao.all()) {
             seedDefaultsOnce(channel.chatId)
             refreshPhoto(channel.chatId)
+            refreshStanding(channel)
         }
         AppResult.Success(Unit)
+    }
+
+    /** Someone may have been made an editor, or lost it, since the last look. */
+    private suspend fun refreshStanding(channel: StorageChannelEntity) {
+        val standing = try {
+            sharing.standing(channel.chatId) ?: return
+        } catch (_: TelegramException) {
+            return
+        }
+        noteStanding(channel, standing.role, standing.memberCount)
+    }
+
+    private suspend fun noteStanding(known: StorageChannelEntity, role: DriveRole, memberCount: Int) {
+        if (known.role == role && known.memberCount == memberCount) return
+        channelDao.setStanding(known.chatId, role, memberCount)
+        driveKeys.markOthers(known.chatId, role != DriveRole.OWNER)
     }
 
     override suspend fun activeDriveMissing(): Boolean {
@@ -231,10 +260,93 @@ class ChannelRepositoryImpl(
     }
 
     override suspend fun deleteRemotely(chatId: Long): AppResult<Unit> {
-        if (channelDao.all().size <= 1) {
+        val drives = channelDao.all()
+        if (drives.firstOrNull { it.chatId == chatId }?.role?.let { it != DriveRole.OWNER } == true) {
+            return leave(chatId)
+        }
+        if (drives.count { it.role == DriveRole.OWNER } <= 1) {
             return AppResult.Failure(AppError.LastDriveRemaining)
         }
         return deleteConfirmed(chatId)
+    }
+
+    override suspend fun inviteLink(chatId: Long): AppResult<String> = runTelegram {
+        if (channelDao.byId(chatId)?.role != DriveRole.OWNER) return@runTelegram AppResult.Failure(AppError.ReadOnlyDrive)
+        when (val cleared = clearAppData(chatId)) {
+            is AppResult.Failure -> cleared
+            is AppResult.Success -> AppResult.Success(sharing.inviteLink(chatId))
+        }
+    }
+
+    override suspend fun revokeInvites(chatId: Long): AppResult<Unit> = runTelegram {
+        sharing.revokeInvites(chatId)
+        AppResult.Success(Unit)
+    }
+
+    override suspend fun look(link: String): AppResult<InvitedDrive> = runInvite {
+        val url = DriveInvite.linkIn(link) ?: return@runInvite AppResult.Failure(AppError.NotADriveLink)
+        sharing.look(url)?.let { AppResult.Success(it) } ?: AppResult.Failure(AppError.NotADriveLink)
+    }
+
+    override suspend fun join(link: String): AppResult<DriveChannel> = runInvite {
+        val url = DriveInvite.linkIn(link) ?: return@runInvite AppResult.Failure(AppError.NotADriveLink)
+        val joined = sharing.join(url)
+        if (channelDao.byId(joined.chatId) == null) {
+            channelDao.upsert(
+                StorageChannelEntity(
+                    chatId = joined.chatId,
+                    title = joined.title,
+                    encryptUploads = null,
+                    role = joined.role,
+                    memberCount = joined.memberCount,
+                    addedAt = System.currentTimeMillis(),
+                    lastOpenedAt = 0
+                )
+            )
+            driveKeys.markOthers(joined.chatId, joined.role != DriveRole.OWNER)
+        }
+        seedDefaultsOnce(joined.chatId)
+        refreshPhoto(joined.chatId)
+        AppResult.Success(channelDao.byId(joined.chatId)!!.toDomain(activeId = null))
+    }
+
+    /** Telegram answers a link that is wrong, used up or taken back with a plain bad request. */
+    private inline fun <T> runInvite(block: () -> AppResult<T>): AppResult<T> {
+        val result = runTelegram(block)
+        val code = ((result as? AppResult.Failure)?.error as? AppError.TelegramError)?.code
+        return if (code == BAD_REQUEST) AppResult.Failure(AppError.NotADriveLink) else result
+    }
+
+    override suspend fun members(chatId: Long): AppResult<List<DriveMember>> = runTelegram {
+        val members = sharing.members(chatId)
+        channelDao.byId(chatId)?.let { noteStanding(it, it.role, members.size) }
+        AppResult.Success(members)
+    }
+
+    override suspend fun setRole(chatId: Long, userId: Long, role: DriveRole): AppResult<Unit> = runTelegram {
+        sharing.setRole(chatId, userId, role)
+        AppResult.Success(Unit)
+    }
+
+    override suspend fun removeMember(chatId: Long, userId: Long): AppResult<Unit> = runTelegram {
+        sharing.remove(chatId, userId)
+        AppResult.Success(Unit)
+    }
+
+    override suspend fun leave(chatId: Long): AppResult<Unit> = runTelegram {
+        val drives = channelDao.all()
+        if (drives.firstOrNull { it.chatId == chatId }?.role == DriveRole.OWNER) {
+            return@runTelegram AppResult.Failure(AppError.UnsupportedOperation("The owner cannot leave a drive"))
+        }
+        if (drives.size <= 1) return@runTelegram AppResult.Failure(AppError.LastDriveRemaining)
+        try {
+            sharing.leave(chatId)
+        } catch (e: TelegramException) {
+            if (telegramClient.chatExists(chatId) != false) throw e
+        }
+        forget(chatId)
+        driveKeys.markOthers(chatId, false)
+        AppResult.Success(Unit)
     }
 
     private suspend fun deleteConfirmed(chatId: Long): AppResult<Unit> = runTelegram {
@@ -254,8 +366,9 @@ class ChannelRepositoryImpl(
      */
     override suspend fun backupFolders(chatId: Long): Set<String> {
         val row = channelDao.byId(chatId) ?: return emptySet()
+        if (!row.role.canWrite) return emptySet()
         val stored = row.backupFolders.toFolderSet()
-        if (stored.isNotEmpty()) return stored
+        if (stored.isNotEmpty() || row.role != DriveRole.OWNER) return stored
 
         val legacy = settingsRepository.preferences.first().backupFolders
         if (legacy.isEmpty()) return emptySet()
@@ -338,7 +451,8 @@ class ChannelRepositoryImpl(
         channelDao.deleteFolders(chatId)
         channelDao.delete(chatId)
         if (settingsRepository.preferences.first().storageChatId == chatId) {
-            val fallback = channelDao.all().firstOrNull()
+            val left = channelDao.all()
+            val fallback = left.firstOrNull { it.role == DriveRole.OWNER } ?: left.firstOrNull()
             settingsRepository.update { it.copy(storageChatId = fallback?.chatId) }
             fallback?.let { channelOwnership.claimUnowned(it.chatId) }
         }
@@ -354,7 +468,7 @@ class ChannelRepositoryImpl(
         fileCount = channelDao.fileCount(chatId),
         remoteFileCount = remoteFileCount,
         storedBytes = channelDao.storedBytes(chatId),
-        backupFolders = backupFolders.toFolderSet(),
+        backupFolders = if (role.canWrite) backupFolders.toFolderSet() else emptySet(),
         pausedBackupFolders = pausedBackupFolders.toFolderSet(),
         replacingBackupFolders = replacingBackupFolders.toFolderSet(),
         backupPaused = backupPaused,
@@ -365,7 +479,10 @@ class ChannelRepositoryImpl(
         isActive = chatId == activeId,
         isIndexed = lastOpenedAt > 0 || channelDao.fileCount(chatId) > 0,
         lastOpenedAt = lastOpenedAt,
-        lockedFiles = lockedFiles
+        lockedFiles = lockedFiles,
+        role = role,
+        memberCount = memberCount,
+        usesAccountKey = driveKeys.usesSharedKey(chatId)
     )
 
     private fun String.toFolderSet(): Set<String> =
@@ -390,6 +507,7 @@ class ChannelRepositoryImpl(
         const val PHOTO_DIR = "drive-photos"
         const val DISCOVERY_BUDGET_MS = 60_000L
         const val DISCOVERY_TIMEOUT_CODE = 408
+        const val BAD_REQUEST = 400
         const val DISCOVERY_ATTEMPTS = 4
         const val DISCOVERY_RETRY_MS = 1_500L
         const val FOLDER_SEPARATOR = "\n"

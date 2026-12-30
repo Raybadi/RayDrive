@@ -88,4 +88,6 @@
     <string name="notification_reminder_due">%1$s, due %2$s</string>
     <string name="notification_answered">Raybot has answered</string>
     <string name="voice_prompt">Tell Raybot what you need</string>
+    <string name="notification_recording_title">Recording sound</string>
+    <string name="notification_recording_text">RayDrive is using the microphone</string>
 </resources>

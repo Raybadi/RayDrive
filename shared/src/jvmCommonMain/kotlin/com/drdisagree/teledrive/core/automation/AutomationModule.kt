@@ -1,11 +1,13 @@
 package com.drdisagree.teledrive.core.automation
 
 import com.drdisagree.teledrive.core.ai.AssistantSession
+import com.drdisagree.teledrive.core.documents.ArchiveUnpacker
 import com.drdisagree.teledrive.core.documents.PdfJobs
 import com.drdisagree.teledrive.core.documents.ScanReader
 import com.drdisagree.teledrive.core.files.FileFetcher
 import com.drdisagree.teledrive.core.files.GeneratedFiles
 import com.drdisagree.teledrive.core.files.LinkDownloads
+import com.drdisagree.teledrive.core.lan.WifiShare
 import com.drdisagree.teledrive.core.media.MapTiles
 import com.drdisagree.teledrive.core.media.PhotoCleanup
 import com.drdisagree.teledrive.core.media.PhotoPlaces
@@ -13,6 +15,7 @@ import com.drdisagree.teledrive.core.search.PhotoLabels
 import com.drdisagree.teledrive.core.transfer.BackupHealth
 import com.drdisagree.teledrive.data.repository.AppDataBackup
 import com.drdisagree.teledrive.data.repository.DriveReports
+import com.drdisagree.teledrive.data.repository.GuardedTrash
 import com.drdisagree.teledrive.data.repository.SmartFolderRepositoryImpl
 import com.drdisagree.teledrive.domain.repository.FileRuleRepository
 import com.drdisagree.teledrive.domain.repository.ReminderRepository
@@ -32,14 +35,17 @@ val automationModule = module {
     singleOf(::MapTiles)
     single { BackupHealth(get(), get(), get(), get(), get(), get(), get()) }
     singleOf(::PdfJobs)
+    single { ArchiveUnpacker(get(), get(), get(), get()) }
+    single { WifiShare(get(), get(), get()) }
     single { PhotoCleanup(get(), get(), get(), get(), get(), get()) }
     singleOf(::PhotoLabels)
     single { DriveReports(get(), get()) }
     single { LinkDownloads(get()) }
     single { ScanReader() }
+    single { TemporaryFiles(get(), get(), get<GuardedTrash>(), get(), get()) }
     single {
         AppDataBackup(
-            get(), get(), get(), get(), get(), get(), get(),
+            get(), get(), get(), get(), get(), get(), get(), get(),
             onChatsRestored = { get<AssistantSession>().reload() }, get(), get(), get()
         )
     }

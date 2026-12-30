@@ -12,6 +12,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.toRoute
+import com.drdisagree.teledrive.presentation.activity.ActivityScreen
 import com.drdisagree.teledrive.presentation.analysis.StorageAnalysisScreen
 import com.drdisagree.teledrive.presentation.assistant.AssistantScreen
 import com.drdisagree.teledrive.presentation.automation.BackupCheckScreen
@@ -42,6 +43,7 @@ import com.drdisagree.teledrive.presentation.settings.ExclusionsScreen
 import com.drdisagree.teledrive.presentation.settings.SettingsScreen
 import com.drdisagree.teledrive.presentation.settings.SettingsSectionScreen
 import com.drdisagree.teledrive.presentation.settings.SettingsSectionType
+import com.drdisagree.teledrive.presentation.sign.SignPdfScreen
 import com.drdisagree.teledrive.presentation.transfers.TransfersScreen
 import com.drdisagree.teledrive.presentation.trash.TrashScreen
 import com.drdisagree.teledrive.resources.Res
@@ -290,6 +292,8 @@ fun AppNavHost(
                 onOpenFile = { id, sequence -> navController.navigateOnce(sequence.routeFor(id)) }
             )
         }
+        composable<Route.SignPdf> { SignPdfScreen(onBack = { navController.popBackStackOnce() }) }
+        composable<Route.Activity> { ActivityScreen(onBack = { navController.popBackStackOnce() }) }
         composable<Route.MonthlyReport> { MonthlyReportScreen(onBack = { navController.popBackStackOnce() }) }
         composable<Route.PhotoEditor> { PhotoEditorScreen(onBack = { navController.popBackStackOnce() }) }
         composable<Route.Playlists> {

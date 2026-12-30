@@ -2,6 +2,7 @@ package com.drdisagree.teledrive.data.local
 
 import com.drdisagree.teledrive.data.local.database.MIGRATION_32_33
 import com.drdisagree.teledrive.data.local.database.MIGRATION_33_34
+import com.drdisagree.teledrive.data.local.database.MIGRATION_34_35
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.drdisagree.teledrive.data.local.database.MIGRATION_10_11
@@ -81,7 +82,8 @@ class ReleaseUpgradeMigrationTest {
                 MIGRATION_30_31,
                 MIGRATION_31_32,
                 MIGRATION_32_33,
-                MIGRATION_33_34
+                MIGRATION_33_34,
+                MIGRATION_34_35
             )
             .setDriver(BundledSQLiteDriver())
             .setQueryCoroutineContext(Dispatchers.IO)
