@@ -1,6 +1,5 @@
 package com.drdisagree.teledrive.desktop.media.player
 
-import com.drdisagree.teledrive.core.common.SafeLog
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -47,6 +46,9 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
+import com.drdisagree.teledrive.core.common.SafeLog
+import com.drdisagree.teledrive.core.media.queue.SleepTimer
+import com.drdisagree.teledrive.desktop.media.player.controls.PlayerControlsBar
 import com.drdisagree.teledrive.desktop.ui.LocalFullscreenController
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.common_try_again
@@ -60,10 +62,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import uk.co.caprica.vlcj.media.TrackType
 import uk.co.caprica.vlcj.player.base.MediaPlayer
 import uk.co.caprica.vlcj.player.base.MediaPlayerEventAdapter
-import com.drdisagree.teledrive.desktop.media.player.controls.PlayerControlsBar
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -146,6 +148,12 @@ fun DesktopMediaPlayer(
                 }
             })
         }
+    }
+
+    val sleepTimer = koinInject<SleepTimer>()
+    DisposableEffect(player, sleepTimer) {
+        val registration = sleepTimer.onEnd { player.controls().setPause(true) }
+        onDispose { registration.close() }
     }
 
     DisposableEffect(playing, isAudio) {

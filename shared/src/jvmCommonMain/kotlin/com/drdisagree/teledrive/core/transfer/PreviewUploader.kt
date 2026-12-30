@@ -87,7 +87,7 @@ class PreviewUploader(
         }
     }
 
-    private suspend fun forgetLocalThumbnail(fileId: String) {
+    suspend fun forgetLocalThumbnail(fileId: String) {
         thumbnailDao.byFileId(fileId)?.let { File(it.path).delete() }
         thumbnailDao.delete(fileId)
         thumbnailMemoryCache.remove(fileId)

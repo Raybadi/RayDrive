@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.presentation
 
+import com.drdisagree.teledrive.presentation.tools.FileToolsHost
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -7,10 +8,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalLocaleList
@@ -25,7 +29,9 @@ import com.drdisagree.teledrive.core.files.PendingShare
 import com.drdisagree.teledrive.domain.model.AppLanguage
 import com.drdisagree.teledrive.domain.model.AppTheme
 import com.drdisagree.teledrive.presentation.applock.LockScreen
+import com.drdisagree.teledrive.presentation.components.BrandIntro
 import com.drdisagree.teledrive.presentation.components.LocalCompactLayout
+import com.drdisagree.teledrive.presentation.components.LocalEntranceAnimations
 import com.drdisagree.teledrive.presentation.components.glass.LocalGlassDialogBackdrop
 import com.drdisagree.teledrive.presentation.components.glass.LocalGlassDialogBackdropSlot
 import com.drdisagree.teledrive.presentation.components.glass.LocalLiquidGlass
@@ -37,6 +43,7 @@ import com.drdisagree.teledrive.presentation.components.DamagedUploadsDialog
 import com.drdisagree.teledrive.presentation.components.UpdateDialog
 import com.drdisagree.teledrive.presentation.platform.LocalAppVersion
 import com.drdisagree.teledrive.presentation.platform.LocalUrlOpener
+import com.drdisagree.teledrive.presentation.theme.LocalBrandColors
 import com.drdisagree.teledrive.presentation.theme.TeleDriveTheme
 import com.drdisagree.teledrive.presentation.theme.systemDarkTheme
 import org.koin.compose.viewmodel.koinViewModel
@@ -110,7 +117,8 @@ fun TeleDriveApp(
         darkTheme = darkTheme,
         themeColor = state.themeColor,
         themeStyle = state.themeStyle,
-        pureBlack = state.pureBlack
+        pureBlack = state.pureBlack,
+        colorful = state.colorfulDesign
     ) {
         val dialogBackdrop = if (liquidGlass) rememberGlassBackdrop() else null
         val dialogBackdropSlot = LocalGlassDialogBackdropSlot.current
@@ -121,6 +129,7 @@ fun TeleDriveApp(
             LocalLayoutDirection provides layoutDirection,
             LocalCompactLayout provides state.compactLayout,
             LocalLiquidGlass provides liquidGlass,
+            LocalEntranceAnimations provides state.entranceAnimations,
             LocalGlassDialogBackdrop provides dialogBackdrop
         ) {
             Box(
@@ -137,15 +146,35 @@ fun TeleDriveApp(
 
                     state.locked -> LockScreen(onUnlocked = viewModel::unlock)
 
-                    else -> MainScaffold(
+                    else -> FileToolsHost { MainScaffold(
                         pendingShare = pendingShare,
                         onboardingComplete = state.onboardingComplete,
+                        startPage = state.startPage,
                         notificationDestination = notificationDestination,
                         onDestinationHandled = onDestinationHandled,
                         onUpdateRequested = { viewModel.checkForUpdate(force = true) },
                         driveMissing = viewModel.driveMissing
-                    )
+                    ) }
                 }
+            }
+            val brand = LocalBrandColors.current
+            var introPlayed by remember { mutableStateOf(introPlayedInProcess) }
+            LaunchedEffect(state.loading, state.locked) {
+                if (!state.loading && (state.locked || brand == null || !state.entranceAnimations)) {
+                    introPlayedInProcess = true
+                    introPlayed = true
+                }
+            }
+            if (!introPlayed && !state.loading && !state.locked &&
+                state.entranceAnimations && brand != null
+            ) {
+                BrandIntro(
+                    brand = brand,
+                    onFinished = {
+                        introPlayedInProcess = true
+                        introPlayed = true
+                    }
+                )
             }
             if (sessionBroken || sessionRevoked) {
                 SessionBrokenDialog(
@@ -174,3 +203,6 @@ fun TeleDriveApp(
         }
     }
 }
+
+/** Process wide, so rotating or reopening the window does not play the intro again. */
+private var introPlayedInProcess = false

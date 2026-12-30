@@ -22,10 +22,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.drdisagree.teledrive.presentation.components.IconTooltip
 import com.drdisagree.teledrive.presentation.components.VerticalScrollbar
+import com.drdisagree.teledrive.presentation.components.entrance
 import com.drdisagree.teledrive.presentation.components.glass.GlassScaffold
 import com.drdisagree.teledrive.presentation.components.glass.GlassToolbarItem
 import com.drdisagree.teledrive.presentation.components.glass.GlassToolbarTitle
 import com.drdisagree.teledrive.presentation.components.liftedTopAppBarColors
+import com.drdisagree.teledrive.presentation.components.rememberEntranceState
 import com.drdisagree.teledrive.presentation.components.rememberToolbarLift
 import com.drdisagree.teledrive.presentation.navigation.LocalBottomBarInset
 import com.drdisagree.teledrive.presentation.platform.LocalPlatformCapabilities
@@ -81,14 +83,17 @@ fun SettingsScreen(
                     if (!capabilities.requiresPermissions) add(SettingsSectionType.PERMISSIONS)
                     if (!capabilities.supportsNotificationSettings) add(SettingsSectionType.NOTIFICATIONS)
                 }
+                val entrance = rememberEntranceState()
                 SECTION_GROUPS
                     .map { group -> group.filterNot { it in hiddenSections } }
                     .filter { it.isNotEmpty() }
                     .forEachIndexed { index, group ->
                         if (index > 0) Spacer(Modifier.height(GROUP_GAP))
-                        SettingsGroup {
-                            group.forEach { section ->
-                                add { SectionRow(section = section, onClick = { onOpenSection(section) }) }
+                        Column(Modifier.entrance(entrance, index * GROUP_STEP)) {
+                            SettingsGroup {
+                                group.forEach { section ->
+                                    add { SectionRow(section = section, onClick = { onOpenSection(section) }) }
+                                }
                             }
                         }
                     }
@@ -104,8 +109,15 @@ fun SettingsScreen(
 }
 
 private val SECTION_GROUPS = listOf(
-    listOf(SettingsSectionType.ACCOUNT, SettingsSectionType.BACKUP, SettingsSectionType.STORAGE),
     listOf(
+        SettingsSectionType.ACCOUNT,
+        SettingsSectionType.BACKUP,
+        SettingsSectionType.CLOUD,
+        SettingsSectionType.STORAGE
+    ),
+    listOf(
+        SettingsSectionType.ASSISTANT,
+        SettingsSectionType.AUTOMATION,
         SettingsSectionType.APPEARANCE,
         SettingsSectionType.PLAYBACK,
         SettingsSectionType.NOTIFICATIONS
@@ -119,3 +131,4 @@ private val SECTION_GROUPS = listOf(
 )
 
 private val GROUP_GAP = 16.dp
+private const val GROUP_STEP = 2

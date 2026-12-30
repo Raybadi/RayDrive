@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import com.drdisagree.teledrive.desktop.BuildInfo
 import com.drdisagree.teledrive.desktop.files.DesktopFileRevealer
 import com.drdisagree.teledrive.desktop.files.DesktopStandardFolderPaths
+import com.drdisagree.teledrive.desktop.media.DesktopSoundRecorder
 import com.drdisagree.teledrive.presentation.platform.DeleteConsentLauncher
 import com.drdisagree.teledrive.presentation.platform.DeviceOwnerGate
 import com.drdisagree.teledrive.presentation.platform.FilePicker
@@ -22,14 +23,15 @@ import com.drdisagree.teledrive.presentation.platform.LocalDownloadLocationConfi
 import com.drdisagree.teledrive.presentation.platform.LocalFilePicker
 import com.drdisagree.teledrive.presentation.platform.LocalFileRevealer
 import com.drdisagree.teledrive.presentation.platform.LocalFileSharer
-import com.drdisagree.teledrive.presentation.platform.LocalImageClipboard
 import com.drdisagree.teledrive.presentation.platform.LocalFolderPicker
+import com.drdisagree.teledrive.presentation.platform.LocalImageClipboard
 import com.drdisagree.teledrive.presentation.platform.LocalImagePicker
 import com.drdisagree.teledrive.presentation.platform.LocalLauncherIconOptions
 import com.drdisagree.teledrive.presentation.platform.LocalMultiFilePicker
 import com.drdisagree.teledrive.presentation.platform.LocalPermissionRequester
 import com.drdisagree.teledrive.presentation.platform.LocalPlatformCapabilities
 import com.drdisagree.teledrive.presentation.platform.LocalPlatformScreens
+import com.drdisagree.teledrive.presentation.platform.LocalSoundRecorder
 import com.drdisagree.teledrive.presentation.platform.LocalStandardFolders
 import com.drdisagree.teledrive.presentation.platform.LocalSystemScreens
 import com.drdisagree.teledrive.presentation.platform.LocalTelegramLinkOpener
@@ -47,6 +49,7 @@ import com.drdisagree.teledrive.resources.backup_folder_downloads
 import com.drdisagree.teledrive.resources.backup_folder_pictures
 import com.drdisagree.teledrive.resources.common_category_videos
 import com.drdisagree.teledrive.resources.ic_launcher
+import com.sun.jna.Platform
 import java.awt.Desktop
 import java.awt.FileDialog
 import java.awt.Frame
@@ -75,7 +78,10 @@ fun ProvideDesktopPlatformActions(content: @Composable () -> Unit) {
     }
     val urlOpener = remember {
         UrlOpener { url ->
-            runCatching { Desktop.getDesktop().browse(URI(url)) }
+            runCatching { Desktop.getDesktop().browse(URI(url)) }.onFailure {
+                /* Java only knows GNOME here, while xdg-open follows any Linux desktop. */
+                if (Platform.isLinux()) runCatching { ProcessBuilder("xdg-open", url).start() }
+            }
         }
     }
     val folderPicker = remember {
@@ -189,6 +195,7 @@ fun ProvideDesktopPlatformActions(content: @Composable () -> Unit) {
         LocalPermissionRequester provides permissionRequester,
         LocalSystemScreens provides systemScreens,
         LocalDeviceOwnerGate provides deviceOwnerGate,
+        LocalSoundRecorder provides koinInject<DesktopSoundRecorder>(),
         LocalAppVersion provides BuildInfo.VERSION,
         LocalDownloadLocationConfigurable provides true,
         LocalPlatformScreens provides DesktopPlatformScreens,

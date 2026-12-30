@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="launcher_monet_background">#DCE8F8</color>
-    <color name="launcher_monet_cloud">#2A6FC0</color>
-    <color name="launcher_monet_plane">#F8FBFF</color>
-    <color name="launcher_monet_fold">#B5D2F2</color>
-    <color name="launcher_monet_under">#8AB4E4</color>
+    <color name="launcher_monet_cloud">#5B95DB</color>
+    <color name="launcher_monet_stem">#2A5FA8</color>
+    <color name="launcher_monet_road">#8A6FC0</color>
+    <color name="launcher_monet_lane">#76599F</color>
+    <color name="launcher_monet_plane">#12305A</color>
+    <color name="launcher_monet_fold">#8AB4E4</color>
 </resources>

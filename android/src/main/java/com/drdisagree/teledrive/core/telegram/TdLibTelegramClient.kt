@@ -391,6 +391,16 @@ class TdLibTelegramClient(
 
     private val storageChatMutex = Mutex()
 
+    private val access = TdDriveSharing(object : TdDriveSharing.Sender {
+        override suspend fun <T : TdApi.Object> request(function: TdApi.Function<T>): T {
+            awaitAuthorized()
+            return send(function)
+        }
+    })
+
+    /** Who can reach the drives, kept apart because none of it touches files. */
+    val sharing: DriveSharing get() = access
+
     /** Replaces every TDLib proxy, so one removed here cannot keep being used. */
     override suspend fun applyProxy(proxy: TelegramProxy?) {
         if (client == null) return
@@ -704,15 +714,18 @@ class TdLibTelegramClient(
                 val chat = send<TdApi.Chat>(TdApi.GetChat(chatId))
                 val type = chat.type as? TdApi.ChatTypeSupergroup ?: return@runCatching null
                 if (!type.isChannel) return@runCatching null
-                if (!isOwnPrivateChannel(type.supergroupId)) return@runCatching null
-                if (!isDriveTitle(chat.title) && !hasStorageMarker(type.supergroupId)) {
+                val role = access.roleIn(type.supergroupId) ?: return@runCatching null
+                val own = isOwnPrivateChannel(type.supergroupId)
+                if (!(own && isDriveTitle(chat.title)) && !hasStorageMarker(type.supergroupId)) {
                     return@runCatching null
                 }
                 StorageChannel(
                     chatId = chatId,
                     title = chat.title,
                     photoPath = chat.photo?.small?.local?.path?.takeIf { it.isNotEmpty() },
-                    documentCount = documentCount(chatId)
+                    documentCount = documentCount(chatId),
+                    role = role,
+                    memberCount = access.memberCount(type.supergroupId)
                 )
             }.getOrNull()
         }
@@ -800,6 +813,7 @@ class TdLibTelegramClient(
      * would trip flood limits.
      */
     private suspend fun matchStorageChat(chatIds: Collection<Long>): Long? {
+        // A drive someone else shared also carries the marker, but must never become the main one.
         val titled = chatIds.mapNotNull { chatId ->
             runCatching {
                 val chat = send(TdApi.GetChat(chatId))
@@ -814,10 +828,9 @@ class TdLibTelegramClient(
         if (titled.isEmpty()) return null
         SafeLog.d(TAG, "Found ${titled.size} channels named like the drive")
 
-        val marked = titled.filter { (_, supergroupId) -> hasStorageMarker(supergroupId) }
-        val usable = marked.ifEmpty {
-            titled.filter { (_, supergroupId) -> isOwnPrivateChannel(supergroupId) }
-        }
+        val own = titled.filter { (_, supergroupId) -> isOwnPrivateChannel(supergroupId) }
+        val marked = own.filter { (_, supergroupId) -> hasStorageMarker(supergroupId) }
+        val usable = marked.ifEmpty { own }
         val chosen = usable.minByOrNull { it.second } ?: return null
         if (marked.isEmpty()) {
             val fullInfo = runCatching { send(TdApi.GetSupergroupFullInfo(chosen.second)) }
@@ -1217,6 +1230,13 @@ class TdLibTelegramClient(
         runCatching { send(TdApi.GetMessage(chatId, messageId)).toRemoteDocument() }
             .getOrNull()
 
+    override suspend fun messageExists(chatId: Long, messageId: Long): Boolean? = try {
+        send(TdApi.GetMessage(chatId, messageId))
+        true
+    } catch (e: TelegramException) {
+        if (e.isNotFound) false else null
+    }
+
     override suspend fun editCaption(chatId: Long, messageId: Long, caption: String) {
         ownWrites.wroteCaption(messageId, caption)
         paced {
@@ -1444,7 +1464,7 @@ class TdLibTelegramClient(
         private const val STORAGE_CHAT_TITLE = "TeleDrive"
         private const val CLOSE_WAIT_LIMIT_MS = 5_000L
         private const val PREVIEW_PRIORITY = 1
-        const val STORAGE_CHAT_MARKER = "#teledrive-storage"
+        const val STORAGE_CHAT_MARKER = TdDriveSharing.DRIVE_MARKER
     }
 }
 

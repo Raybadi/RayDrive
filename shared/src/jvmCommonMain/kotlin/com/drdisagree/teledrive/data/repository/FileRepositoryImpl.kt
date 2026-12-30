@@ -1,5 +1,8 @@
 package com.drdisagree.teledrive.data.repository
 
+import java.util.Locale
+import java.time.Instant
+import com.drdisagree.teledrive.domain.model.Tags
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
@@ -77,7 +80,8 @@ class FileRepositoryImpl(
     private val driveKeys: DriveKeys,
     private val settingsRepository: SettingsRepository,
     private val fileImporter: FileImporter,
-    private val mediaMetadataExtractor: MediaMetadataExtractor
+    private val mediaMetadataExtractor: MediaMetadataExtractor,
+    private val versionKeeper: VersionKeeper
 ) : FileRepository {
 
     override suspend fun resolveImportFolder(relativePath: String, parentId: String?): String? =
@@ -198,6 +202,18 @@ class FileRepositoryImpl(
 
     override fun observeFile(id: String): Flow<DriveFile?> =
         fileDao.observeById(id).map { it?.toDomain() }
+
+    override suspend fun listFiles(spec: FileQuerySpec): List<DriveFile> =
+        fileDao.list(FileQueryBuilder.build(spec.copy(chatId = activeChannel.id()))).map { it.toDomain() }
+
+    override fun observeMemories(now: Long, limit: Int): Flow<List<DriveFile>> {
+        val today = Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault()).toLocalDate()
+        val monthDay = "%02d-%02d".format(Locale.ROOT, today.monthValue, today.dayOfMonth)
+        val before = today.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        return activeChannel.observe().flatMapLatest { chatId ->
+            fileDao.observeOnThisDay(monthDay, before, limit, chatId).map { rows -> rows.map { it.toDomain() } }
+        }
+    }
 
     override suspend fun getFile(id: String): DriveFile? = fileDao.byId(id)?.toDomain()
 
@@ -456,7 +472,8 @@ class FileRepositoryImpl(
             modifiedAt = copy.modifiedAt,
             width = copy.width,
             height = copy.height,
-            durationMs = copy.durationMs
+            durationMs = copy.durationMs,
+            tags = Tags.unpack(copy.tags)
         )
         val document = telegramClient.copyDocument(
             chatId = chatId,
@@ -675,7 +692,9 @@ class FileRepositoryImpl(
             ?.takeIf { fileDao.iconReferences(listOf(it)).size <= 1 }
             ?.let(PreviewUploader::messageIdOf)
         if (chatId != null && messageId != null) {
-            runCatching { telegramClient.deleteMessages(chatId, listOfNotNull(messageId, icon)) }
+            val kept = versionKeeper.keep(existing)
+            val stale = listOfNotNull(messageId.takeUnless { kept }, icon)
+            if (stale.isNotEmpty()) runCatching { telegramClient.deleteMessages(chatId, stale) }
         }
         fileDao.upsert(
             existing.copy(

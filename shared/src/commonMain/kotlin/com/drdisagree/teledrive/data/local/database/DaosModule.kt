@@ -17,4 +17,18 @@ val daosModule = module {
     single { get<TeleDriveDatabase>().folderTombstoneDao() }
     single { get<TeleDriveDatabase>().playbackPositionDao() }
     single { get<TeleDriveDatabase>().captionOverrideDao() }
+    single { get<TeleDriveDatabase>().cloudDao() }
+    single { get<TeleDriveDatabase>().tagDao() }
+    single { get<TeleDriveDatabase>().fileVersionDao() }
+    single { get<TeleDriveDatabase>().fileTextDao() }
+    single { get<TeleDriveDatabase>().playlistDao() }
+    single { get<TeleDriveDatabase>().assistantChatDao() }
+    single { get<TeleDriveDatabase>().automationDao() }
+    single { get<TeleDriveDatabase>().photoPlaceDao() }
+    single { get<TeleDriveDatabase>().photoInsightDao() }
+    single { get<TeleDriveDatabase>().appDataDao() }
+    single { get<TeleDriveDatabase>().fileCheckDao() }
+    single { get<TeleDriveDatabase>().activityDao() }
+    single { get<TeleDriveDatabase>().fileExpiryDao() }
+    single { get<TeleDriveDatabase>().lockedFolderDao() }
 }

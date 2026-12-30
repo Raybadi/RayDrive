@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.CloudUpload
+import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material3.Button
@@ -50,6 +51,10 @@ import com.drdisagree.teledrive.domain.model.BackupSessionStatus
 import com.drdisagree.teledrive.presentation.common.AgeBucket
 import com.drdisagree.teledrive.presentation.common.Formatters
 import com.drdisagree.teledrive.presentation.home.HomeUiState
+import com.drdisagree.teledrive.presentation.theme.BrandColors
+import com.drdisagree.teledrive.presentation.theme.LocalBrandColors
+import com.drdisagree.teledrive.presentation.theme.OnBrandTheme
+import com.drdisagree.teledrive.presentation.theme.brandHero
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.app_backed_up
 import com.drdisagree.teledrive.resources.backup_age_days
@@ -73,10 +78,12 @@ import com.drdisagree.teledrive.resources.home_backup_waiting_wifi
 import com.drdisagree.teledrive.resources.home_choose_folders
 import com.drdisagree.teledrive.resources.home_failed_count
 import com.drdisagree.teledrive.resources.home_not_backed_up_count
+import com.drdisagree.teledrive.resources.home_read_only
 import com.drdisagree.teledrive.resources.home_scan_now
 import com.drdisagree.teledrive.resources.home_scanning
 import com.drdisagree.teledrive.resources.home_session_detail
 import com.drdisagree.teledrive.resources.home_session_progress
+import com.drdisagree.teledrive.resources.home_shared_drive
 import com.drdisagree.teledrive.resources.home_status_rebuilding
 import com.drdisagree.teledrive.resources.home_transfers_done
 import com.drdisagree.teledrive.resources.home_transfers_failed
@@ -99,6 +106,40 @@ internal fun BackupCard(
     onOpenTransfers: () -> Unit,
     onRetryFailedTransfers: () -> Unit
 ) {
+    val brand = LocalBrandColors.current
+    val card = @Composable {
+        BackupCardBody(
+            state = state,
+            brand = brand,
+            scanning = scanning,
+            onChooseFolders = onChooseFolders,
+            onScanNow = onScanNow,
+            onBackUpPending = onBackUpPending,
+            onPause = onPause,
+            onResume = onResume,
+            onCancel = onCancel,
+            onOpenTransfers = onOpenTransfers,
+            onRetryFailedTransfers = onRetryFailedTransfers
+        )
+    }
+    if (brand == null) card() else OnBrandTheme(brand, card)
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun BackupCardBody(
+    state: HomeUiState,
+    brand: BrandColors?,
+    scanning: Boolean,
+    onChooseFolders: () -> Unit,
+    onScanNow: () -> Unit,
+    onBackUpPending: () -> Unit,
+    onPause: (String) -> Unit,
+    onResume: (String) -> Unit,
+    onCancel: (String) -> Unit,
+    onOpenTransfers: () -> Unit,
+    onRetryFailedTransfers: () -> Unit
+) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
@@ -109,10 +150,13 @@ internal fun BackupCard(
         val idle = state.activeBackup == null && !state.rebuilding
         val transfersRunning = idle && state.transferProgress.count > 0
         val transfersFailedOnly = idle && !transfersRunning && state.failedTransferCount > 0
+        // Someone else's drive is not backed up to, so there is nothing to scan or choose.
+        val readOnly = state.activeChannel?.role?.canWrite == false
         val statusIcon = when {
             state.rebuilding -> Icons.Filled.CloudSync
             transfersRunning -> Icons.Filled.SwapVert
             transfersFailedOnly -> Icons.Outlined.ErrorOutline
+            readOnly -> Icons.Filled.Group
             state.failedCount > 0 -> Icons.Outlined.ErrorOutline
             state.activeBackup?.status == BackupSessionStatus.PAUSED -> Icons.Filled.CloudSync
             state.activeBackup?.status == BackupSessionStatus.RUNNING -> Icons.Filled.CloudUpload
@@ -121,19 +165,29 @@ internal fun BackupCard(
             else -> Icons.Filled.CloudDone
         }
         val alert = transfersFailedOnly || (idle && state.failedCount > 0)
-        val accent = if (alert) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+        val accent = when {
+            alert -> MaterialTheme.colorScheme.error
+            brand != null -> brand.accent
+            else -> MaterialTheme.colorScheme.primary
+        }
         val surface = MaterialTheme.colorScheme.surfaceContainer
         val tint = MaterialTheme.colorScheme.primary
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(
-                    Brush.linearGradient(
-                        listOf(
-                            tint.copy(alpha = 0.18f).compositeOver(surface),
-                            tint.copy(alpha = 0.05f).compositeOver(surface)
+                .then(
+                    if (brand != null) {
+                        Modifier.brandHero(brand)
+                    } else {
+                        Modifier.background(
+                            Brush.linearGradient(
+                                listOf(
+                                    tint.copy(alpha = 0.18f).compositeOver(surface),
+                                    tint.copy(alpha = 0.05f).compositeOver(surface)
+                                )
+                            )
                         )
-                    )
+                    }
                 )
                 .then(
                     if (transfersRunning) {
@@ -186,6 +240,7 @@ internal fun BackupCard(
                                 state.failedTransferCount
                             )
 
+                            readOnly -> stringResource(Res.string.home_shared_drive)
                             state.totalFiles == 0 ->
                                 stringResource(Res.string.home_backup_nothing_to_back_up)
 
@@ -227,6 +282,7 @@ internal fun BackupCard(
                                 Formatters.bytes(state.transferProgress.totalBytes)
                             )
 
+                            readOnly -> stringResource(Res.string.home_read_only)
                             else -> backupFreshnessLabel(
                                 autoBackupEnabled = state.autoBackupEnabled,
                                 lastBackupAt = state.lastBackupAt,
@@ -238,6 +294,13 @@ internal fun BackupCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+            }
+            if (state.totalFiles > 0 && !readOnly) {
+                BackupSummary(
+                    backedUp = state.backedUpCount,
+                    waiting = state.pendingCount + state.localOnlyCount,
+                    failed = state.failedCount
+                )
             }
             HeroTransfers(
                 progress = state.transferProgress,
@@ -305,7 +368,7 @@ internal fun BackupCard(
                 }
             }
             AnimatedVisibility(
-                visible = state.activeBackup == null && !transfersRunning,
+                visible = state.activeBackup == null && !transfersRunning && (!readOnly || transfersFailedOnly),
                 enter = fadeIn() + expandVertically(),
                 exit = fadeOut() + shrinkVertically()
             ) {
@@ -317,7 +380,7 @@ internal fun BackupCard(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Button(
+                        if (!readOnly) Button(
                             onClick = when {
                                 pending > 0 -> onBackUpPending
                                 foldersSelected -> onScanNow

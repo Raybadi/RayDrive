@@ -29,6 +29,9 @@ interface PlatformCapabilities {
     val usesPointerSelection: Boolean
 
     val usesRemoteControl: Boolean
+
+    /** Words in photos are read on the device, which only Android has a recognizer for. */
+    val supportsPhotoText: Boolean get() = false
 }
 
 val LocalPlatformCapabilities = staticCompositionLocalOf<PlatformCapabilities> {

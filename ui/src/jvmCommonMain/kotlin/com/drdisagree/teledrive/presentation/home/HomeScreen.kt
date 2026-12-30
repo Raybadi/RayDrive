@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -33,11 +32,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeFlexibleTopAppBar
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -60,7 +58,9 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.drdisagree.teledrive.domain.model.FileCategory
 import com.drdisagree.teledrive.domain.model.FileSortField
+import com.drdisagree.teledrive.domain.model.SmartFolder
 import com.drdisagree.teledrive.domain.model.SortDirection
+import com.drdisagree.teledrive.presentation.automation.ReminderItem
 import com.drdisagree.teledrive.presentation.collection.CollectionType
 import com.drdisagree.teledrive.presentation.common.CollectSnackbarMessages
 import com.drdisagree.teledrive.presentation.common.add
@@ -70,33 +70,38 @@ import com.drdisagree.teledrive.presentation.components.ConnectionDot
 import com.drdisagree.teledrive.presentation.components.DriveAvatarSwitcher
 import com.drdisagree.teledrive.presentation.components.EmptyState
 import com.drdisagree.teledrive.presentation.components.FileThumbnail
-import com.drdisagree.teledrive.presentation.components.FolderGlyph
+import com.drdisagree.teledrive.presentation.components.GroupedList
 import com.drdisagree.teledrive.presentation.components.HorizontalScrollbar
 import com.drdisagree.teledrive.presentation.components.IconTooltip
 import com.drdisagree.teledrive.presentation.components.PermissionWarningCard
 import com.drdisagree.teledrive.presentation.components.VerticalScrollbar
+import com.drdisagree.teledrive.presentation.components.entrance
 import com.drdisagree.teledrive.presentation.components.glass.GlassScaffold
 import com.drdisagree.teledrive.presentation.components.glass.GlassToolbarItem
+import com.drdisagree.teledrive.presentation.components.glass.GlassToolbarTitle
 import com.drdisagree.teledrive.presentation.components.glassAwareTopAppBarColors
 import com.drdisagree.teledrive.presentation.components.horizontalBleed
 import com.drdisagree.teledrive.presentation.components.horizontalFadingEdges
 import com.drdisagree.teledrive.presentation.components.keyboardCollection
 import com.drdisagree.teledrive.presentation.components.keyboardCollectionItem
+import com.drdisagree.teledrive.presentation.components.rememberEntranceState
 import com.drdisagree.teledrive.presentation.components.rememberKeyboardCollection
 import com.drdisagree.teledrive.presentation.home.components.BackupCard
 import com.drdisagree.teledrive.presentation.home.components.CollectionLinks
+import com.drdisagree.teledrive.presentation.home.components.FavoriteFolders
+import com.drdisagree.teledrive.presentation.home.components.HomeSearchBar
+import com.drdisagree.teledrive.presentation.home.components.Memories
 import com.drdisagree.teledrive.presentation.home.components.PendingSyncCard
 import com.drdisagree.teledrive.presentation.home.components.SectionHeader
+import com.drdisagree.teledrive.presentation.home.components.SmartFolders
 import com.drdisagree.teledrive.presentation.home.components.StorageCard
 import com.drdisagree.teledrive.presentation.navigation.LocalBottomBarInset
 import com.drdisagree.teledrive.presentation.platform.LocalPermissionRequester
 import com.drdisagree.teledrive.presentation.platform.LocalPlatformCapabilities
 import com.drdisagree.teledrive.presentation.preview.PreviewSequence
+import com.drdisagree.teledrive.presentation.report.NewReportCard
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.app_name
-import com.drdisagree.teledrive.resources.raydrive_logo
-import com.drdisagree.teledrive.resources.raydrive_wordmark
-import com.drdisagree.teledrive.resources.raydrive_wordmark_light
 import com.drdisagree.teledrive.resources.files_add_files
 import com.drdisagree.teledrive.resources.files_back_import_appear
 import com.drdisagree.teledrive.resources.files_nothing_here_yet
@@ -109,18 +114,19 @@ import com.drdisagree.teledrive.resources.home_section_favorites
 import com.drdisagree.teledrive.resources.home_section_recent
 import com.drdisagree.teledrive.resources.home_section_storage
 import com.drdisagree.teledrive.resources.home_see_all
+import com.drdisagree.teledrive.resources.memories_title
+import com.drdisagree.teledrive.resources.raydrive_logo
+import com.drdisagree.teledrive.resources.raydrive_wordmark
+import com.drdisagree.teledrive.resources.raydrive_wordmark_light
+import com.drdisagree.teledrive.resources.reminders_title
+import com.drdisagree.teledrive.resources.smart_folders
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
-/**
- * Logo and wordmark for the top bar. The bar composes its title once expanded and once
- * collapsed, each with its own text style, so the style tells which size to draw.
- */
+/** Logo and wordmark, on the same line as the actions so nothing is left empty above them. */
 @Composable
 private fun HomeBrandTitle() {
-    val expanded =
-        LocalTextStyle.current.fontSize > MaterialTheme.typography.titleLarge.fontSize
     val wordmark = if (MaterialTheme.colorScheme.background.luminance() > 0.5f) {
         Res.drawable.raydrive_wordmark_light
     } else {
@@ -131,15 +137,15 @@ private fun HomeBrandTitle() {
             painter = painterResource(Res.drawable.raydrive_logo),
             contentDescription = null,
             modifier = Modifier
-                .size(if (expanded) 36.dp else 28.dp)
+                .size(34.dp)
                 .clip(MaterialTheme.shapes.small)
         )
-        Spacer(Modifier.width(if (expanded) 10.dp else 8.dp))
+        Spacer(Modifier.width(10.dp))
         Image(
             painter = painterResource(wordmark),
             contentDescription = stringResource(Res.string.app_name),
             contentScale = ContentScale.Fit,
-            modifier = Modifier.height(if (expanded) 30.dp else 20.dp)
+            modifier = Modifier.height(26.dp)
         )
     }
 }
@@ -157,16 +163,28 @@ fun HomeScreen(
     onOpenCategory: (FileCategory) -> Unit,
     onOpenBackupSettings: () -> Unit,
     onOpenSecuritySettings: () -> Unit,
+    onOpenStorageAnalysis: () -> Unit,
+    onOpenCloud: () -> Unit,
+    onOpenPlaylists: () -> Unit,
+    onOpenSearch: () -> Unit,
+    onOpenAssistant: () -> Unit,
+    onOpenSmartFolder: (SmartFolder) -> Unit = {},
+    onOpenReminders: () -> Unit = {},
+    onOpenReport: () -> Unit = {},
     viewModel: HomeViewModel = koinViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val sections by viewModel.sections.collectAsStateWithLifecycle()
     var lastConnectionStatus by remember { mutableStateOf<ConnectionStatus?>(null) }
+    val memories by viewModel.memories.collectAsStateWithLifecycle()
+    val smartFolders by viewModel.smartFolders.collectAsStateWithLifecycle()
+    val dueReminders by viewModel.dueReminders.collectAsStateWithLifecycle()
+    val newReport by viewModel.newReport.collectAsStateWithLifecycle()
     val scanning by viewModel.scanning.collectAsStateWithLifecycle()
     val pendingSync by viewModel.pendingSync.collectAsStateWithLifecycle()
     var shownSync by remember { mutableStateOf(pendingSync) }
     if (pendingSync.visible) shownSync = pendingSync
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val lifecycleOwner = LocalLifecycleOwner.current
     val permissionRequester = LocalPermissionRequester.current
     val capabilities = LocalPlatformCapabilities.current
@@ -219,9 +237,9 @@ fun HomeScreen(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         snackbarHost = { BottomBarSnackbarHost(snackbarHostState) },
         topBar = {
-            LargeFlexibleTopAppBar(
+            TopAppBar(
                 title = {
-                    HomeBrandTitle()
+                    GlassToolbarTitle { HomeBrandTitle() }
                 },
                 titleHorizontalAlignment = Alignment.Start,
                 subtitle = {
@@ -293,6 +311,7 @@ fun HomeScreen(
         }
         Box {
             val homeListState = rememberLazyListState()
+            val entrance = rememberEntranceState()
             LazyColumn(
                 state = homeListState,
                 modifier = Modifier.fillMaxSize(),
@@ -303,9 +322,16 @@ fun HomeScreen(
                 ),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
+                item(key = "search") {
+                    HomeSearchBar(
+                        onSearch = onOpenSearch,
+                        onAskAssistant = onOpenAssistant,
+                        modifier = Modifier.animateItem().entrance(entrance, 0)
+                    )
+                }
                 if (state.missingPermissions.isNotEmpty()) {
                     item(key = "permissions") {
-                        Column(Modifier.animateItem()) {
+                        Column(Modifier.animateItem().entrance(entrance, 0)) {
                             PermissionWarningCard(
                                 missing = state.missingPermissions,
                                 onGrant = {
@@ -319,7 +345,7 @@ fun HomeScreen(
                 }
                 if (capabilities.supportsAutoBackup) {
                     item(key = "backup") {
-                        Column(Modifier.animateItem()) {
+                        Column(Modifier.animateItem().entrance(entrance, 1)) {
                             BackupCard(
                                 state = state,
                                 scanning = scanning,
@@ -337,37 +363,32 @@ fun HomeScreen(
                 }
                 if (pendingSync.visible) {
                     item(key = "pending-sync") {
-                        Column(Modifier.animateItem()) {
+                        Column(Modifier.animateItem().entrance(entrance, 2)) {
                             PendingSyncCard(pending = shownSync, onSyncNow = viewModel::syncNow)
                         }
                     }
                 }
-                if (state.favoriteFolders.isNotEmpty()) {
-                    item(key = "favorites") {
-                        Column(Modifier.animateItem()) {
+                newReport?.let { report ->
+                    item(key = "report") {
+                        NewReportCard(report, onOpenReport, Modifier.animateItem().entrance(entrance, 3))
+                    }
+                }
+                if (dueReminders.isNotEmpty()) {
+                    item(key = "reminders") {
+                        Column(Modifier.animateItem().entrance(entrance, 3)) {
                             SectionHeader(
-                                title = stringResource(Res.string.home_section_favorites),
+                                title = stringResource(Res.string.reminders_title),
                                 actionLabel = stringResource(Res.string.home_see_all),
-                                onAction = { onOpenCollection(CollectionType.FAVORITES) }
+                                onAction = onOpenReminders
                             )
                             Spacer(Modifier.height(4.dp))
-                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                state.favoriteFolders.take(5).forEach { folder ->
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .clip(MaterialTheme.shapes.medium)
-                                            .clickable(role = Role.Button) { onOpenFolder(folder.id) }
-                                            .padding(vertical = 8.dp, horizontal = 4.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        FolderGlyph(icon = folder.icon)
-                                        Spacer(Modifier.width(12.dp))
-                                        Text(
-                                            folder.name,
-                                            style = MaterialTheme.typography.bodyLarge,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
+                            GroupedList(horizontalPadding = 0.dp) {
+                                dueReminders.forEach { reminder ->
+                                    add {
+                                        ReminderItem(
+                                            reminder = reminder,
+                                            onClick = onOpenReminders,
+                                            onDone = { viewModel.completeReminder(reminder.id) }
                                         )
                                     }
                                 }
@@ -375,9 +396,40 @@ fun HomeScreen(
                         }
                     }
                 }
+                if (smartFolders.isNotEmpty()) {
+                    item(key = "smart-folders") {
+                        Column(Modifier.animateItem().entrance(entrance, 3)) {
+                            SectionHeader(stringResource(Res.string.smart_folders))
+                            Spacer(Modifier.height(8.dp))
+                            SmartFolders(smartFolders, onOpen = onOpenSmartFolder, onDelete = viewModel::deleteSmartFolder)
+                        }
+                    }
+                }
+                if (memories.isNotEmpty()) {
+                    item(key = "memories") {
+                        Column(Modifier.animateItem().entrance(entrance, 3)) {
+                            SectionHeader(stringResource(Res.string.memories_title))
+                            Spacer(Modifier.height(8.dp))
+                            Memories(memories, onOpen = { onOpenFile(it, viewModel.memorySequence()) })
+                        }
+                    }
+                }
+                if (state.favoriteFolders.isNotEmpty()) {
+                    item(key = "favorites") {
+                        Column(Modifier.animateItem().entrance(entrance, 3)) {
+                            SectionHeader(
+                                title = stringResource(Res.string.home_section_favorites),
+                                actionLabel = stringResource(Res.string.home_see_all),
+                                onAction = { onOpenCollection(CollectionType.FAVORITES) }
+                            )
+                            Spacer(Modifier.height(4.dp))
+                            FavoriteFolders(state.favoriteFolders, onOpenFolder)
+                        }
+                    }
+                }
                 if (state.showRecentSection && state.recentFiles.isNotEmpty()) {
                     item(key = "recent") {
-                        Column(Modifier.animateItem()) {
+                        Column(Modifier.animateItem().entrance(entrance, 4)) {
                             SectionHeader(stringResource(Res.string.home_section_recent))
                             Spacer(Modifier.height(8.dp))
                             val recentState = rememberLazyListState()
@@ -441,7 +493,7 @@ fun HomeScreen(
                 }
                 if (state.storage.any { it.totalBytes > 0 }) {
                     item(key = "storage") {
-                        Column(Modifier.animateItem()) {
+                        Column(Modifier.animateItem().entrance(entrance, 5)) {
                             SectionHeader(stringResource(Res.string.home_section_storage))
                             Spacer(Modifier.height(8.dp))
                             StorageCard(
@@ -450,14 +502,15 @@ fun HomeScreen(
                                 onOpenCategory = onOpenCategory,
                                 modifier = Modifier.focusable(
                                     enabled = LocalPlatformCapabilities.current.usesRemoteControl
-                                )
+                                ),
+                                onOpenAnalysis = onOpenStorageAnalysis
                             )
                         }
                     }
                 }
                 if (state.totalFiles == 0 && !state.rebuilding && state.favoriteFolders.isEmpty()) {
                     item(key = "empty") {
-                        Column(Modifier.animateItem()) {
+                        Column(Modifier.animateItem().entrance(entrance, 6)) {
                             EmptyState(
                                 icon = Icons.Outlined.FolderOff,
                                 title = stringResource(Res.string.files_nothing_here_yet),
@@ -469,7 +522,7 @@ fun HomeScreen(
                     }
                 }
                 item(key = "collections") {
-                    Column(Modifier.animateItem()) {
+                    Column(Modifier.animateItem().entrance(entrance, 7)) {
                         CollectionLinks(
                             showArchived = state.showArchivedSection,
                             showHidden = state.showHiddenSection,
@@ -477,7 +530,9 @@ fun HomeScreen(
                             offlineBytes = state.offlineBytes,
                             onOpenCollection = onOpenCollection,
                             onOpenTransfers = onOpenTransfers,
-                            onOpenTrash = onOpenTrash
+                            onOpenTrash = onOpenTrash,
+                            onOpenCloud = onOpenCloud,
+                            onOpenPlaylists = onOpenPlaylists
                         )
                     }
                 }

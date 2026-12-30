@@ -48,6 +48,8 @@ import com.drdisagree.teledrive.presentation.components.keyboardCollectionItem
 import com.drdisagree.teledrive.presentation.components.liftedTopAppBarColors
 import com.drdisagree.teledrive.presentation.components.rememberKeyboardCollection
 import com.drdisagree.teledrive.presentation.components.rememberToolbarLift
+import com.drdisagree.teledrive.presentation.tools.LinkDownloadList
+import com.drdisagree.teledrive.presentation.tools.LinksViewModel
 import com.drdisagree.teledrive.presentation.transfers.components.TransferRow
 import com.drdisagree.teledrive.presentation.transfers.components.section
 import com.drdisagree.teledrive.resources.Res
@@ -75,6 +77,7 @@ import com.drdisagree.teledrive.resources.transfers_section_active
 import com.drdisagree.teledrive.resources.transfers_section_finished
 import com.drdisagree.teledrive.resources.transfers_section_paused
 import com.drdisagree.teledrive.resources.transfers_uploads_downloads_appear_here
+import kotlinx.coroutines.cancel
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -85,6 +88,8 @@ fun TransfersScreen(
     viewModel: TransfersViewModel = koinViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val links = koinViewModel<LinksViewModel>()
+    val fromLinks by links.running.collectAsStateWithLifecycle()
     var confirmClearFinished by remember { mutableStateOf(false) }
     var confirmCancelAll by remember { mutableStateOf(false) }
     var showMenu by remember { mutableStateOf(false) }
@@ -202,6 +207,10 @@ fun TransfersScreen(
         val isEmpty = state.active.isEmpty() && state.paused.isEmpty() &&
                 state.failed.isEmpty() && state.completed.isEmpty()
         if (isEmpty && !state.loading) {
+            if (fromLinks.isNotEmpty()) {
+                LinkDownloadList(links, Modifier.padding(padding).padding(16.dp))
+                return@GlassScaffold
+            }
             EmptyState(
                 icon = Icons.Outlined.SwapVert,
                 title = stringResource(Res.string.transfers_no_transfers),

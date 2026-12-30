@@ -1,8 +1,10 @@
 package com.drdisagree.teledrive.presentation.settings
 
-import org.jetbrains.compose.resources.StringResource
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.AutoFixHigh
+import androidx.compose.material.icons.filled.CloudQueue
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
@@ -22,8 +24,14 @@ import com.drdisagree.teledrive.resources.settings_section_advanced_subtitle
 import com.drdisagree.teledrive.resources.settings_section_advanced_title
 import com.drdisagree.teledrive.resources.settings_section_appearance_subtitle
 import com.drdisagree.teledrive.resources.settings_section_appearance_title
+import com.drdisagree.teledrive.resources.settings_section_assistant_subtitle
+import com.drdisagree.teledrive.resources.settings_section_assistant_title
+import com.drdisagree.teledrive.resources.settings_section_automation_subtitle
+import com.drdisagree.teledrive.resources.settings_section_automation_title
 import com.drdisagree.teledrive.resources.settings_section_backup_subtitle
 import com.drdisagree.teledrive.resources.settings_section_backup_title
+import com.drdisagree.teledrive.resources.settings_section_cloud_subtitle
+import com.drdisagree.teledrive.resources.settings_section_cloud_title
 import com.drdisagree.teledrive.resources.settings_section_notifications_subtitle
 import com.drdisagree.teledrive.resources.settings_section_notifications_title
 import com.drdisagree.teledrive.resources.settings_section_permissions_subtitle
@@ -34,6 +42,7 @@ import com.drdisagree.teledrive.resources.settings_section_security_subtitle
 import com.drdisagree.teledrive.resources.settings_section_security_title
 import com.drdisagree.teledrive.resources.settings_section_storage_subtitle
 import com.drdisagree.teledrive.resources.settings_section_storage_title
+import org.jetbrains.compose.resources.StringResource
 
 enum class SettingsSectionType(
     val titleRes: StringResource,
@@ -49,6 +58,21 @@ enum class SettingsSectionType(
         Res.string.settings_section_backup_title,
         Res.string.settings_section_backup_subtitle,
         Icons.Filled.CloudUpload
+    ),
+    CLOUD(
+        Res.string.settings_section_cloud_title,
+        Res.string.settings_section_cloud_subtitle,
+        Icons.Filled.CloudQueue
+    ),
+    ASSISTANT(
+        Res.string.settings_section_assistant_title,
+        Res.string.settings_section_assistant_subtitle,
+        Icons.Filled.AutoAwesome
+    ),
+    AUTOMATION(
+        Res.string.settings_section_automation_title,
+        Res.string.settings_section_automation_subtitle,
+        Icons.Filled.AutoFixHigh
     ),
     STORAGE(
         Res.string.settings_section_storage_title,

@@ -490,7 +490,6 @@
     <string name="preview_chevron">فلش</string>
     <string name="preview_confirm_trash_file_message">"%1$s" به سطل زباله منتقل می‌شود. بعداً می‌توانید آن را بازیابی کنید.</string>
     <string name="preview_download_view">برای مشاهده بارگیری کنید</string>
-    <string name="preview_extraction_supported_yet_download">استخراج هنوز پشتیبانی نمی‌شود. برای باز کردن آرشیو آن را بارگیری کنید.</string>
     <string name="preview_fetch_failed">دریافت فایل ممکن نشد</string>
     <string name="preview_file_info">اطلاعات فایل</string>
     <string name="preview_forward_10_seconds">۱۰ ثانیه جلو</string>

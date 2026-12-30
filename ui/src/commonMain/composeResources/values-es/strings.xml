@@ -490,7 +490,6 @@
     <string name="preview_chevron">chevron</string>
     <string name="preview_confirm_trash_file_message">“%1$s” se moverá a la papelera. Puedes restaurarlo más adelante.</string>
     <string name="preview_download_view">Descargar para ver</string>
-    <string name="preview_extraction_supported_yet_download">La extracción aún no es compatible. Descarga el archivo comprimido para abrirlo.</string>
     <string name="preview_fetch_failed">No se pudo obtener el archivo</string>
     <string name="preview_file_info">Información del archivo</string>
     <string name="preview_forward_10_seconds">Avanzar 10 segundos</string>

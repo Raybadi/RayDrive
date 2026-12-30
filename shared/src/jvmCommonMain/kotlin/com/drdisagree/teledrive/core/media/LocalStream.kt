@@ -2,7 +2,7 @@ package com.drdisagree.teledrive.core.media
 
 import kotlinx.coroutines.sync.Mutex
 
-class LocalStream(val source: MediaByteSource, val mimeType: String) {
+class LocalStream(val source: MediaByteSource, val mimeType: String, val host: String) {
 
     val lock = Mutex()
 

@@ -12,8 +12,13 @@ data class SearchUiState(
     val selection: Set<String> = emptySet(),
     val selectedFiles: List<DriveFile> = emptyList(),
     val scopeName: String? = null,
-    val scoped: Boolean = false
+    val scoped: Boolean = false,
+    /** Parts of the query that were read as a filter, as typed. */
+    val understood: List<String> = emptyList(),
+    val tags: List<String> = emptyList(),
+    val smart: Boolean = true
 ) {
+    val canSave: Boolean get() = query.isNotBlank() || filters.category != null || filters.tag != null
     val selectionMode: Boolean get() = selection.isNotEmpty()
     val capabilities: SelectionCapabilities get() = SelectionCapabilities.of(selectedFiles)
     val allSelectedAvailableOffline: Boolean get() = selectionMode && !capabilities.anyNotAvailableOffline

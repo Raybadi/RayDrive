@@ -3,11 +3,17 @@ package com.drdisagree.teledrive.core.transfer
 import android.content.Context
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
+import androidx.work.ListenableWorker
 import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
-import java.util.concurrent.TimeUnit
+import com.drdisagree.teledrive.core.search.PhotoLabelWorker
+import com.drdisagree.teledrive.core.search.PhotoTextWorker
 import com.drdisagree.teledrive.core.update.UpdateCheckWorker
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.cancel
 
 class WorkMaintenanceScheduler(
     private val context: Context,
@@ -29,6 +35,35 @@ class WorkMaintenanceScheduler(
                         .setRequiredNetworkType(NetworkType.CONNECTED)
                         .build()
                 )
+                .build()
+        )
+    }
+
+    override fun schedulePhotoText(enabled: Boolean) =
+        schedulePhotoWork<PhotoTextWorker>(enabled, PhotoTextWorker.UNIQUE_NAME, PhotoTextWorker.UNIQUE_NAME_NOW)
+
+    override fun schedulePhotoLabels(enabled: Boolean) =
+        schedulePhotoWork<PhotoLabelWorker>(enabled, PhotoLabelWorker.UNIQUE_NAME, PhotoLabelWorker.UNIQUE_NAME_NOW)
+
+    private inline fun <reified W : ListenableWorker> schedulePhotoWork(enabled: Boolean, name: String, nameNow: String) {
+        val workManager = WorkManager.getInstance(context)
+        if (!enabled) {
+            workManager.cancelUniqueWork(name)
+            workManager.cancelUniqueWork(nameNow)
+            return
+        }
+        val gentle = Constraints.Builder().setRequiresBatteryNotLow(true).build()
+        workManager.enqueueUniqueWork(
+            nameNow,
+            ExistingWorkPolicy.KEEP,
+            OneTimeWorkRequestBuilder<W>().setConstraints(gentle).build()
+        )
+        workManager.enqueueUniquePeriodicWork(
+            name,
+            ExistingPeriodicWorkPolicy.KEEP,
+            PeriodicWorkRequestBuilder<W>(PHOTO_INTERVAL_HOURS, TimeUnit.HOURS)
+                .setInitialDelay(PHOTO_INTERVAL_HOURS, TimeUnit.HOURS)
+                .setConstraints(gentle)
                 .build()
         )
     }
@@ -100,5 +135,6 @@ class WorkMaintenanceScheduler(
     private companion object {
         /** Fast path is the media trigger; this is the floor under it. */
         const val SWEEP_INTERVAL_MINUTES = 60L
+        const val PHOTO_INTERVAL_HOURS = 3L
     }
 }

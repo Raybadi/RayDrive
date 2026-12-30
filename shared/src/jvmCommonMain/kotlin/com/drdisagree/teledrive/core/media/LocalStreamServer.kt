@@ -20,7 +20,8 @@ import kotlinx.coroutines.sync.withLock
 
 class LocalStreamServer {
 
-    private var server: ServerSocket? = null
+    /** One per address, so what is meant for this device alone never answers the network. */
+    private val servers = HashMap<String, ServerSocket>()
     private val streams = ConcurrentHashMap<String, LocalStream>()
     private val order = ArrayDeque<String>()
     private val pool = Executors.newCachedThreadPool { task ->
@@ -36,19 +37,19 @@ class LocalStreamServer {
 
     val isBusy: Boolean get() = openConnections.get() > 0
 
+    /** [host] is an address of this device; a TV needs the one it has on the home network. */
     @Synchronized
-    fun serve(fileName: String, mimeType: String, source: MediaByteSource): String {
-        val socket = server ?: ServerSocket(0, BACKLOG, InetAddress.getByName(LOOPBACK)).also {
-            server = it
-            pool.execute { accept(it) }
+    fun serve(fileName: String, mimeType: String, source: MediaByteSource, host: String = LOOPBACK): String {
+        val socket = servers.getOrPut(host) {
+            ServerSocket(0, BACKLOG, InetAddress.getByName(host)).also { pool.execute { accept(it, host) } }
         }
         val token = UUID.randomUUID().toString().replace("-", "")
-        streams[token] = LocalStream(source, mimeType.ifBlank { FALLBACK_MIME })
+        streams[token] = LocalStream(source, mimeType.ifBlank { FALLBACK_MIME }, host)
         order.addLast(token)
         while (order.size > MAX_STREAMS) order.removeFirst().let { streams.remove(it)?.close() }
         lastActivityAt = System.currentTimeMillis()
         val name = URLEncoder.encode(fileName, StandardCharsets.UTF_8.name()).replace("+", "%20")
-        return "http://$LOOPBACK:${socket.localPort}/$token/$name"
+        return "http://$host:${socket.localPort}/$token/$name"
     }
 
     @Synchronized
@@ -56,18 +57,30 @@ class LocalStreamServer {
         streams.values.forEach { it.close() }
         streams.clear()
         order.clear()
-        runCatching { server?.close() }
-        server = null
+        servers.values.forEach { runCatching { it.close() } }
+        servers.clear()
     }
 
-    private fun accept(socket: ServerSocket) {
+    /** Ends what other devices may fetch; streams for this device go on. */
+    @Synchronized
+    fun stopHosted() {
+        val hosted = streams.filterValues { it.host != LOOPBACK }
+        hosted.forEach { (token, stream) ->
+            streams.remove(token)
+            order.remove(token)
+            stream.close()
+        }
+        servers.keys.filter { it != LOOPBACK }.forEach { host -> servers.remove(host)?.let { runCatching { it.close() } } }
+    }
+
+    private fun accept(socket: ServerSocket, host: String) {
         while (!socket.isClosed) {
             val client = runCatching { socket.accept() }.getOrNull() ?: break
-            pool.execute { handle(client) }
+            pool.execute { handle(client, host) }
         }
     }
 
-    private fun handle(client: Socket) {
+    private fun handle(client: Socket, host: String) {
         openConnections.incrementAndGet()
         try {
             client.use { socket ->
@@ -75,7 +88,7 @@ class LocalStreamServer {
                 val input = BufferedInputStream(socket.getInputStream())
                 val output = BufferedOutputStream(socket.getOutputStream())
                 val request = readRequest(input) ?: return
-                respond(request, output)
+                respond(request, output, host)
             }
         } catch (e: Exception) {
             SafeLog.d(TAG, "stream connection ended: ${e::class.simpleName} ${e.message}")
@@ -85,9 +98,9 @@ class LocalStreamServer {
         }
     }
 
-    private fun respond(request: StreamRequest, output: OutputStream) {
+    private fun respond(request: StreamRequest, output: OutputStream, host: String) {
         val token = request.path.trimStart('/').substringBefore('/')
-        val stream = streams[URLDecoder.decode(token, StandardCharsets.UTF_8.name())]
+        val stream = streams[URLDecoder.decode(token, StandardCharsets.UTF_8.name())]?.takeIf { it.host == host }
         if (stream == null || (request.method != "GET" && request.method != "HEAD")) {
             writeHead(output, "404 Not Found", listOf("Content-Length" to "0"))
             return
@@ -107,6 +120,7 @@ class LocalStreamServer {
         val headers = buildList {
             add("Content-Type" to stream.mimeType)
             add("Accept-Ranges" to "bytes")
+            if (host != LOOPBACK) add("Access-Control-Allow-Origin" to "*")
             add("Content-Length" to (end - start + 1).coerceAtLeast(0).toString())
             if (range != null) add("Content-Range" to "bytes $start-$end/$size")
         }

@@ -1,7 +1,10 @@
 package com.drdisagree.teledrive.domain.repository
 
 import com.drdisagree.teledrive.core.common.AppResult
+import com.drdisagree.teledrive.core.telegram.InvitedDrive
 import com.drdisagree.teledrive.domain.model.DriveChannel
+import com.drdisagree.teledrive.domain.model.DriveMember
+import com.drdisagree.teledrive.domain.model.DriveRole
 import kotlinx.coroutines.flow.Flow
 
 interface ChannelRepository {
@@ -29,6 +32,24 @@ interface ChannelRepository {
     suspend fun setGeneratedPhoto(chatId: Long, pixels: IntArray, size: Int): AppResult<Unit>
 
     suspend fun deleteRemotely(chatId: Long): AppResult<Unit>
+
+    /** The link that lets people into an own drive. App data is taken out of the drive before it exists. */
+    suspend fun inviteLink(chatId: Long): AppResult<String>
+
+    suspend fun revokeInvites(chatId: Long): AppResult<Unit>
+
+    suspend fun look(link: String): AppResult<InvitedDrive>
+
+    suspend fun join(link: String): AppResult<DriveChannel>
+
+    suspend fun members(chatId: Long): AppResult<List<DriveMember>>
+
+    suspend fun setRole(chatId: Long, userId: Long, role: DriveRole): AppResult<Unit>
+
+    suspend fun removeMember(chatId: Long, userId: Long): AppResult<Unit>
+
+    /** Gives up access to someone else's drive; nothing in it changes. */
+    suspend fun leave(chatId: Long): AppResult<Unit>
 
     suspend fun backupFolders(chatId: Long): Set<String>
 

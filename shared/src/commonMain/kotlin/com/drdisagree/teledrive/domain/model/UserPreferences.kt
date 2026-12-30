@@ -35,6 +35,9 @@ data class UserPreferences(
     val themeColor: ThemeColor? = null,
     val themeStyle: ThemeStyle = ThemeStyle.VIBRANT,
     val pureBlack: Boolean = false,
+    val colorfulDesign: Boolean = true,
+    val entranceAnimations: Boolean = true,
+    val startPage: StartPage = StartPage.HOME,
     val liquidGlass: Boolean = false,
     val liquidGlassBatterySaver: Boolean = true,
     val viewMode: ViewMode = ViewMode.GRID,
@@ -78,5 +81,28 @@ data class UserPreferences(
     val skippedUpdateVersion: String = "",
 
     val proxyEnabled: Boolean = false,
-    val activeProxyId: String = ""
+    val activeProxyId: String = "",
+
+    val cloudMirrorProviders: Set<String> = emptySet(),
+
+    val showMemories: Boolean = true,
+    val smartSearch: Boolean = true,
+    val readPhotoText: Boolean = false,
+    /** Lets the assistant make changes that can be undone without asking each time. */
+    val aiAutoApply: Boolean = true,
+    /** Lets the assistant send what is inside files and photos to the AI provider. */
+    val aiReadContents: Boolean = false,
+    val aiShortAnswers: Boolean = false,
+    /** Requests the user keeps for the chat's first screen. */
+    val aiFavorites: List<String> = emptyList(),
+    val mapNoticeSeen: Boolean = false,
+    val recognizePhotos: Boolean = false,
+    val appDataBackup: Boolean = true,
+    val appDataChats: Boolean = true,
+    /** Tells the backups of several devices apart; made up once and not tied to the hardware. */
+    val deviceId: String = "",
+    /** A fresh install looks for a backup once. */
+    val appDataOffered: Boolean = false,
+    /** The last month whose report was opened, such as 2026-12. */
+    val reportSeen: String = ""
 )

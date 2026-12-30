@@ -490,7 +490,6 @@
     <string name="preview_chevron">חץ</string>
     <string name="preview_confirm_trash_file_message">"%1$s" יעבור לאשפה. תוכל לשחזר אותו מאוחר יותר.</string>
     <string name="preview_download_view">הורדה לצפייה</string>
-    <string name="preview_extraction_supported_yet_download">חילוץ עדיין לא נתמך. הורד את הארכיון כדי לפתוח אותו.</string>
     <string name="preview_fetch_failed">לא ניתן להביא את הקובץ</string>
     <string name="preview_file_info">פרטי קובץ</string>
     <string name="preview_forward_10_seconds">קדימה 10 שניות</string>

@@ -50,3 +50,32 @@ fun requireDeviceOwner(
             .build()
     )
 }
+
+fun canRecognise(activity: FragmentActivity?): Boolean = activity != null &&
+        BiometricManager.from(activity).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) ==
+        BiometricManager.BIOMETRIC_SUCCESS
+
+/** A fingerprint or face; the lock screen code is not accepted in its place. */
+fun recognise(
+    activity: FragmentActivity,
+    title: String,
+    subtitle: String,
+    cancelLabel: String,
+    onRecognised: () -> Unit
+) {
+    val prompt = BiometricPrompt(
+        activity,
+        ContextCompat.getMainExecutor(activity),
+        object : BiometricPrompt.AuthenticationCallback() {
+            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) = onRecognised()
+        }
+    )
+    prompt.authenticate(
+        BiometricPrompt.PromptInfo.Builder()
+            .setTitle(title)
+            .setSubtitle(subtitle)
+            .setNegativeButtonText(cancelLabel)
+            .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
+            .build()
+    )
+}

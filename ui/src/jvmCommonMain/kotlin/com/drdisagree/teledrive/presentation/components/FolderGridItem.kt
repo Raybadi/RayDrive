@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.OfflinePin
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
@@ -23,16 +24,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.drdisagree.teledrive.domain.model.DriveFolder
+import com.drdisagree.teledrive.presentation.theme.LocalBrandColors
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.common_content_description_available_offline
 import com.drdisagree.teledrive.resources.common_content_description_favorite
 import com.drdisagree.teledrive.resources.common_content_description_selected
 import com.drdisagree.teledrive.resources.common_select
+import com.drdisagree.teledrive.resources.lock_locked
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -62,10 +66,26 @@ fun FolderGridItem(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .aspectRatio(1f),
+                .aspectRatio(1f)
+                .then(
+                    if (LocalBrandColors.current == null || selected) {
+                        Modifier
+                    } else {
+                        val tint = folderTint(folder.icon, folder.id)
+                        Modifier.background(
+                            Brush.linearGradient(
+                                listOf(tint.copy(alpha = 0.30f), tint.copy(alpha = 0.08f))
+                            )
+                        )
+                    }
+                ),
             contentAlignment = Alignment.Center
         ) {
-            FolderGlyph(icon = folder.icon, modifier = Modifier.size(48.dp))
+            FolderGlyph(
+                icon = folder.icon,
+                modifier = Modifier.size(if (LocalBrandColors.current == null) 48.dp else 56.dp),
+                seed = folder.id
+            )
             if (checked) {
                 Icon(
                     imageVector = Icons.Filled.CheckCircle,
@@ -87,6 +107,15 @@ fun FolderGridItem(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false)
                 )
+                if (folder.isLocked) {
+                    Spacer(Modifier.width(6.dp))
+                    Icon(
+                        imageVector = Icons.Filled.Lock,
+                        contentDescription = stringResource(Res.string.lock_locked),
+                        modifier = Modifier.size(14.dp),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
                 if (folder.isFavorite) {
                     Spacer(Modifier.width(6.dp))
                     Icon(

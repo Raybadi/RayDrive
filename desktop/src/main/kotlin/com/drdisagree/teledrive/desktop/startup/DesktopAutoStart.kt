@@ -78,7 +78,7 @@ class DesktopAutoStart {
             """
             [Desktop Entry]
             Type=Application
-            Name=TeleDrive
+            Name=RayDrive
             Exec="${path.replace("\"", "\\\"")}" $BACKGROUND_ARG
             X-GNOME-Autostart-enabled=true
             """.trimIndent() + "\n"

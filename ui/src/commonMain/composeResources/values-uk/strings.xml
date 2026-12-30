@@ -534,7 +534,6 @@
     <string name="preview_chevron">стрілка</string>
     <string name="preview_confirm_trash_file_message">«%1$s» буде переміщено в кошик. Пізніше його можна відновити.</string>
     <string name="preview_download_view">Завантажити для перегляду</string>
-    <string name="preview_extraction_supported_yet_download">Розпакування поки не підтримується. Завантажте архів, щоб відкрити його.</string>
     <string name="preview_fetch_failed">Не вдалося отримати файл</string>
     <string name="preview_file_info">Інформація про файл</string>
     <string name="preview_forward_10_seconds">Уперед на 10 секунд</string>

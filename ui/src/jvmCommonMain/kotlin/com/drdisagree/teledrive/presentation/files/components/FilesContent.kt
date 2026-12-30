@@ -38,11 +38,13 @@ import com.drdisagree.teledrive.presentation.components.FileListItem
 import com.drdisagree.teledrive.presentation.components.FolderGridItem
 import com.drdisagree.teledrive.presentation.components.FolderRow
 import com.drdisagree.teledrive.presentation.components.LazyIndexLocator
+import com.drdisagree.teledrive.presentation.components.entrance
 import com.drdisagree.teledrive.presentation.components.keyboardCollection
 import com.drdisagree.teledrive.presentation.components.keyboardCollectionItem
 import com.drdisagree.teledrive.presentation.components.pinchZoom
 import com.drdisagree.teledrive.presentation.components.pointerBackground
 import com.drdisagree.teledrive.presentation.components.rememberDragSelect
+import com.drdisagree.teledrive.presentation.components.rememberEntranceState
 import com.drdisagree.teledrive.presentation.components.rememberKeyboardCollection
 import com.drdisagree.teledrive.presentation.components.rememberPointerItems
 import com.drdisagree.teledrive.presentation.components.skeleton.GridItemSkeleton
@@ -129,6 +131,7 @@ internal fun FilesContent(
         return fileIds to folderIds
     }
 
+    val entrance = rememberEntranceState(ready = itemCount > 0)
     val locator = remember { LazyIndexLocator() }
     val clickSelection by viewModel.clickSelection.collectAsStateWithLifecycle()
     val pointerItems = rememberPointerItems(
@@ -238,6 +241,7 @@ internal fun FilesContent(
                             .then(pointerItem(index))
                             .keyboardCollectionItem(keyboard, index)
                             .animateItem()
+                            .entrance(entrance, index)
                     )
                 } else {
                     FolderRow(
@@ -257,6 +261,7 @@ internal fun FilesContent(
                             .then(pointerItem(index))
                             .keyboardCollectionItem(keyboard, index)
                             .animateItem()
+                            .entrance(entrance, index)
                     )
                 }
             }
@@ -293,6 +298,7 @@ internal fun FilesContent(
                             .then(pointerItem(state.folders.size + index))
                             .keyboardCollectionItem(keyboard, state.folders.size + index)
                             .animateItem()
+                            .entrance(entrance, state.folders.size + index)
                             .focusHighlight(highlighted)
                     )
                 } else {
@@ -314,6 +320,7 @@ internal fun FilesContent(
                             .then(pointerItem(state.folders.size + index))
                             .keyboardCollectionItem(keyboard, state.folders.size + index)
                             .animateItem()
+                            .entrance(entrance, state.folders.size + index)
                             .focusHighlight(highlighted)
                     )
                 }

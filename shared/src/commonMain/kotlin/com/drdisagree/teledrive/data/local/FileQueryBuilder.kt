@@ -2,6 +2,8 @@ package com.drdisagree.teledrive.data.local
 
 import androidx.room.RoomRawQuery
 import com.drdisagree.teledrive.data.local.FileQueryBuilder.build
+import com.drdisagree.teledrive.data.local.dao.FILES_NOT_LOCKED
+import com.drdisagree.teledrive.domain.model.ContentFilter
 import com.drdisagree.teledrive.domain.model.FileCategory
 import com.drdisagree.teledrive.domain.model.FileQuerySpec
 import com.drdisagree.teledrive.domain.model.FileSortField
@@ -28,9 +30,10 @@ object FileQueryBuilder {
         else -> null
     }
 
-    private fun folderTree(name: String, column: String): String =
+    private fun folderTree(name: String, column: String, withLocked: Boolean = false): String =
         "$name(id) AS (" +
                 "SELECT id FROM folders WHERE $column = 1 " +
+                (if (withLocked) "UNION SELECT folderId FROM locked_folders " else "") +
                 "UNION " +
                 "SELECT folders.id FROM folders " +
                 "JOIN $name ON folders.parentId = $name.id)"
@@ -215,6 +218,7 @@ object FileQueryBuilder {
             where.append(" AND name LIKE ? ESCAPE '\\'")
             args.add("%${escapeLike(it)}%")
         }
+        spec.content?.takeUnless { it.isEmpty }?.let { appendContent(it, where, args) }
         spec.extension?.takeIf { it.isNotBlank() }?.let {
             where.append(" AND name LIKE ? ESCAPE '\\'")
             args.add("%.${escapeLike(it)}")
@@ -233,6 +237,10 @@ object FileQueryBuilder {
         }
         spec.modifiedBefore?.let {
             where.append(" AND modifiedAt <= ?")
+            args.add(it)
+        }
+        spec.addedAfter?.let {
+            where.append(" AND addedAt > ?")
             args.add(it)
         }
         if (spec.backedUpOnly) where.append(" AND backupState = 'BACKED_UP'")
@@ -257,8 +265,11 @@ object FileQueryBuilder {
         }
         if (!spec.showHidden) {
             where.append(" AND isHidden = 0")
-            trees += folderTree("hidden_folders", "isHidden")
+            trees += folderTree("hidden_folders", "isHidden", withLocked = true)
             where.append(notUnder("hidden_folders"))
+        } else if (!spec.filterByFolder) {
+            // Only the folder itself, opened with the PIN, shows what is locked in it.
+            where.append(" AND $FILES_NOT_LOCKED")
         }
         if (!spec.showArchived) {
             where.append(" AND isArchived = 0")
@@ -268,6 +279,51 @@ object FileQueryBuilder {
 
         return QueryFilters(trees, where.toString(), args)
     }
+
+    private fun appendContent(filter: ContentFilter, where: StringBuilder, args: MutableList<Any>) {
+        val clauses = mutableListOf<String>()
+        filter.terms.filter { it.isNotBlank() }.forEach { term ->
+            clauses += "(name LIKE ? ESCAPE '\\' OR tags LIKE ? ESCAPE '\\'" +
+                    " OR folderId IN (SELECT id FROM folders WHERE folders.name LIKE ? ESCAPE '\\')" +
+                    " OR id IN (SELECT fileId FROM file_texts WHERE text LIKE ? ESCAPE '\\')" +
+                    " OR id IN (SELECT fileId FROM photo_labels WHERE labels LIKE ? ESCAPE '\\'))"
+            repeat(TERM_PLACES) { args.add("%${escapeLike(term)}%") }
+            // From the start of a word only, so "cat" does not find a "vacation".
+            args.add("%|${escapeLike(term)}%")
+        }
+        filter.tags.filter { it.isNotBlank() }.forEach { tag ->
+            clauses += "tags LIKE ? ESCAPE '\\'"
+            args.add("%|${escapeLike(tag)}|%")
+        }
+        // An extension narrows better than its category, and either one names a kind of file.
+        val kinds = mutableListOf<String>()
+        if (filter.categories.isNotEmpty()) {
+            kinds += "category IN (${filter.categories.joinToString(",") { "?" }})"
+            args.addAll(filter.categories.map { it.name })
+        }
+        filter.extensions.forEach { extension ->
+            kinds += "name LIKE ? ESCAPE '\\'"
+            args.add("%.${escapeLike(extension)}")
+        }
+        if (kinds.isNotEmpty()) clauses += kinds.joinToString(" OR ", "(", ")")
+        filter.minSizeBytes?.let { clauses += "sizeBytes >= ?"; args.add(it) }
+        filter.maxSizeBytes?.let { clauses += "sizeBytes <= ?"; args.add(it) }
+        filter.createdAfter?.let { clauses += "createdAt >= ?"; args.add(it) }
+        filter.createdBefore?.let { clauses += "createdAt < ?"; args.add(it) }
+        if (filter.favoritesOnly) clauses += "isFavorite = 1"
+        if (filter.notBackedUpOnly) clauses += "backupState != 'BACKED_UP'"
+
+        val all = clauses.joinToString(" AND ", "(", ")")
+        val literal = filter.literalName?.takeIf { it.isNotBlank() }
+        if (literal == null) {
+            where.append(" AND $all")
+        } else {
+            where.append(" AND ($all OR name LIKE ? ESCAPE '\\')")
+            args.add("%${escapeLike(literal)}%")
+        }
+    }
+
+    private const val TERM_PLACES = 4
 
     private fun escapeLike(value: String): String =
         value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")

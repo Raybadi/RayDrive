@@ -3,6 +3,7 @@ package com.drdisagree.teledrive.core.transfer
 import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
+import com.drdisagree.teledrive.core.automation.TemporaryFiles
 import com.drdisagree.teledrive.core.common.AppResult
 import com.drdisagree.teledrive.domain.repository.SettingsRepository
 import com.drdisagree.teledrive.domain.repository.TrashRepository
@@ -12,10 +13,12 @@ class TrashCleanupWorker(
     appContext: Context,
     params: WorkerParameters,
     private val trashRepository: TrashRepository,
+    private val temporaryFiles: TemporaryFiles,
     private val settingsRepository: SettingsRepository
 ) : CoroutineWorker(appContext, params) {
 
     override suspend fun doWork(): Result {
+        temporaryFiles.sweep()
         val days = settingsRepository.preferences.first().trashAutoClearDays
         if (days <= 0) return Result.success()
         return when (trashRepository.clearExpired(days)) {

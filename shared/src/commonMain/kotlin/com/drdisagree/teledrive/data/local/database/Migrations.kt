@@ -7,6 +7,229 @@ import com.drdisagree.teledrive.core.files.MimeTypes
 import com.drdisagree.teledrive.data.local.NameSortKey
 import com.drdisagree.teledrive.domain.model.FileCategory
 
+val MIGRATION_34_35 = object : Migration(34, 35) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL("ALTER TABLE storage_channels ADD COLUMN role TEXT NOT NULL DEFAULT 'OWNER'")
+        connection.execSQL("ALTER TABLE storage_channels ADD COLUMN memberCount INTEGER NOT NULL DEFAULT 0")
+        connection.execSQL(
+            """CREATE TABLE IF NOT EXISTS activities (
+                   id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                   chatId INTEGER,
+                   kind TEXT NOT NULL,
+                   title TEXT NOT NULL,
+                   detail TEXT,
+                   count INTEGER NOT NULL,
+                   undo TEXT,
+                   undoneAt INTEGER,
+                   createdAt INTEGER NOT NULL
+               )"""
+        )
+        connection.execSQL(
+            "CREATE INDEX IF NOT EXISTS index_activities_chatId_createdAt ON activities (chatId, createdAt)"
+        )
+        connection.execSQL(
+            """CREATE TABLE IF NOT EXISTS file_expiries (
+                   fileId TEXT NOT NULL PRIMARY KEY,
+                   expiresAt INTEGER NOT NULL,
+                   createdAt INTEGER NOT NULL
+               )"""
+        )
+        connection.execSQL(
+            """CREATE TABLE IF NOT EXISTS locked_folders (
+                   folderId TEXT NOT NULL PRIMARY KEY,
+                   lockedAt INTEGER NOT NULL
+               )"""
+        )
+    }
+}
+
+val MIGRATION_33_34 = object : Migration(33, 34) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL(
+            """CREATE TABLE IF NOT EXISTS photo_labels (
+                   fileId TEXT NOT NULL PRIMARY KEY,
+                   labels TEXT NOT NULL,
+                   readAt INTEGER NOT NULL
+               )"""
+        )
+        connection.execSQL(
+            """CREATE TABLE IF NOT EXISTS photo_looks (
+                   fileId TEXT NOT NULL PRIMARY KEY,
+                   hash INTEGER NOT NULL,
+                   sharpness REAL,
+                   readAt INTEGER NOT NULL
+               )"""
+        )
+    }
+}
+
+val MIGRATION_32_33 = object : Migration(32, 33) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL(
+            """CREATE TABLE IF NOT EXISTS assistant_chats (
+                   id TEXT NOT NULL PRIMARY KEY,
+                   title TEXT NOT NULL,
+                   pinned INTEGER NOT NULL,
+                   updatedAt INTEGER NOT NULL,
+                   items TEXT NOT NULL
+               )"""
+        )
+        connection.execSQL(
+            """CREATE TABLE IF NOT EXISTS smart_folders (
+                   id TEXT NOT NULL PRIMARY KEY,
+                   name TEXT NOT NULL,
+                   query TEXT NOT NULL,
+                   category TEXT,
+                   tag TEXT,
+                   createdAt INTEGER NOT NULL
+               )"""
+        )
+        connection.execSQL(
+            """CREATE TABLE IF NOT EXISTS file_rules (
+                   id TEXT NOT NULL PRIMARY KEY,
+                   chatId INTEGER,
+                   condition TEXT NOT NULL,
+                   targetFolderId TEXT,
+                   tags TEXT NOT NULL,
+                   favorite INTEGER NOT NULL,
+                   enabled INTEGER NOT NULL,
+                   handledThrough INTEGER NOT NULL,
+                   createdAt INTEGER NOT NULL
+               )"""
+        )
+        connection.execSQL(
+            """CREATE TABLE IF NOT EXISTS reminders (
+                   id TEXT NOT NULL PRIMARY KEY,
+                   fileId TEXT NOT NULL,
+                   note TEXT NOT NULL,
+                   dueAt INTEGER NOT NULL,
+                   daysBefore INTEGER NOT NULL,
+                   repeats TEXT NOT NULL,
+                   notifiedFor INTEGER,
+                   createdAt INTEGER NOT NULL
+               )"""
+        )
+        connection.execSQL("CREATE INDEX IF NOT EXISTS index_reminders_fileId ON reminders(fileId)")
+        connection.execSQL(
+            """CREATE TABLE IF NOT EXISTS photo_places (
+                   fileId TEXT NOT NULL PRIMARY KEY,
+                   latitude REAL,
+                   longitude REAL,
+                   readAt INTEGER NOT NULL
+               )"""
+        )
+        connection.execSQL(
+            """CREATE TABLE IF NOT EXISTS file_checks (
+                   fileId TEXT NOT NULL PRIMARY KEY,
+                   result TEXT NOT NULL,
+                   checkedAt INTEGER NOT NULL
+               )"""
+        )
+    }
+}
+
+val MIGRATION_31_32 = object : Migration(31, 32) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL("ALTER TABLE files ADD COLUMN tags TEXT NOT NULL DEFAULT ''")
+        connection.execSQL(
+            """CREATE TABLE IF NOT EXISTS tags (
+                   name TEXT NOT NULL PRIMARY KEY,
+                   color INTEGER NOT NULL,
+                   createdAt INTEGER NOT NULL
+               )"""
+        )
+        connection.execSQL(
+            """CREATE TABLE IF NOT EXISTS file_versions (
+                   chatId INTEGER NOT NULL,
+                   messageId INTEGER NOT NULL,
+                   fileId TEXT NOT NULL,
+                   remoteFileId TEXT NOT NULL,
+                   remoteUniqueId TEXT,
+                   name TEXT NOT NULL,
+                   mimeType TEXT NOT NULL,
+                   sizeBytes INTEGER NOT NULL,
+                   contentHash TEXT,
+                   isEncrypted INTEGER NOT NULL,
+                   modifiedAt INTEGER NOT NULL,
+                   savedAt INTEGER NOT NULL,
+                   captionPending INTEGER NOT NULL,
+                   PRIMARY KEY(chatId, messageId)
+               )"""
+        )
+        connection.execSQL("CREATE INDEX IF NOT EXISTS index_file_versions_fileId ON file_versions(fileId)")
+        connection.execSQL(
+            """CREATE TABLE IF NOT EXISTS file_texts (
+                   fileId TEXT NOT NULL PRIMARY KEY,
+                   text TEXT NOT NULL,
+                   readAt INTEGER NOT NULL
+               )"""
+        )
+        connection.execSQL(
+            """CREATE TABLE IF NOT EXISTS playlists (
+                   id TEXT NOT NULL PRIMARY KEY,
+                   name TEXT NOT NULL,
+                   createdAt INTEGER NOT NULL
+               )"""
+        )
+        connection.execSQL(
+            """CREATE TABLE IF NOT EXISTS playlist_items (
+                   playlistId TEXT NOT NULL,
+                   fileId TEXT NOT NULL,
+                   position INTEGER NOT NULL,
+                   PRIMARY KEY(playlistId, fileId)
+               )"""
+        )
+        connection.execSQL("CREATE INDEX IF NOT EXISTS index_playlist_items_fileId ON playlist_items(fileId)")
+        connection.execSQL(
+            """CREATE TABLE IF NOT EXISTS share_links (
+                   fileId TEXT NOT NULL,
+                   provider TEXT NOT NULL,
+                   remoteId TEXT NOT NULL,
+                   permissionId TEXT NOT NULL,
+                   url TEXT NOT NULL,
+                   createdAt INTEGER NOT NULL,
+                   PRIMARY KEY(fileId, provider)
+               )"""
+        )
+    }
+}
+
+val MIGRATION_30_31 = object : Migration(30, 31) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL(
+            """CREATE TABLE IF NOT EXISTS cloud_jobs (
+                   id TEXT NOT NULL PRIMARY KEY,
+                   kind TEXT NOT NULL,
+                   provider TEXT NOT NULL,
+                   remoteId TEXT NOT NULL,
+                   name TEXT NOT NULL,
+                   mimeType TEXT NOT NULL,
+                   exportMimeType TEXT,
+                   sizeBytes INTEGER NOT NULL,
+                   relativeFolder TEXT NOT NULL,
+                   targetFolderId TEXT,
+                   targetProvider TEXT,
+                   localPath TEXT,
+                   failed INTEGER NOT NULL,
+                   error TEXT,
+                   createdAt INTEGER NOT NULL
+               )"""
+        )
+        connection.execSQL("CREATE INDEX IF NOT EXISTS index_cloud_jobs_failed ON cloud_jobs(failed)")
+        connection.execSQL(
+            """CREATE TABLE IF NOT EXISTS cloud_mirror (
+                   fileId TEXT NOT NULL,
+                   provider TEXT NOT NULL,
+                   remoteId TEXT NOT NULL,
+                   contentHash TEXT,
+                   sizeBytes INTEGER NOT NULL,
+                   mirroredAt INTEGER NOT NULL,
+                   PRIMARY KEY(fileId, provider)
+               )"""
+        )
+    }
+}
+
 val MIGRATION_29_30 = object : Migration(29, 30) {
     override fun migrate(connection: SQLiteConnection) {
         connection.execSQL(

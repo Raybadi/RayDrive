@@ -3,19 +3,23 @@ package com.drdisagree.teledrive.presentation.search
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -25,12 +29,16 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -65,10 +73,12 @@ import com.drdisagree.teledrive.presentation.platform.LocalFileSharer
 import com.drdisagree.teledrive.presentation.platform.LocalPlatformCapabilities
 import com.drdisagree.teledrive.presentation.preview.PreviewSequence
 import com.drdisagree.teledrive.presentation.search.components.SearchFilters
+import com.drdisagree.teledrive.presentation.search.components.SearchIdeas
 import com.drdisagree.teledrive.presentation.search.components.SearchSectionHeader
 import com.drdisagree.teledrive.presentation.search.components.SearchSelectionBar
 import com.drdisagree.teledrive.presentation.search.components.searchSelectionActions
 import com.drdisagree.teledrive.resources.Res
+import com.drdisagree.teledrive.resources.ai_open
 import com.drdisagree.teledrive.resources.app_no_results
 import com.drdisagree.teledrive.resources.app_nothing_matches_search
 import com.drdisagree.teledrive.resources.app_search_drive
@@ -85,6 +95,8 @@ import com.drdisagree.teledrive.resources.files_rename_file
 import com.drdisagree.teledrive.resources.preview_share_chooser_title
 import com.drdisagree.teledrive.resources.search_section_files
 import com.drdisagree.teledrive.resources.search_section_folders
+import com.drdisagree.teledrive.resources.search_smart_hint
+import kotlinx.coroutines.flow.mapNotNull
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -94,11 +106,19 @@ fun SearchScreen(
     onBack: () -> Unit,
     onOpenFile: (String, PreviewSequence) -> Unit,
     onOpenFolder: (String, String?) -> Unit,
+    onAskAssistant: (String) -> Unit = {},
     viewModel: SearchViewModel = koinViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val results = viewModel.pagedResults.collectAsLazyPagingItems()
 
+    val focus = remember { FocusRequester() }
+    var focused by rememberSaveable { mutableStateOf(false) }
+    val remote = LocalPlatformCapabilities.current.usesRemoteControl
+    LaunchedEffect(Unit) {
+        if (viewModel.startsEmpty && !focused && !remote) focus.requestFocus()
+        focused = true
+    }
     val listState = rememberLazyListState()
     val lifted by rememberToolbarLift(listState)
     var showSelectionMenu by remember { mutableStateOf(false) }
@@ -154,14 +174,7 @@ fun SearchScreen(
         resultIdAt(index)?.let { fileId ->
             onOpenFile(
                 fileId,
-                PreviewSequence(
-                    nameQuery = state.query.takeIf { it.isNotBlank() },
-                    categories = state.filters.category
-                        ?.let { category -> listOf(category) }
-                        .orEmpty(),
-                    sortField = state.filters.sortField,
-                    sortDirection = state.filters.sortDirection
-                )
+                viewModel.previewSequence()
             )
         }
     }
@@ -232,9 +245,17 @@ fun SearchScreen(
                             val glass = LocalGlassBackdrop.current != null
                             GlassToolbarItem(contentPadding = PaddingValues(horizontal = 4.dp)) {
                                 OutlinedTextField(
-                                    value = state.query,
+                                    value = viewModel.queryText,
                                     onValueChange = viewModel::setQuery,
-                                    placeholder = { Text(stringResource(Res.string.app_search_files)) },
+                                    placeholder = {
+                                        Text(
+                                            stringResource(
+                                                if (state.smart) Res.string.search_smart_hint else Res.string.app_search_files
+                                            ),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    },
                                     singleLine = true,
                                     colors = if (glass) {
                                         OutlinedTextFieldDefaults.colors(
@@ -244,9 +265,18 @@ fun SearchScreen(
                                     } else {
                                         OutlinedTextFieldDefaults.colors()
                                     },
-                                    modifier = Modifier.fillMaxWidth().dpadExit(),
+                                    modifier = Modifier.fillMaxWidth().focusRequester(focus).dpadExit(),
                                     trailingIcon = {
-                                        if (state.query.isNotEmpty()) {
+                                        if (viewModel.queryText.isNotEmpty()) Row {
+                                            IconTooltip(label = stringResource(Res.string.ai_open)) {
+                                                IconButton(onClick = { onAskAssistant(state.query) }) {
+                                                    Icon(
+                                                        Icons.Filled.AutoAwesome,
+                                                        contentDescription = stringResource(Res.string.ai_open),
+                                                        tint = MaterialTheme.colorScheme.primary
+                                                    )
+                                                }
+                                            }
                                             IconTooltip(label = stringResource(Res.string.common_clear)) {
                                                 IconButton(onClick = { viewModel.setQuery("") }) {
                                                     Icon(
@@ -290,6 +320,12 @@ fun SearchScreen(
                             bottom = 12.dp + padding.calculateBottomPadding()
                         )
                     )
+                    !state.searched && state.smart -> SearchIdeas(
+                        onUse = viewModel::setQuery,
+                        onAskAssistant = { onAskAssistant("") },
+                        contentPadding = padding
+                    )
+
                     !state.searched -> EmptyState(
                         icon = Icons.Outlined.Search,
                         title = stringResource(Res.string.app_search_drive),
@@ -301,6 +337,8 @@ fun SearchScreen(
                         icon = Icons.Outlined.Search,
                         title = stringResource(Res.string.app_no_results),
                         description = stringResource(Res.string.app_nothing_matches_search),
+                        actionLabel = stringResource(Res.string.ai_open).takeIf { state.query.isNotBlank() },
+                        onAction = { onAskAssistant(state.query) },
                         modifier = Modifier.padding(top = topPadding)
                     )
 
@@ -370,14 +408,7 @@ fun SearchScreen(
                                         } else {
                                             onOpenFile(
                                                 file.id,
-                                                PreviewSequence(
-                                                    nameQuery = state.query.takeIf { it.isNotBlank() },
-                                                    categories = state.filters.category
-                                                        ?.let { category -> listOf(category) }
-                                                        .orEmpty(),
-                                                    sortField = state.filters.sortField,
-                                                    sortDirection = state.filters.sortDirection
-                                                )
+                                                viewModel.previewSequence()
                                             )
                                         }
                                     },

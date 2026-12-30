@@ -10,12 +10,19 @@ import com.drdisagree.teledrive.core.telegram.TelegramClient
 import com.drdisagree.teledrive.core.telegram.TelegramException
 import com.drdisagree.teledrive.core.transfer.PreviewUploader
 import com.drdisagree.teledrive.data.local.NameSortKey
+import com.drdisagree.teledrive.data.local.dao.AutomationDao
 import com.drdisagree.teledrive.data.local.dao.BackupDao
+import com.drdisagree.teledrive.data.local.dao.FileCheckDao
 import com.drdisagree.teledrive.data.local.dao.FileDao
 import com.drdisagree.teledrive.data.local.dao.FilePartDao
+import com.drdisagree.teledrive.data.local.dao.FileTextDao
+import com.drdisagree.teledrive.data.local.dao.FileVersionDao
 import com.drdisagree.teledrive.data.local.dao.FolderDao
 import com.drdisagree.teledrive.data.local.dao.FolderTombstoneDao
 import com.drdisagree.teledrive.data.local.dao.PendingDeleteDao
+import com.drdisagree.teledrive.data.local.dao.PhotoInsightDao
+import com.drdisagree.teledrive.data.local.dao.PhotoPlaceDao
+import com.drdisagree.teledrive.data.local.dao.PlaylistDao
 import com.drdisagree.teledrive.data.local.dao.ThumbnailDao
 import com.drdisagree.teledrive.data.local.entity.FileEntity
 import com.drdisagree.teledrive.data.local.entity.FolderTombstoneEntity
@@ -29,6 +36,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.mapNotNull
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TrashRepositoryImpl(
@@ -44,7 +52,14 @@ class TrashRepositoryImpl(
     private val filePartDao: FilePartDao,
     private val activeChannel: ActiveChannel,
     private val transferRepository: TransferRepository,
-    private val tombstoneDao: FolderTombstoneDao
+    private val tombstoneDao: FolderTombstoneDao,
+    private val fileVersionDao: FileVersionDao,
+    private val fileTextDao: FileTextDao,
+    private val playlistDao: PlaylistDao,
+    private val automationDao: AutomationDao,
+    private val photoPlaceDao: PhotoPlaceDao,
+    private val photoInsightDao: PhotoInsightDao,
+    private val fileCheckDao: FileCheckDao
 ) : TrashRepository {
 
     override fun observeTrash(): Flow<List<TrashItem>> =
@@ -184,6 +199,7 @@ class TrashRepositoryImpl(
 
         val parts = ids.chunked(SQL_BATCH).flatMap { filePartDao.partsOfAll(it) }
         val sharedIcons = iconsKeptElsewhere(entities)
+        val versions = ids.chunked(SQL_BATCH).flatMap { fileVersionDao.ofAll(it) }
         val remoteByChat = (
                 entities
                     .filter { it.chatId != null && it.messageId != null }
@@ -191,6 +207,7 @@ class TrashRepositoryImpl(
                         parts
                             .filter { it.chatId != null && it.messageId != null }
                             .map { it.chatId!! to it.messageId!! } +
+                        versions.map { it.chatId to it.messageId } +
                         entities
                             .filter { it.chatId != null && it.iconFileId != null }
                             .filter { it.iconFileId !in sharedIcons }
@@ -237,6 +254,14 @@ class TrashRepositoryImpl(
         ids.chunked(SQL_BATCH).forEach { chunk ->
             backupDao.deleteRecordsForFiles(chunk)
             filePartDao.deleteFor(chunk)
+            fileVersionDao.deleteOf(chunk)
+            fileTextDao.deleteOf(chunk)
+            playlistDao.forgetFiles(chunk)
+            automationDao.forgetFiles(chunk)
+            photoPlaceDao.forgetFiles(chunk)
+            photoInsightDao.forgetLabels(chunk)
+            photoInsightDao.forgetLooks(chunk)
+            fileCheckDao.forgetFiles(chunk)
             fileDao.deleteByIds(chunk)
         }
         for ((chatId, messageIds) in remoteByChat) {

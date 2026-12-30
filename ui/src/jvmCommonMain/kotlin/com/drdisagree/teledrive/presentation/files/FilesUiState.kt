@@ -23,6 +23,8 @@ data class FilesUiState(
     val showArchived: Boolean = false,
     val loaded: Boolean = false,
     val folderGone: Boolean = false,
+    /** The PIN was not given yet, so nothing in here may be shown. */
+    val gated: Boolean = false,
     val capabilities: SelectionCapabilities = SelectionCapabilities()
 ) {
     val previewSequence: PreviewSequence

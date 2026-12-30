@@ -166,7 +166,14 @@ class CrossDriveFolderTest {
         filePartDao = database.filePartDao(),
         activeChannel = harness.activeChannel,
         transferRepository = unused<TransferRepository>(),
-        tombstoneDao = database.folderTombstoneDao()
+        tombstoneDao = database.folderTombstoneDao(),
+        fileVersionDao = harness.database.fileVersionDao(),
+        fileTextDao = harness.database.fileTextDao(),
+        playlistDao = harness.database.playlistDao(),
+        automationDao = harness.database.automationDao(),
+        photoPlaceDao = harness.database.photoPlaceDao(),
+        photoInsightDao = harness.database.photoInsightDao(),
+        fileCheckDao = harness.database.fileCheckDao()
     )
 
     private fun folder(id: String, name: String, chatId: Long) = FolderEntity(

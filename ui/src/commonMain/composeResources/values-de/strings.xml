@@ -490,7 +490,6 @@
     <string name="preview_chevron">Pfeil</string>
     <string name="preview_confirm_trash_file_message">"%1$s" wird in den Papierkorb verschoben. Sie können es später wiederherstellen.</string>
     <string name="preview_download_view">Zum Ansehen herunterladen</string>
-    <string name="preview_extraction_supported_yet_download">Entpacken wird noch nicht unterstützt. Laden Sie das Archiv herunter, um es zu öffnen.</string>
     <string name="preview_fetch_failed">Datei konnte nicht abgerufen werden</string>
     <string name="preview_file_info">Dateiinfo</string>
     <string name="preview_forward_10_seconds">10 Sekunden vor</string>

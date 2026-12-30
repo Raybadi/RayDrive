@@ -141,7 +141,7 @@ fun FolderPickerDialog(
                                             .padding(vertical = 10.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        FolderGlyph(icon = folder.icon)
+                                        FolderGlyph(icon = folder.icon, seed = folder.id)
                                         Spacer(Modifier.width(12.dp))
                                         Text(
                                             text = folder.name,

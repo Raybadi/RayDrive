@@ -1,5 +1,8 @@
 package com.drdisagree.teledrive.data.local
 
+import com.drdisagree.teledrive.data.local.database.MIGRATION_32_33
+import com.drdisagree.teledrive.data.local.database.MIGRATION_33_34
+import com.drdisagree.teledrive.data.local.database.MIGRATION_34_35
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
@@ -22,6 +25,8 @@ import com.drdisagree.teledrive.data.local.database.MIGRATION_26_27
 import com.drdisagree.teledrive.data.local.database.MIGRATION_27_28
 import com.drdisagree.teledrive.data.local.database.MIGRATION_28_29
 import com.drdisagree.teledrive.data.local.database.MIGRATION_29_30
+import com.drdisagree.teledrive.data.local.database.MIGRATION_30_31
+import com.drdisagree.teledrive.data.local.database.MIGRATION_31_32
 import com.drdisagree.teledrive.data.local.database.TeleDriveDatabase
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -77,7 +82,12 @@ fun openMigrated(file: File): TeleDriveDatabase =
             MIGRATION_26_27,
             MIGRATION_27_28,
             MIGRATION_28_29,
-            MIGRATION_29_30
+            MIGRATION_29_30,
+            MIGRATION_30_31,
+            MIGRATION_31_32,
+            MIGRATION_32_33,
+            MIGRATION_33_34,
+            MIGRATION_34_35
         )
         .setDriver(BundledSQLiteDriver())
         .setQueryCoroutineContext(Dispatchers.IO)

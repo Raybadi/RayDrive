@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="launcher_monet_background">@android:color/system_accent1_100</color>
-    <color name="launcher_monet_cloud">@android:color/system_accent1_600</color>
-    <color name="launcher_monet_plane">@android:color/system_accent1_10</color>
-    <color name="launcher_monet_fold">@android:color/system_accent1_200</color>
-    <color name="launcher_monet_under">@android:color/system_accent1_300</color>
+    <color name="launcher_monet_cloud">@android:color/system_accent1_400</color>
+    <color name="launcher_monet_stem">@android:color/system_accent1_600</color>
+    <color name="launcher_monet_road">@android:color/system_accent3_400</color>
+    <color name="launcher_monet_lane">@android:color/system_accent3_500</color>
+    <color name="launcher_monet_plane">@android:color/system_accent1_900</color>
+    <color name="launcher_monet_fold">@android:color/system_accent1_300</color>
 </resources>

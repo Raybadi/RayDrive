@@ -1,5 +1,7 @@
 package com.drdisagree.teledrive.core.transfer
 
+import com.drdisagree.teledrive.core.search.PhotoLabelWorker
+import com.drdisagree.teledrive.core.search.PhotoTextWorker
 import com.drdisagree.teledrive.domain.repository.BackupRepository
 import org.koin.android.ext.koin.androidContext
 import org.koin.androidx.workmanager.dsl.workerOf
@@ -22,6 +24,8 @@ val transferModule = module {
     workerOf(::CacheCleanupWorker)
     workerOf(::MediaSweepWorker)
     workerOf(::MediaWatchWorker)
+    workerOf(::PhotoTextWorker)
+    workerOf(::PhotoLabelWorker)
     workerOf(::ScheduledBackupWorker)
     workerOf(::TransferQueueWorker)
     workerOf(::TrashCleanupWorker)

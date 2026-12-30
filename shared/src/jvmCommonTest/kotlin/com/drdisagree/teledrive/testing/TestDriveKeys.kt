@@ -16,6 +16,7 @@ internal fun sharedKeyChannels(chatIds: Set<Long>): StorageChannelDao =
     object : StorageChannelDao by unused() {
         override suspend fun ownKeyChatIds(): List<Long> = emptyList()
         override suspend fun sharedKeyChatIds(): List<Long> = chatIds.toList()
+        override suspend fun othersChatIds(): List<Long> = emptyList()
         override suspend fun shareKeyWithUntouchedDrives() = Unit
         override suspend fun byId(chatId: Long): StorageChannelEntity? = null
     }

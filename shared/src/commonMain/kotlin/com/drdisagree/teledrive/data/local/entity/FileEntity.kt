@@ -62,7 +62,9 @@ data class FileEntity(
     val modifiedAt: Long,
     val addedAt: Long,
     val manifestExtra: String? = null,
-    val remoteBase: String? = null
+    val remoteBase: String? = null,
+    /** Packed by [com.drdisagree.teledrive.domain.model.Tags]. */
+    @ColumnInfo(defaultValue = "") val tags: String = ""
 ) {
     @ColumnInfo(defaultValue = "")
     var nameKey: String = NameSortKey.of(name)

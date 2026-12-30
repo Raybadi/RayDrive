@@ -1,7 +1,7 @@
 package com.drdisagree.teledrive.presentation.channels
 
-import com.drdisagree.teledrive.presentation.components.glass.GlassSnackbarHost
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
@@ -14,6 +14,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CloudQueue
+import androidx.compose.material.icons.filled.GroupAdd
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -33,6 +38,11 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.drdisagree.teledrive.domain.model.DriveChannel
+import com.drdisagree.teledrive.presentation.channels.components.ChannelNameDialog
+import com.drdisagree.teledrive.presentation.channels.components.ChannelRow
+import com.drdisagree.teledrive.presentation.channels.components.DeleteChannelDialog
+import com.drdisagree.teledrive.presentation.channels.components.DrivePeopleDialog
+import com.drdisagree.teledrive.presentation.channels.components.JoinDriveDialog
 import com.drdisagree.teledrive.presentation.common.CollectSnackbarMessages
 import com.drdisagree.teledrive.presentation.common.UiText
 import com.drdisagree.teledrive.presentation.common.add
@@ -43,6 +53,7 @@ import com.drdisagree.teledrive.presentation.components.EmptyState
 import com.drdisagree.teledrive.presentation.components.IconTooltip
 import com.drdisagree.teledrive.presentation.components.VerticalScrollbar
 import com.drdisagree.teledrive.presentation.components.glass.GlassScaffold
+import com.drdisagree.teledrive.presentation.components.glass.GlassSnackbarHost
 import com.drdisagree.teledrive.presentation.components.glass.GlassToolbarItem
 import com.drdisagree.teledrive.presentation.components.glass.GlassToolbarTitle
 import com.drdisagree.teledrive.presentation.components.keyboardCollection
@@ -52,6 +63,7 @@ import com.drdisagree.teledrive.presentation.components.rememberKeyboardCollecti
 import com.drdisagree.teledrive.presentation.components.rememberToolbarLift
 import com.drdisagree.teledrive.presentation.platform.LocalImagePicker
 import com.drdisagree.teledrive.presentation.platform.PickResult
+import com.drdisagree.teledrive.presentation.tools.ToolDialog
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.channels_create_one_teledrive_store
 import com.drdisagree.teledrive.resources.channels_creates_private_channel_account
@@ -65,16 +77,13 @@ import com.drdisagree.teledrive.resources.common_create
 import com.drdisagree.teledrive.resources.common_rename
 import com.drdisagree.teledrive.resources.common_storage_channels
 import com.drdisagree.teledrive.resources.error_image_unreadable
+import com.drdisagree.teledrive.resources.join_done
+import com.drdisagree.teledrive.resources.join_title
+import com.drdisagree.teledrive.resources.leave_action
+import com.drdisagree.teledrive.resources.leave_text
+import com.drdisagree.teledrive.resources.leave_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import com.drdisagree.teledrive.presentation.channels.components.ChannelRow
-import com.drdisagree.teledrive.presentation.channels.components.DeleteChannelDialog
-import com.drdisagree.teledrive.presentation.channels.components.ChannelNameDialog
-import androidx.compose.animation.core.VisibilityThreshold
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CloudQueue
-import androidx.compose.material.icons.filled.Refresh
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -90,6 +99,9 @@ fun ChannelsScreen(
     var renameTarget by remember { mutableStateOf<DriveChannel?>(null) }
     var deleteTarget by remember { mutableStateOf<DriveChannel?>(null) }
     var pictureTarget by remember { mutableStateOf<DriveChannel?>(null) }
+    var peopleTarget by remember { mutableStateOf<DriveChannel?>(null) }
+    var leaveTarget by remember { mutableStateOf<DriveChannel?>(null) }
+    var showJoin by remember { mutableStateOf(false) }
     val imagePicker = LocalImagePicker.current
 
     CollectSnackbarMessages(viewModel.messages, snackbarHostState)
@@ -107,6 +119,30 @@ fun ChannelsScreen(
             },
             onDismiss = { showCreate = false }
         )
+    }
+
+    if (showJoin) {
+        JoinDriveDialog(
+            onJoined = { name ->
+                showJoin = false
+                viewModel.notify(UiText.Resource(Res.string.join_done, name))
+            },
+            onDismiss = { showJoin = false }
+        )
+    }
+
+    peopleTarget?.let { channel -> DrivePeopleDialog(channel, onDismiss = { peopleTarget = null }) }
+
+    leaveTarget?.let { channel ->
+        ToolDialog(
+            title = stringResource(Res.string.leave_title, channel.displayName),
+            confirmLabel = stringResource(Res.string.leave_action),
+            onConfirm = {
+                leaveTarget = null
+                viewModel.leave(channel.chatId)
+            },
+            onDismiss = { leaveTarget = null }
+        ) { Text(stringResource(Res.string.leave_text)) }
     }
 
     renameTarget?.let { channel ->
@@ -187,6 +223,14 @@ fun ChannelsScreen(
                 actions = {
                     GlassToolbarItem {
                         Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconTooltip(label = stringResource(Res.string.join_title)) {
+                                IconButton(onClick = { showJoin = true }) {
+                                    Icon(
+                                        Icons.Filled.GroupAdd,
+                                        contentDescription = stringResource(Res.string.join_title)
+                                    )
+                                }
+                            }
                             IconTooltip(label = stringResource(Res.string.channels_look_drives)) {
                                 IconButton(onClick = viewModel::refresh) {
                                     Icon(
@@ -226,9 +270,9 @@ fun ChannelsScreen(
         val keyboard = rememberKeyboardCollection(listState)
         val shortcuts = CollectionShortcuts(
             onDelete = { index ->
-                if (channels.size > 1) channels.getOrNull(index)?.let { deleteTarget = it }
+                if (channels.size > 1) channels.getOrNull(index)?.let { if (it.isOwn) deleteTarget = it else leaveTarget = it }
             },
-            onRename = { index -> channels.getOrNull(index)?.let { renameTarget = it } },
+            onRename = { index -> channels.getOrNull(index)?.takeIf { it.isOwn }?.let { renameTarget = it } },
             onBack = onBack
         )
         Box {
@@ -247,10 +291,12 @@ fun ChannelsScreen(
                         onRename = { renameTarget = channel },
                         onChangePicture = { pictureTarget = channel },
                         onDelete = { deleteTarget = channel },
+                        onPeople = { peopleTarget = channel },
+                        onLeave = { leaveTarget = channel },
                         onBackupPaused = { paused ->
                             viewModel.setBackupPaused(channel.chatId, paused)
                         },
-                        canDelete = channels.size > 1,
+                        canDelete = if (channel.isOwn) channels.count { it.isOwn } > 1 else channels.size > 1,
                         actionsFocusable = keyboard.current == index,
                         modifier = Modifier
                             .keyboardCollectionItem(keyboard, index)

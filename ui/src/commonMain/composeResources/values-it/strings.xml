@@ -490,7 +490,6 @@
     <string name="preview_chevron">chevron</string>
     <string name="preview_confirm_trash_file_message">"%1$s" verrà spostato nel cestino. Sarà possibile ripristinarlo in seguito.</string>
     <string name="preview_download_view">Scarica per visualizzare</string>
-    <string name="preview_extraction_supported_yet_download">L'estrazione non è ancora supportata. Scarica l'archivio per aprirlo.</string>
     <string name="preview_fetch_failed">Impossibile recuperare il file</string>
     <string name="preview_file_info">Informazioni file</string>
     <string name="preview_forward_10_seconds">Avanti di 10 secondi</string>

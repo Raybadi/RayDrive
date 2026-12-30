@@ -40,6 +40,11 @@ interface FileRepository {
 
     suspend fun getFile(id: String): DriveFile?
 
+    suspend fun listFiles(spec: FileQuerySpec): List<DriveFile>
+
+    /** Photos and videos from this day of the year in earlier years. */
+    fun observeMemories(now: Long, limit: Int): Flow<List<DriveFile>>
+
     suspend fun getFiles(ids: List<String>): List<DriveFile>
 
     fun observeRecent(limit: Int): Flow<List<DriveFile>>

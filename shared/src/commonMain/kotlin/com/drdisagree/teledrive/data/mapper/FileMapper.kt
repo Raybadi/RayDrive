@@ -2,6 +2,7 @@ package com.drdisagree.teledrive.data.mapper
 
 import com.drdisagree.teledrive.data.local.entity.FileEntity
 import com.drdisagree.teledrive.domain.model.DriveFile
+import com.drdisagree.teledrive.domain.model.Tags
 
 fun FileEntity.toDomain(): DriveFile = DriveFile(
     id = id,
@@ -29,7 +30,8 @@ fun FileEntity.toDomain(): DriveFile = DriveFile(
     iconFileId = iconFileId,
     createdAt = createdAt,
     modifiedAt = modifiedAt,
-    addedAt = addedAt
+    addedAt = addedAt,
+    tags = Tags.unpack(tags)
 )
 
 fun DriveFile.toEntity(preTrashFolderId: String? = null): FileEntity = FileEntity(
@@ -59,5 +61,6 @@ fun DriveFile.toEntity(preTrashFolderId: String? = null): FileEntity = FileEntit
     iconFileId = iconFileId,
     createdAt = createdAt,
     modifiedAt = modifiedAt,
-    addedAt = addedAt
+    addedAt = addedAt,
+    tags = Tags.pack(tags)
 )

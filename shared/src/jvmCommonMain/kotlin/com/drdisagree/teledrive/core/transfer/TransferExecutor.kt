@@ -1,5 +1,7 @@
 package com.drdisagree.teledrive.core.transfer
 
+import com.drdisagree.teledrive.data.repository.VersionKeeper
+import com.drdisagree.teledrive.domain.model.Tags
 import com.drdisagree.teledrive.core.common.SafeLog
 import com.drdisagree.teledrive.core.crypto.DriveKeys
 import com.drdisagree.teledrive.core.crypto.KeyUnavailableException
@@ -78,7 +80,8 @@ class TransferExecutor(
     private val previewUploader: PreviewUploader,
     private val localCopyDeleter: LocalCopyDeleter,
     private val uploadVerifier: UploadVerifier,
-    private val publishScheduler: PublishScheduler
+    private val publishScheduler: PublishScheduler,
+    private val versionKeeper: VersionKeeper
 ) {
 
     /**
@@ -200,7 +203,8 @@ class TransferExecutor(
             modifiedAt = entity.modifiedAt,
             width = entity.width,
             height = entity.height,
-            durationMs = entity.durationMs
+            durationMs = entity.durationMs,
+            tags = Tags.unpack(entity.tags)
         )
         val caption = manifestCodec.encode(manifest, encrypt, chatId)
 
@@ -308,6 +312,7 @@ class TransferExecutor(
                         }
                         supersededMessageId
                             ?.takeIf { it != document.messageId }
+                            ?.takeUnless { contentChanged && versionKeeper.keep(entity) }
                             ?.let { stale ->
                                 runCatching {
                                     telegramClient.deleteMessages(chatId, listOf(stale))

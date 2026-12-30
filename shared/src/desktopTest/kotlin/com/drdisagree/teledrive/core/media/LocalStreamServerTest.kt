@@ -1,11 +1,14 @@
 package com.drdisagree.teledrive.core.media
 
 import java.net.HttpURLConnection
+import java.net.Proxy
+import java.net.URI
 import java.net.URL
 import kotlin.random.Random
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -30,6 +33,23 @@ class LocalStreamServerTest {
 
     @After
     fun tearDown() = server.stopAll()
+
+    @Test
+    fun `what a TV may fetch is not mixed with what is only for this device`() {
+        val host = "127.0.0.2"
+        val shown = server.serve("photo.jpg", "image/jpeg", source, host)
+        val own = server.serve("clip.mp4", "video/mp4", source)
+        fun code(url: String) = runCatching { open(url).responseCode }.getOrDefault(-1)
+
+        assertEquals(200, code(shown))
+        assertEquals(200, code(own))
+        assertEquals(404, code(shown.substringBeforeLast(':') + own.substring(own.lastIndexOf(':')).replace(URI(own).port.toString(), URI(shown).port.toString())))
+
+        server.stopHosted()
+        assertNotEquals(200, code(shown))
+        assertEquals(200, code(own))
+        assertTrue(closed)
+    }
 
     @Test
     fun `a plain request returns the whole file`() {
@@ -85,7 +105,7 @@ class LocalStreamServerTest {
         assertTrue(runCatching { open(url).responseCode }.isFailure)
     }
 
-    private fun open(url: String) = (URL(url).openConnection() as HttpURLConnection).apply {
+    private fun open(url: String) = (URL(url).openConnection(Proxy.NO_PROXY) as HttpURLConnection).apply {
         connectTimeout = 5_000
         readTimeout = 5_000
     }

@@ -28,6 +28,7 @@ import com.drdisagree.teledrive.presentation.components.glass.GlassStyles
 import com.drdisagree.teledrive.presentation.components.glass.liquidGlass
 import com.drdisagree.teledrive.presentation.navigation.TopLevelDestination
 import com.drdisagree.teledrive.presentation.DpRect
+import com.drdisagree.teledrive.presentation.theme.LocalBrandColors
 
 /** A single pill slides between items instead of each item drawing its own indicator. */
 @Composable
@@ -41,6 +42,7 @@ internal fun FloatingNavigationBar(
     val entries = TopLevelDestination.entries
 
     val density = LocalDensity.current
+    val brand = LocalBrandColors.current
     val selectedSlot = slots[selectedIndex]
 
     val pillX by animateDpAsState(
@@ -73,6 +75,8 @@ internal fun FloatingNavigationBar(
                                     backdrop,
                                     GlassStyles.indicator(MaterialTheme.colorScheme.secondaryContainer)
                                 )
+                            } else if (brand != null) {
+                                Modifier.background(brand.brush, CircleShape)
                             } else {
                                 Modifier.background(
                                     color = MaterialTheme.colorScheme.secondaryContainer,
@@ -91,6 +95,7 @@ internal fun FloatingNavigationBar(
                     NavigationPillItem(
                         destination = destination,
                         selected = index == selectedIndex,
+                        onBrand = brand != null && backdrop == null,
                         onClick = { if (index != selectedIndex) onNavigate(destination) },
                         modifier = Modifier.onGloballyPositioned { coordinates ->
                             val left = with(density) {

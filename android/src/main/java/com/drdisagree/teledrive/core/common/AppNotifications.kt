@@ -9,12 +9,16 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.text.format.DateFormat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.drdisagree.teledrive.R
-import com.drdisagree.teledrive.presentation.MainActivity
 import com.drdisagree.teledrive.core.update.UpdateSkipReceiver
+import com.drdisagree.teledrive.domain.model.Reminder
+import com.drdisagree.teledrive.presentation.MainActivity
+import java.util.Date
+import org.jetbrains.compose.resources.getString
 
 class AppNotifications(
     private val context: Context
@@ -68,6 +72,40 @@ class AppNotifications(
         runCatching {
             NotificationManagerCompat.from(context).notify(NOTIFICATION_ID_UPDATE, notification)
         }
+    }
+
+    fun notifyReminder(reminder: Reminder) = notifyPersonal(
+        tag = reminder.id,
+        title = reminder.note.ifEmpty { context.getString(R.string.notification_reminder_title) },
+        message = context.getString(
+            R.string.notification_reminder_due,
+            reminder.fileName,
+            DateFormat.getMediumDateFormat(context).format(Date(reminder.dueAt))
+        ),
+        destination = NotificationDestinations.REMINDERS,
+        requestCode = REQUEST_REMINDER
+    )
+
+    fun notifyAnswered(chat: String) = notifyPersonal(
+        tag = "assistant",
+        title = context.getString(R.string.notification_answered),
+        message = chat,
+        destination = NotificationDestinations.ASSISTANT,
+        requestCode = REQUEST_ANSWER
+    )
+
+    @SuppressLint("MissingPermission")
+    private fun notifyPersonal(tag: String, title: String, message: String, destination: String, requestCode: Int) {
+        if (!hasPermission()) return
+        val notification = NotificationCompat.Builder(context, CHANNEL_REMINDERS)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(title)
+            .setContentText(message)
+            .setContentIntent(screenIntent(destination, requestCode))
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setAutoCancel(true)
+            .build()
+        runCatching { NotificationManagerCompat.from(context).notify(tag, NOTIFICATION_ID_PERSONAL, notification) }
     }
 
     private fun skipIntent(version: String): PendingIntent {
@@ -143,6 +181,13 @@ class AppNotifications(
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply { description = context.getString(R.string.notification_channel_failures_desc) }
         )
+        manager.createNotificationChannel(
+            NotificationChannel(
+                CHANNEL_REMINDERS,
+                context.getString(R.string.notification_channel_reminders),
+                NotificationManager.IMPORTANCE_DEFAULT
+            ).apply { description = context.getString(R.string.notification_channel_reminders_desc) }
+        )
     }
 
     companion object {
@@ -152,18 +197,25 @@ class AppNotifications(
         const val DESTINATION_TRANSFERS = NotificationDestinations.TRANSFERS
         const val DESTINATION_FILES = NotificationDestinations.FILES
         const val DESTINATION_NOTE = NotificationDestinations.NOTE
+        const val DESTINATION_PLAYLISTS = NotificationDestinations.PLAYLISTS
         const val DESTINATION_UPDATE = NotificationDestinations.UPDATE
         private const val REQUEST_FAILURE = 1
         private const val REQUEST_BACKUP = 2
         private const val REQUEST_QUEUE = 3
         private const val REQUEST_UPDATE = 4
         private const val REQUEST_SKIP = 5
+        private const val REQUEST_REMINDER = 6
+        private const val REQUEST_ANSWER = 7
+        const val CHANNEL_REMINDERS = "reminders"
         const val CHANNEL_TRANSFERS = "transfers"
         const val CHANNEL_BACKUP = "backup"
         const val CHANNEL_FAILURES = "failures"
         const val CHANNEL_UPDATES = "updates"
         const val CHANNEL_STREAMING = "streaming"
         const val NOTIFICATION_ID_TRANSFER_QUEUE = 1001
+        const val NOTIFICATION_ID_CLOUD = 1027
+        const val NOTIFICATION_ID_PERSONAL = 1031
+        const val NOTIFICATION_ID_RECORDING = 1033
         const val NOTIFICATION_ID_BACKUP = 1002
         const val NOTIFICATION_ID_FAILURE = 1003
         const val NOTIFICATION_ID_UPDATE = 1004

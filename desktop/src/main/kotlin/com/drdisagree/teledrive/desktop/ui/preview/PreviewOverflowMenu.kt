@@ -1,6 +1,5 @@
 package com.drdisagree.teledrive.desktop.ui.preview
 
-import com.drdisagree.teledrive.presentation.components.glass.GlassDropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -9,8 +8,12 @@ import com.drdisagree.teledrive.desktop.resources.Res as DesktopRes
 import com.drdisagree.teledrive.desktop.resources.preview_open_externally
 import com.drdisagree.teledrive.domain.model.DriveFile
 import com.drdisagree.teledrive.domain.model.FileCategory
+import com.drdisagree.teledrive.presentation.components.glass.GlassDropdownMenu
 import com.drdisagree.teledrive.presentation.platform.LocalFileRevealer
 import com.drdisagree.teledrive.presentation.preview.PreviewViewModel
+import com.drdisagree.teledrive.presentation.tools.FileToolRequest
+import com.drdisagree.teledrive.presentation.tools.LocalFileTools
+import com.drdisagree.teledrive.presentation.tools.sleepTimerLabel
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.common_download
 import com.drdisagree.teledrive.resources.common_free_space
@@ -61,6 +64,16 @@ internal fun PreviewOverflowMenu(
                 onClick = {
                     onDismiss()
                     onPlayInAnotherApp(file)
+                }
+            )
+        }
+        if (file.category == FileCategory.VIDEO || file.category == FileCategory.AUDIO) {
+            val tools = LocalFileTools.current
+            DropdownMenuItem(
+                text = { Text(sleepTimerLabel(viewModel.sleepTimer)) },
+                onClick = {
+                    onDismiss()
+                    tools.open(FileToolRequest.PickSleepTimer)
                 }
             )
         }

@@ -490,7 +490,6 @@
     <string name="preview_chevron">तीर</string>
     <string name="preview_confirm_trash_file_message">"%1$s" ट्रैश में चली जाएगी। आप इसे बाद में वापस ला सकते हैं।</string>
     <string name="preview_download_view">देखने के लिए डाउनलोड करें</string>
-    <string name="preview_extraction_supported_yet_download">एक्सट्रैक्ट करना अभी सपोर्ट नहीं है। खोलने के लिए आर्काइव डाउनलोड करें।</string>
     <string name="preview_fetch_failed">फ़ाइल नहीं मिल सकी</string>
     <string name="preview_file_info">फ़ाइल की जानकारी</string>
     <string name="preview_forward_10_seconds">10 सेकंड आगे</string>

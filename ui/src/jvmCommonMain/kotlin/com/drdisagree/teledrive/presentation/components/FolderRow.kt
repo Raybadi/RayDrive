@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.OfflinePin
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
@@ -27,11 +28,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.drdisagree.teledrive.domain.model.DriveFolder
+import com.drdisagree.teledrive.presentation.theme.LocalBrandColors
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.common_content_description_available_offline
 import com.drdisagree.teledrive.resources.common_content_description_favorite
 import com.drdisagree.teledrive.resources.common_content_description_selected
 import com.drdisagree.teledrive.resources.common_select
+import com.drdisagree.teledrive.resources.lock_locked
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -67,10 +70,16 @@ fun FolderRow(
             modifier = Modifier
                 .size(if (compact) 38.dp else 48.dp)
                 .clip(MaterialTheme.shapes.medium)
-                .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                .background(
+                    if (LocalBrandColors.current == null) {
+                        MaterialTheme.colorScheme.surfaceContainerHighest
+                    } else {
+                        folderTint(folder.icon, folder.id).copy(alpha = 0.18f)
+                    }
+                ),
             contentAlignment = Alignment.Center
         ) {
-            FolderGlyph(icon = folder.icon)
+            FolderGlyph(icon = folder.icon, seed = folder.id)
             if (checked) {
                 Icon(
                     imageVector = Icons.Filled.CheckCircle,
@@ -96,6 +105,14 @@ fun FolderRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
+            )
+        }
+        if (folder.isLocked) {
+            Icon(
+                imageVector = Icons.Filled.Lock,
+                contentDescription = stringResource(Res.string.lock_locked),
+                modifier = Modifier.padding(end = 6.dp).size(16.dp),
+                tint = MaterialTheme.colorScheme.primary
             )
         }
         if (folder.isFavorite && showFavorite) {

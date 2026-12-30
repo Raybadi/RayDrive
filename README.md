@@ -73,6 +73,126 @@
       Logika inti dan antarmuka dipisahkan ke dalam modul <code>shared</code> dan <code>ui</code> agar lebih mudah dirawat.
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>🔗 Google Drive & OneDrive</b><br /><br />
+      Jelajahi, impor, kirim file antar-drive, dan simpan cadangan kedua. Lihat <a href="docs/CLOUD_SETUP.md">panduan menghubungkan</a>.
+    </td>
+    <td width="50%" valign="top">
+      <b>📊 Analisis Penyimpanan</b><br /><br />
+      Temukan file terbesar, ukuran tiap folder, dan file duplikat.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>✨ Raybot, Asisten AI</b><br /><br />
+      Ngobrol, suruh merapikan, tanya isi dokumen, atau kirim foto, dengan API key sendiri. Lihat <a href="docs/AI_SETUP.md">panduan asisten</a>.
+    </td>
+    <td width="50%" valign="top">
+      <b>🔎 Pencarian Pintar</b><br /><br />
+      Ketik "foto bulan lalu di atas 10 MB". Paham tanggal, ukuran, jenis, tag, dan teks dalam foto (Android).
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>🏷️ Tag, Versi & Ganti Nama Massal</b><br /><br />
+      Beri tag warna, pulihkan versi lama, dan ganti nama banyak file sekaligus.
+    </td>
+    <td width="50%" valign="top">
+      <b>🎵 Daftar Putar & Kenangan</b><br /><br />
+      Putar audio berurutan dengan timer tidur, dan lihat foto dari tanggal yang sama di tahun lalu.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>🪄 Aturan, Folder Pintar & Pengingat</b><br /><br />
+      File baru tertata dan bertag sendiri, pencarian tersimpan tampil di Beranda, dan kamu diingatkan sebelum tanggal pada file jatuh tempo.
+    </td>
+    <td width="50%" valign="top">
+      <b>✂️ Edit Foto & Alat PDF</b><br /><br />
+      Potong, putar, coret, tutup, atau buramkan foto. Gabung, pisah, dan urutkan halaman PDF, atau ubah foto jadi PDF.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>🗺️ Peta Foto</b><br /><br />
+      Lihat foto di tempat ia diambil. Petanya dari OpenStreetMap, dan lokasi fotomu tetap di perangkat.
+    </td>
+    <td width="50%" valign="top">
+      <b>🩺 Cek Cadangan</b><br /><br />
+      Memastikan file benar-benar masih ada di Telegram dan mengunggah ulang yang hilang dari salinan di perangkat.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>🌐 Tautan Berbagi</b><br /><br />
+      Buat tautan publik lewat Google Drive atau OneDrive, dan tarik kembali kapan saja.
+    </td>
+    <td width="50%" valign="top">
+      <b>📷 Khusus Android</b><br /><br />
+      Pindai dokumen, widget, tombol cepat, dan buka file RayDrive dari aplikasi lain.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>💾 Data Aplikasi Ikut Aman</b><br /><br />
+      Aturan, pengingat, folder pintar, daftar putar, tag, dan obrolan Raybot tersimpan di drive dan kembali saat ganti perangkat. API key tidak pernah ikut.
+    </td>
+    <td width="50%" valign="top">
+      <b>🧹 Bersih-bersih Foto</b><br /><br />
+      Temukan foto yang mirip, buram, atau screenshot lama, lalu pilih sendiri yang dihapus. Semua diperiksa di perangkat.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>📈 Laporan Bulanan</b><br /><br />
+      File bertambah, ruang terpakai, dan yang belum dicadangkan, bulan demi bulan.
+    </td>
+    <td width="50%" valign="top">
+      <b>⬇️ Simpan dari Tautan</b><br /><br />
+      Tempel tautan unduhan, filenya langsung masuk ke drive.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>🎙️ Rangkum Rekaman</b><br /><br />
+      Raybot menulis isi rekaman lalu merangkumnya, dengan API key Gemini, OpenAI, atau OpenRouter. Isinya juga bisa dicari.
+    </td>
+    <td width="50%" valign="top">
+      <b>📺 Putar ke TV & Kenali Isi Foto</b><br /><br />
+      Di Android: tampilkan foto dan video di Chromecast, cari foto dengan kata seperti "kucing", dan pindai struk yang langsung diberi nama.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>👥 Drive & Album Bersama</b><br /><br />
+      Undang orang dengan tautan atau QR, atur siapa yang boleh mengubah, atau bagikan beberapa file saja sebagai album. <a href="docs/SHARING.md">Cara kerja dan batasnya</a>.
+    </td>
+    <td width="50%" valign="top">
+      <b>🔒 Folder Terkunci</b><br /><br />
+      PIN atau sidik jari untuk folder tertentu di perangkat ini. Isinya hilang dari pencarian, galeri, dan Raybot. Ini kunci tampilan, bukan enkripsi.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>🕘 Riwayat & File Sementara</b><br /><br />
+      Lihat apa yang berubah dan urungkan. Atur file agar masuk sampah sendiri setelah waktunya.
+    </td>
+    <td width="50%" valign="top">
+      <b>🖋️ Tanda Tangan, Sandi & Watermark</b><br /><br />
+      Tanda tangani PDF, beri kata sandi, dan bubuhkan watermark pada foto atau PDF. Hasilnya selalu salinan baru.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>📡 Kirim lewat Wi-Fi</b><br /><br />
+      Kirim atau terima file dengan perangkat lain di Wi-Fi yang sama, cukup lewat browser.
+    </td>
+    <td width="50%" valign="top">
+      <b>🗜️ Ekstrak Arsip & Rekam Suara</b><br /><br />
+      Buka ZIP, 7Z, RAR, dan TAR langsung ke folder drive, dan rekam suara tanpa pindah aplikasi.
+    </td>
+  </tr>
 </table>
 
 ---
@@ -127,7 +247,9 @@ RayDrive/
 ├── android/                  # Modul aplikasi Android
 ├── assets/
 │   └── branding/             # Paket aset visual resmi RayDrive
+│       ├── raydrive-app-icon.png
 │       ├── raydrive-icon.webp
+│       ├── raydrive-logo.svg
 │       ├── raydrive-wordmark.webp
 │       └── README.txt
 ├── desktop/                  # Modul aplikasi Desktop
@@ -199,9 +321,13 @@ Pastikan kamu sudah memasang **Android Studio** atau **IntelliJ IDEA** beserta J
 
 | File | Kegunaan |
 | :--- | :--- |
-| `raydrive-icon.webp` | Logo simbol utama untuk ikon aplikasi dan header |
+| `raydrive-logo.svg` | Logo vektor, tajam di semua ukuran |
+| `raydrive-app-icon.png` | Ikon aplikasi untuk Windows, macOS, dan Linux |
+| `raydrive-icon.webp` | Logo simbol untuk header |
 | `raydrive-wordmark.webp` | Logo teks **RayDrive** untuk halaman *Tentang* dan materi visual |
 | `README.txt` | Catatan penggunaan dan penerapan aset branding |
+
+Semua ikon aplikasi, notifikasi, banner TV, dan ikon website dibuat dari satu gambar vektor lewat `.github/scripts/generate_brand_assets.py`.
 
 </details>
 

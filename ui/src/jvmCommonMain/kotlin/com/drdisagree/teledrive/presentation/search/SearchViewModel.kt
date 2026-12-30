@@ -1,5 +1,8 @@
 package com.drdisagree.teledrive.presentation.search
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -7,13 +10,20 @@ import androidx.navigation.toRoute
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import com.drdisagree.teledrive.core.common.AppResult
+import com.drdisagree.teledrive.core.search.SmartQuery
+import com.drdisagree.teledrive.core.search.SmartQueryParser
+import com.drdisagree.teledrive.domain.model.ContentFilter
 import com.drdisagree.teledrive.domain.model.DriveFile
 import com.drdisagree.teledrive.domain.model.DriveFolder
 import com.drdisagree.teledrive.domain.model.FileCategory
 import com.drdisagree.teledrive.domain.model.FileQuerySpec
 import com.drdisagree.teledrive.domain.model.FileSortField
+import com.drdisagree.teledrive.domain.model.SmartFolder
 import com.drdisagree.teledrive.domain.model.SortDirection
 import com.drdisagree.teledrive.domain.repository.FileRepository
+import com.drdisagree.teledrive.domain.repository.SettingsRepository
+import com.drdisagree.teledrive.domain.repository.SmartFolderRepository
+import com.drdisagree.teledrive.domain.repository.TagRepository
 import com.drdisagree.teledrive.domain.repository.TransferRepository
 import com.drdisagree.teledrive.domain.repository.TrashRepository
 import com.drdisagree.teledrive.domain.usecase.MakeAvailableOfflineUseCase
@@ -25,32 +35,38 @@ import com.drdisagree.teledrive.presentation.components.FileInfoTarget
 import com.drdisagree.teledrive.presentation.files.RenameTarget
 import com.drdisagree.teledrive.presentation.files.ShareRequest
 import com.drdisagree.teledrive.presentation.navigation.Route
+import com.drdisagree.teledrive.presentation.preview.PreviewLists
+import com.drdisagree.teledrive.presentation.preview.PreviewSequence
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.files_copied_all
 import com.drdisagree.teledrive.resources.files_copied_partial
 import com.drdisagree.teledrive.resources.files_share_needs_local
 import com.drdisagree.teledrive.resources.message_moved_count
+import com.drdisagree.teledrive.resources.smart_folder_saved
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlin.time.Duration.Companion.milliseconds
 
 /** Queries only the local index; nothing remote happens while typing. */
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
@@ -60,7 +76,11 @@ class SearchViewModel(
     private val trashRepository: TrashRepository,
     private val transferRepository: TransferRepository,
     private val makeAvailableOffline: MakeAvailableOfflineUseCase,
-    private val notices: UserNotices
+    private val notices: UserNotices,
+    settingsRepository: SettingsRepository,
+    tagRepository: TagRepository,
+    private val previewLists: PreviewLists,
+    private val smartFolders: SmartFolderRepository
 ) : ViewModel() {
 
     private val selection = MutableStateFlow<Set<String>>(emptySet())
@@ -68,11 +88,19 @@ class SearchViewModel(
     val clickSelection: StateFlow<Boolean> = _clickSelection.asStateFlow()
 
     private val route = savedStateHandle.toRoute<Route.Search>()
-    private val query = MutableStateFlow("")
+    private val query = MutableStateFlow(route.text.orEmpty())
+
+    /** Written in the same frame as the key press; going through [uiState] would lose fast typing. */
+    var queryText by mutableStateOf(route.text.orEmpty())
+        private set
+
+    /** Nothing was asked for yet, so the keyboard may as well be open. */
+    val startsEmpty: Boolean = route.text == null && route.category == null && route.tag == null
     private val filters = MutableStateFlow(
         SearchFilters(
             category = route.category
-                ?.let { name -> FileCategory.entries.firstOrNull { it.name == name } }
+                ?.let { name -> FileCategory.entries.firstOrNull { it.name == name } },
+            tag = route.tag
         )
     )
     private val scoped = MutableStateFlow(route.folderId != null)
@@ -82,19 +110,28 @@ class SearchViewModel(
     private val scope = combine(scoped, scopePath) { on, path ->
         path.lastOrNull()?.takeIf { on }?.let { SearchScope(it.id, path.any { folder -> folder.isHidden }) }
     }.distinctUntilChanged()
-    private val searchSpec: Flow<FileQuerySpec?> = combine(
+    private val parser = SmartQueryParser()
+    private val smart = settingsRepository.preferences.map { it.smartSearch }.distinctUntilChanged()
+    private val reading: Flow<Pair<String, SmartQuery?>> = combine(
         query.debounce(250.milliseconds).distinctUntilChanged(),
+        smart
+    ) { text, on -> text to if (on && text.isNotBlank()) parser.parse(text) else null }
+    private var shownSpec: FileQuerySpec? = null
+
+    private val searchSpec: Flow<FileQuerySpec?> = combine(
+        reading,
         filters,
         scope
-    ) { text, filterValues, searchScope ->
+    ) { (text, understood), filterValues, searchScope ->
         if (text.isBlank() && filterValues.category == null &&
             !filterValues.backedUpOnly && !filterValues.notBackedUpOnly &&
-            filterValues.minSizeMb == null
+            filterValues.minSizeMb == null && filterValues.tag == null
         ) {
             null
         } else {
             FileQuerySpec(
-                nameQuery = text.takeIf { it.isNotBlank() },
+                nameQuery = text.takeIf { it.isNotBlank() && understood == null },
+                content = (understood?.filter ?: ContentFilter()).withTag(filterValues.tag),
                 categories = filterValues.category?.let { listOf(it) } ?: emptyList(),
                 backedUpOnly = filterValues.backedUpOnly,
                 notBackedUpOnly = filterValues.notBackedUpOnly,
@@ -102,11 +139,17 @@ class SearchViewModel(
                 underFolderId = searchScope?.folderId,
                 showHidden = searchScope?.hidden == true,
                 showArchived = true,
-                sortField = filterValues.sortField,
-                sortDirection = filterValues.sortDirection
+                sortField = understood?.sortField ?: filterValues.sortField,
+                sortDirection = understood?.sortDirection ?: filterValues.sortDirection
             )
         }
-    }.distinctUntilChanged()
+    }.distinctUntilChanged().onEach { shownSpec = it }
+
+    private fun ContentFilter.withTag(tag: String?): ContentFilter? =
+        (if (tag == null) this else copy(tags = tags + tag, literalName = null)).takeUnless { it == ContentFilter() }
+
+    /** So paging sideways in a preview walks exactly these results. */
+    fun previewSequence(): PreviewSequence = shownSpec?.let(previewLists::keep) ?: PreviewSequence()
 
     val pagedResults: Flow<PagingData<DriveFile>> = searchSpec
         .flatMapLatest { spec -> spec?.let(fileRepository::pagedFiles) ?: flowOf(PagingData.empty()) }
@@ -125,7 +168,8 @@ class SearchViewModel(
             val fileOnlyFilterActive = filterValues.category != null ||
                     filterValues.backedUpOnly ||
                     filterValues.notBackedUpOnly ||
-                    filterValues.minSizeMb != null
+                    filterValues.minSizeMb != null ||
+                    filterValues.tag != null
             if (text.isBlank() || fileOnlyFilterActive) {
                 flowOf(emptyList())
             } else {
@@ -154,14 +198,18 @@ class SearchViewModel(
     val uiState: StateFlow<SearchUiState> = combine(
         base,
         combine(selection, selectedFiles) { selected, files -> selected to files },
-        scoped,
-        scopePath
-    ) { state, (selected, files), isScoped, path ->
+        combine(scoped, scopePath, ::Pair),
+        combine(reading, smart, ::Pair),
+        tagRepository.observeTags()
+    ) { state, (selected, files), (isScoped, path), (read, smartOn), tags ->
         state.copy(
             selection = selected,
             selectedFiles = files.filter { it.id in selected },
             scopeName = path.lastOrNull()?.name,
-            scoped = isScoped
+            scoped = isScoped,
+            understood = read.second?.understood.orEmpty().map { it.text }.takeIf { state.query.isNotBlank() }.orEmpty(),
+            tags = tags.filter { it.fileCount > 0 }.map { it.name },
+            smart = smartOn
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SearchUiState())
 
@@ -326,7 +374,17 @@ class SearchViewModel(
 
     fun setQuery(value: String) {
         if (query.value != value) clearSelection()
+        queryText = value
         query.update { value }
+    }
+
+    /** Saves the words, kind and tag that are being searched for right now. */
+    fun saveSmartFolder(name: String) {
+        val state = uiState.value
+        viewModelScope.launch {
+            smartFolders.save(SmartFolder("", name, state.query, state.filters.category, state.filters.tag))
+            notices.post(UiText.Resource(Res.string.smart_folder_saved))
+        }
     }
 
     fun toggleScope() {
@@ -335,6 +393,8 @@ class SearchViewModel(
     }
 
     fun setCategory(category: FileCategory?) = updateFilters { it.copy(category = category) }
+
+    fun setTag(tag: String?) = updateFilters { it.copy(tag = tag) }
 
     fun setBackedUpOnly(value: Boolean) = updateFilters {
         it.copy(backedUpOnly = value, notBackedUpOnly = if (value) false else it.notBackedUpOnly)

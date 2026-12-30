@@ -578,7 +578,6 @@
     <string name="preview_chevron">سهم</string>
     <string name="preview_confirm_trash_file_message">سيُنقل "%1$s" إلى سلة المهملات. يمكنك استعادته لاحقًا.</string>
     <string name="preview_download_view">نزّل للعرض</string>
-    <string name="preview_extraction_supported_yet_download">الاستخراج غير مدعوم بعد. نزّل الأرشيف لفتحه.</string>
     <string name="preview_fetch_failed">تعذر جلب الملف</string>
     <string name="preview_file_info">معلومات الملف</string>
     <string name="preview_forward_10_seconds">تقديم 10 ثوانٍ</string>

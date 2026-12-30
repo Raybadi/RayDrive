@@ -68,4 +68,26 @@
     <string name="notification_channel_streaming_desc">Muncul saat video diputar di aplikasi lain</string>
     <string name="notification_uploading_many">Mengunggah %1$d dari %2$d file</string>
     <string name="notification_uploading_one">Mengunggah satu file</string>
+    <string name="notification_cloud_active">Menyalin file cloud</string>
+    <string name="notification_cloud_google">Menyalin dengan Google Drive</string>
+    <string name="notification_cloud_onedrive">Menyalin dengan OneDrive</string>
+    <string name="quick_search">Cari di drive</string>
+    <string name="quick_assistant">Asisten</string>
+    <string name="quick_upload">Unggah file</string>
+    <string name="quick_upload_tile">Unggah ke RayDrive</string>
+    <string name="quick_scan">Pindai dokumen</string>
+    <string name="quick_ask">Tanya Raybot</string>
+    <string name="quick_talk">Bicara dengan Raybot</string>
+    <string name="assistant_widget">Raybot</string>
+    <string name="assistant_widget_description">Tanya Raybot dengan menulis atau bicara</string>
+    <string name="quick_widget">Pencarian RayDrive</string>
+    <string name="quick_widget_description">Cari, tanya asisten, unggah, atau pindai</string>
+    <string name="notification_channel_reminders">Pengingat</string>
+    <string name="notification_channel_reminders_desc">Pengingat file yang kamu buat dan jawaban Raybot</string>
+    <string name="notification_reminder_title">Pengingat</string>
+    <string name="notification_reminder_due">%1$s, jatuh tempo %2$s</string>
+    <string name="notification_answered">Raybot sudah menjawab</string>
+    <string name="voice_prompt">Mau dibantu apa?</string>
+    <string name="notification_recording_title">Merekam suara</string>
+    <string name="notification_recording_text">RayDrive sedang memakai mikrofon</string>
 </resources>

@@ -18,9 +18,12 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AddLink
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.DocumentScanner
 import androidx.compose.material.icons.filled.DriveFolderUpload
 import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingActionButtonMenu
@@ -46,7 +49,10 @@ import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.common_add
 import com.drdisagree.teledrive.resources.files_add_files
 import com.drdisagree.teledrive.resources.files_add_folder
+import com.drdisagree.teledrive.resources.link_title
 import com.drdisagree.teledrive.resources.note_new
+import com.drdisagree.teledrive.resources.record_title
+import com.drdisagree.teledrive.resources.scan_document
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -137,6 +143,34 @@ internal fun FilesFabHost(
                     icon = { Icon(Icons.Filled.EditNote, contentDescription = null) },
                     text = { Text(stringResource(Res.string.note_new)) }
                 )
+                FloatingActionButtonMenuItem(
+                    onClick = {
+                        state.expanded = false
+                        last?.onFromLink?.invoke()
+                    },
+                    icon = { Icon(Icons.Filled.AddLink, contentDescription = null) },
+                    text = { Text(stringResource(Res.string.link_title)) }
+                )
+                last?.onRecord?.let { record ->
+                    FloatingActionButtonMenuItem(
+                        onClick = {
+                            state.expanded = false
+                            record()
+                        },
+                        icon = { Icon(Icons.Filled.Mic, contentDescription = null) },
+                        text = { Text(stringResource(Res.string.record_title)) }
+                    )
+                }
+                last?.onScan?.let { scan ->
+                    FloatingActionButtonMenuItem(
+                        onClick = {
+                            state.expanded = false
+                            scan()
+                        },
+                        icon = { Icon(Icons.Filled.DocumentScanner, contentDescription = null) },
+                        text = { Text(stringResource(Res.string.scan_document)) }
+                    )
+                }
             }
         }
     }

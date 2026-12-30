@@ -10,11 +10,13 @@ import androidx.room.RoomRawQuery
 import androidx.room.Update
 import com.drdisagree.teledrive.data.local.entity.AlbumSummary
 import com.drdisagree.teledrive.data.local.entity.FileEntity
+import com.drdisagree.teledrive.data.local.entity.FileTextEntity
 import com.drdisagree.teledrive.data.local.entity.FolderEntity
 import com.drdisagree.teledrive.data.local.entity.GalleryDayRow
 import com.drdisagree.teledrive.data.local.entity.GalleryRowEntity
 import com.drdisagree.teledrive.data.local.entity.HomeAggregates
 import com.drdisagree.teledrive.data.local.entity.LocalCopyRef
+import com.drdisagree.teledrive.data.local.entity.LockedFolderEntity
 import com.drdisagree.teledrive.domain.model.BackupState
 import com.drdisagree.teledrive.domain.model.FileCategory
 import kotlinx.coroutines.flow.Flow
@@ -102,20 +104,37 @@ interface FileDao {
         chatId: Long?
     ): List<FileEntity>
 
-    @RawQuery(observedEntities = [FileEntity::class, FolderEntity::class])
+    @RawQuery(observedEntities = [FileEntity::class, FolderEntity::class, LockedFolderEntity::class, FileTextEntity::class])
     fun pagingSource(query: RoomRawQuery): PagingSource<Int, FileEntity>
 
-    @RawQuery(observedEntities = [FileEntity::class, FolderEntity::class])
+    @RawQuery(observedEntities = [FileEntity::class, FolderEntity::class, LockedFolderEntity::class])
     fun galleryPagingSource(query: RoomRawQuery): PagingSource<Int, GalleryRowEntity>
 
-    @RawQuery(observedEntities = [FileEntity::class, FolderEntity::class])
+    @RawQuery(observedEntities = [FileEntity::class, FolderEntity::class, LockedFolderEntity::class])
     fun observeGalleryDays(query: RoomRawQuery): Flow<List<GalleryDayRow>>
 
-    @RawQuery(observedEntities = [FileEntity::class, FolderEntity::class])
+    @RawQuery(observedEntities = [FileEntity::class, FolderEntity::class, LockedFolderEntity::class])
     fun observeMediaAlbums(query: RoomRawQuery): Flow<List<AlbumSummary>>
 
-    @RawQuery(observedEntities = [FileEntity::class, FolderEntity::class])
+    @RawQuery(observedEntities = [FileEntity::class, FolderEntity::class, LockedFolderEntity::class, FileTextEntity::class])
     fun observeList(query: RoomRawQuery): Flow<List<FileEntity>>
+
+    /** Photos and videos taken on this day of the year in earlier years, newest year first. */
+    @Query(
+        """WITH RECURSIVE $HIDDEN_TREE, $ARCHIVED_TREE
+           SELECT * FROM files
+           WHERE trashedAt IS NULL AND chatId IS :chatId AND isHidden = 0 AND isArchived = 0
+             AND category IN ('IMAGE', 'VIDEO')
+             AND strftime('%m-%d', createdAt / 1000, 'unixepoch', 'localtime') = :monthDay
+             AND createdAt < :before
+             AND (folderId IS NULL OR folderId NOT IN (SELECT id FROM hidden_folders))
+             AND (folderId IS NULL OR folderId NOT IN (SELECT id FROM archived_folders))
+           ORDER BY createdAt DESC, id ASC LIMIT :limit"""
+    )
+    fun observeOnThisDay(monthDay: String, before: Long, limit: Int, chatId: Long?): Flow<List<FileEntity>>
+
+    @RawQuery
+    suspend fun list(query: RoomRawQuery): List<FileEntity>
 
     @RawQuery
     suspend fun idList(query: RoomRawQuery): List<String>
@@ -437,7 +456,11 @@ interface FileDao {
     )
     suspend fun trashedFileCounts(folderIds: List<String>, chatId: Long?): List<TrashChildCount>
 
-    @Query("SELECT * FROM files WHERE trashedAt IS NOT NULL AND trashedAt < :threshold")
+    /** What other people threw away in their drive is theirs to clear. */
+    @Query(
+        """SELECT * FROM files WHERE trashedAt IS NOT NULL AND trashedAt < :threshold
+             AND (chatId IS NULL OR chatId NOT IN (SELECT chatId FROM storage_channels WHERE role != 'OWNER'))"""
+    )
     suspend fun trashOlderThan(threshold: Long): List<FileEntity>
 
     @Query("SELECT * FROM files WHERE trashedAt IS NOT NULL AND chatId IS :chatId")
@@ -574,4 +597,45 @@ interface FileDao {
            WHERE folderId IS :folderId AND trashedAt IS NULL AND id != :excludeId"""
     )
     suspend fun namesInFolderExcluding(folderId: String?, excludeId: String): List<String>
+
+    @Query(
+        """WITH RECURSIVE $HIDDEN_TREE, $ARCHIVED_TREE
+           SELECT * FROM files
+           WHERE trashedAt IS NULL AND chatId IS :chatId AND isHidden = 0 AND isArchived = 0
+             AND (folderId IS NULL OR folderId NOT IN (SELECT id FROM hidden_folders))
+             AND (folderId IS NULL OR folderId NOT IN (SELECT id FROM archived_folders))
+           ORDER BY sizeBytes DESC, id ASC LIMIT :limit"""
+    )
+    fun observeLargest(limit: Int, chatId: Long?): Flow<List<FileEntity>>
+
+    @Query(
+        """WITH RECURSIVE $HIDDEN_TREE, $ARCHIVED_TREE
+           SELECT folderId, COUNT(*) AS fileCount, SUM(sizeBytes) AS totalBytes FROM files
+           WHERE folderId IS NOT NULL AND trashedAt IS NULL AND chatId IS :chatId AND isHidden = 0 AND isArchived = 0
+             AND (folderId IS NULL OR folderId NOT IN (SELECT id FROM hidden_folders))
+             AND (folderId IS NULL OR folderId NOT IN (SELECT id FROM archived_folders))
+           GROUP BY folderId"""
+    )
+    fun observeFolderBytes(chatId: Long?): Flow<List<FolderBytes>>
+
+    /** Only files sharing their size with another one, the first condition any duplicate meets. */
+    @Query(
+        """WITH RECURSIVE $HIDDEN_TREE, $ARCHIVED_TREE,
+           visible(id, sizeBytes) AS (
+               SELECT id, sizeBytes FROM files WHERE sizeBytes > 0 AND trashedAt IS NULL AND chatId IS :chatId AND isHidden = 0 AND isArchived = 0
+             AND (folderId IS NULL OR folderId NOT IN (SELECT id FROM hidden_folders))
+             AND (folderId IS NULL OR folderId NOT IN (SELECT id FROM archived_folders))
+           )
+           SELECT * FROM files
+           WHERE id IN (SELECT id FROM visible)
+             AND sizeBytes IN (SELECT sizeBytes FROM visible GROUP BY sizeBytes HAVING COUNT(*) > 1)
+           ORDER BY sizeBytes DESC, addedAt ASC, id ASC"""
+    )
+    fun observeSameSizeFiles(chatId: Long?): Flow<List<FileEntity>>
+
+    @Query("SELECT addedAt, sizeBytes, category, backupState FROM files WHERE chatId IS :chatId AND trashedAt IS NULL AND isHidden = 0 AND $FILES_NOT_LOCKED")
+    fun observeAdded(chatId: Long?): Flow<List<AddedFile>>
+
+    @Query("SELECT * FROM files WHERE chatId IS :chatId AND category = 'IMAGE' AND trashedAt IS NULL AND isHidden = 0 AND $FILES_NOT_LOCKED")
+    fun observeImages(chatId: Long?): Flow<List<FileEntity>>
 }

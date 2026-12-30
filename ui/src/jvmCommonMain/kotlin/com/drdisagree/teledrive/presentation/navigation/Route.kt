@@ -44,14 +44,64 @@ sealed interface Route {
         val showHidden: Boolean = false,
         val showArchived: Boolean = false,
         val sortField: String? = null,
-        val sortDescending: Boolean = false
+        val sortDescending: Boolean = false,
+        val listKey: String? = null
     ) : Route
 
     @Serializable
     data object Transfers : Route
 
     @Serializable
-    data class Search(val category: String? = null, val folderId: String? = null) : Route
+    data class Search(
+        val category: String? = null,
+        val folderId: String? = null,
+        val text: String? = null,
+        val tag: String? = null
+    ) : Route
+
+    @Serializable
+    data class Assistant(
+        val prompt: String? = null,
+        /** The file to ask about. */
+        val fileId: String? = null,
+        val chatId: String? = null,
+        /** Starts listening at once. */
+        val talk: Boolean = false
+    ) : Route
+
+    @Serializable
+    data object Rules : Route
+
+    @Serializable
+    data object Reminders : Route
+
+    @Serializable
+    data object BackupCheck : Route
+
+    @Serializable
+    data object PhotoMap : Route
+
+    @Serializable
+    data object PhotoCleanup : Route
+
+    @Serializable
+    data object MonthlyReport : Route
+
+    @Serializable
+    data object Activity : Route
+
+    @Serializable
+    data class SignPdf(val fileId: String) : Route
+
+    @Serializable
+    data class PhotoEditor(val fileId: String) : Route
+
+    @Serializable
+    data object Playlists : Route
+
+    /** No [id] stands for every audio file in the drive. */
+    @Serializable
+    data class Playlist(val id: String? = null) : Route
 
     @Serializable
     data object Trash : Route
@@ -75,6 +125,12 @@ sealed interface Route {
 
     @Serializable
     data class SettingsSection(val section: String) : Route
+
+    @Serializable
+    data object StorageAnalysis : Route
+
+    @Serializable
+    data class CloudBrowser(val provider: String) : Route
 
     @Serializable
     data object Exclusions : Route

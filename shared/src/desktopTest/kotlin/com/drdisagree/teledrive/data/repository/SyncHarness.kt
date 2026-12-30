@@ -1,11 +1,15 @@
 package com.drdisagree.teledrive.data.repository
 
-import com.drdisagree.teledrive.core.files.MergedFolders
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.drdisagree.teledrive.core.crypto.StreamCrypto
 import com.drdisagree.teledrive.core.crypto.WrappedKeyRepository
+import com.drdisagree.teledrive.core.files.FileFetcher
+import com.drdisagree.teledrive.core.files.MergedFolders
 import com.drdisagree.teledrive.core.files.NoteStore
+import com.drdisagree.teledrive.core.media.MediaSourceFactory
+import com.drdisagree.teledrive.core.media.ThumbnailMemoryCache
+import com.drdisagree.teledrive.core.transfer.PreviewUploader
 import com.drdisagree.teledrive.data.local.database.TeleDriveDatabase
 import com.drdisagree.teledrive.data.remote.telegram.ManifestCodec
 import com.drdisagree.teledrive.data.remote.telegram.RemoteFileManifest
@@ -63,6 +67,40 @@ internal class SyncHarness(
     )
     val indexSnapshot = IndexSnapshot(storagePaths, telegram, folderState)
     val noteStore = NoteStore(storagePaths)
+    val manifestPublisher = FileManifestPublisher(
+        telegram,
+        codec,
+        folderPaths,
+        database.filePartDao(),
+        database.captionOverrideDao()
+    )
+
+    val previewUploader = PreviewUploader(
+        telegram,
+        driveKeys,
+        StreamCrypto(),
+        unused(),
+        storagePaths,
+        database.fileDao(),
+        database.thumbnailDao(),
+        object : ThumbnailMemoryCache {
+            override fun remove(fileId: String) = Unit
+            override fun clear() = Unit
+        },
+        manifestPublisher
+    )
+    val fileVersions = FileVersions(
+        telegram,
+        codec,
+        manifestPublisher,
+        database.fileVersionDao(),
+        database.fileDao(),
+        database.filePartDao(),
+        previewUploader,
+        noteStore
+    )
+
+    val fetcher = FileFetcher(MediaSourceFactory(telegram, StreamCrypto(), driveKeys, database.filePartDao()), storagePaths)
 
     fun newSync() = SyncRepositoryImpl(
         telegramClient = telegram,
@@ -87,6 +125,8 @@ internal class SyncHarness(
         noteStore = noteStore,
         transferDao = database.transferDao(),
         captionOverrideDao = database.captionOverrideDao(),
+        fileVersions = fileVersions,
+        fileVersionDao = database.fileVersionDao(),
         database = database
     )
 

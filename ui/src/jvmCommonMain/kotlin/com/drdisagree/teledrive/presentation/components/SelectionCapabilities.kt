@@ -2,6 +2,7 @@ package com.drdisagree.teledrive.presentation.components
 
 import com.drdisagree.teledrive.core.files.MimeTypes
 import com.drdisagree.teledrive.domain.model.DriveFile
+import com.drdisagree.teledrive.domain.model.FileCategory
 
 data class SelectionCapabilities(
     val canUpload: Boolean = false,
@@ -10,6 +11,7 @@ data class SelectionCapabilities(
     val anyNotAvailableOffline: Boolean = false,
     val anyUnfavorited: Boolean = false,
     val canEditNote: Boolean = false,
+    val anyPlayable: Boolean = false,
     val soleLocalPath: String? = null,
     val soleFolderId: String? = null
 ) {
@@ -21,6 +23,7 @@ data class SelectionCapabilities(
             anyNotAvailableOffline = files.any { !it.isAvailableOffline },
             anyUnfavorited = files.any { !it.isFavorite },
             canEditNote = files.singleOrNull()?.let { MimeTypes.isText(it.mimeType) } == true,
+            anyPlayable = files.any { it.category == FileCategory.AUDIO || it.category == FileCategory.VIDEO },
             soleLocalPath = files.singleOrNull()?.localPath,
             soleFolderId = files.singleOrNull()?.takeUnless { it.isArchived }?.folderId
         )

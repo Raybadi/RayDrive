@@ -23,10 +23,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.drdisagree.teledrive.domain.model.CloudProvider
+import com.drdisagree.teledrive.presentation.cloud.CloudSection
 import com.drdisagree.teledrive.presentation.common.CollectSnackbarMessages
 import com.drdisagree.teledrive.presentation.components.BlockingProgressDialog
 import com.drdisagree.teledrive.presentation.components.ConfirmDialog
@@ -45,6 +48,8 @@ import com.drdisagree.teledrive.presentation.platform.LocalFileSharer
 import com.drdisagree.teledrive.presentation.settings.sections.AccountSection
 import com.drdisagree.teledrive.presentation.settings.sections.AdvancedSection
 import com.drdisagree.teledrive.presentation.settings.sections.AppearanceSection
+import com.drdisagree.teledrive.presentation.settings.sections.AssistantSection
+import com.drdisagree.teledrive.presentation.settings.sections.AutomationSection
 import com.drdisagree.teledrive.presentation.settings.sections.BackupSection
 import com.drdisagree.teledrive.presentation.settings.sections.NotificationsSection
 import com.drdisagree.teledrive.presentation.settings.sections.PlaybackSection
@@ -73,11 +78,13 @@ fun SettingsSectionScreen(
     onBack: () -> Unit,
     onOpenExclusions: () -> Unit,
     onOpenProxy: () -> Unit,
+    onOpenCloudDrive: (CloudProvider) -> Unit,
     onLoggedOut: () -> Unit,
     viewModel: SettingsViewModel = koinViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
     var confirmLogout by remember { mutableStateOf(false) }
     var confirmClearCache by remember { mutableStateOf(false) }
 
@@ -155,6 +162,20 @@ fun SettingsSectionScreen(
                         viewModel = viewModel,
                         onOpenExclusions = onOpenExclusions
                     )
+
+                    SettingsSectionType.CLOUD -> CloudSection(
+                        onBrowse = onOpenCloudDrive,
+                        showMessage = { text ->
+                            scope.launch {
+                                snackbarHostState.currentSnackbarData?.dismiss()
+                                snackbarHostState.showSnackbar(text)
+                            }
+                        }
+                    )
+
+                    SettingsSectionType.ASSISTANT -> AssistantSection(state, viewModel)
+
+                    SettingsSectionType.AUTOMATION -> AutomationSection()
 
                     SettingsSectionType.STORAGE -> StorageSection(
                         state = state,

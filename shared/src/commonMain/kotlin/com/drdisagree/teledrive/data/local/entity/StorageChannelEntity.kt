@@ -1,7 +1,9 @@
 package com.drdisagree.teledrive.data.local.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.drdisagree.teledrive.domain.model.DriveRole
 
 /** Files and folders carry the owning chatId, so several drives share one database. */
 @Entity(tableName = "storage_channels")
@@ -19,6 +21,9 @@ data class StorageChannelEntity(
     /** Set once the starting exclusions were added, so removals stay removed. */
     val defaultsSeeded: Boolean = false,
     val remoteFileCount: Int = 0,
+    @ColumnInfo(defaultValue = "OWNER") val role: DriveRole = DriveRole.OWNER,
+    /** Zero until Telegram was asked. */
+    @ColumnInfo(defaultValue = "0") val memberCount: Int = 0,
     val addedAt: Long,
     val lastOpenedAt: Long
 )

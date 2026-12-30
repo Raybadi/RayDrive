@@ -490,7 +490,6 @@
     <string name="preview_chevron">Ok simgesi</string>
     <string name="preview_confirm_trash_file_message">"%1$s" çöp kutusuna taşınacak. Daha sonra geri yükleyebilirsiniz.</string>
     <string name="preview_download_view">Görüntülemek için indir</string>
-    <string name="preview_extraction_supported_yet_download">Ayıklama henüz desteklenmiyor. Açmak için arşivi indirin.</string>
     <string name="preview_fetch_failed">Dosya alınamadı</string>
     <string name="preview_file_info">Dosya ayrıntıları</string>
     <string name="preview_forward_10_seconds">10 saniye ileri</string>

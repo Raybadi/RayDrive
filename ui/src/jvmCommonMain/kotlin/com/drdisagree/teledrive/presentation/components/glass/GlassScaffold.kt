@@ -13,6 +13,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import com.drdisagree.teledrive.presentation.theme.LocalBrandColors
+import com.drdisagree.teledrive.presentation.theme.brandBackdrop
 
 @Composable
 fun GlassScaffold(
@@ -59,8 +62,10 @@ private fun GlassScaffoldContent(
     contentWindowInsets: WindowInsets,
     content: @Composable (PaddingValues) -> Unit
 ) {
+    val brand = LocalBrandColors.current
+        ?.takeIf { containerColor == MaterialTheme.colorScheme.background }
     Scaffold(
-        modifier = modifier,
+        modifier = modifier.brandBackdrop(brand, containerColor, containerColor.luminance() < 0.5f),
         topBar = {
             if (backdrop == null) {
                 topBar()
@@ -74,10 +79,15 @@ private fun GlassScaffoldContent(
         snackbarHost = snackbarHost,
         floatingActionButton = floatingActionButton,
         floatingActionButtonPosition = floatingActionButtonPosition,
-        containerColor = containerColor,
+        containerColor = Color.Transparent,
         contentColor = contentColor,
         contentWindowInsets = contentWindowInsets
     ) { padding ->
-        Box(Modifier.fillMaxSize().glassSource(backdrop)) { content(padding) }
+        Box(
+            Modifier
+                .fillMaxSize()
+                .glassSource(backdrop)
+                .then(if (backdrop == null) Modifier else Modifier.brandBackdrop(brand, containerColor, containerColor.luminance() < 0.5f))
+        ) { content(padding) }
     }
 }

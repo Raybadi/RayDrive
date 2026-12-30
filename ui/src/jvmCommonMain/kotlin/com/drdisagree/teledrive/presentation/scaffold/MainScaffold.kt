@@ -1,8 +1,8 @@
 package com.drdisagree.teledrive.presentation.scaffold
 
-import com.drdisagree.teledrive.presentation.navigation.TabSwitch
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
@@ -21,9 +21,13 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRail
@@ -37,6 +41,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,37 +50,70 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.window.core.layout.WindowSizeClass
+import com.drdisagree.teledrive.core.ai.AssistantSession
 import com.drdisagree.teledrive.core.common.NotificationDestinations
+import com.drdisagree.teledrive.core.files.LinkDownloads
 import com.drdisagree.teledrive.core.files.PendingShare
+import com.drdisagree.teledrive.core.media.queue.AudioQueue
+import com.drdisagree.teledrive.core.security.FolderLock
+import com.drdisagree.teledrive.data.repository.AppDataBackup
+import com.drdisagree.teledrive.domain.model.StartPage
+import com.drdisagree.teledrive.domain.repository.FileRepository
+import com.drdisagree.teledrive.presentation.DpRect
+import com.drdisagree.teledrive.presentation.common.UiText
+import com.drdisagree.teledrive.presentation.common.UserNotices
+import com.drdisagree.teledrive.presentation.components.enterFromSideOnly
 import com.drdisagree.teledrive.presentation.components.glass.LocalLiquidGlass
 import com.drdisagree.teledrive.presentation.components.glass.glassSource
 import com.drdisagree.teledrive.presentation.components.glass.rememberGlassBackdrop
-import com.drdisagree.teledrive.presentation.components.enterFromSideOnly
 import com.drdisagree.teledrive.presentation.files.fab.FilesFabHost
 import com.drdisagree.teledrive.presentation.files.fab.FilesFabState
 import com.drdisagree.teledrive.presentation.files.fab.LocalFilesFab
+import com.drdisagree.teledrive.presentation.navigateTopLevel
 import com.drdisagree.teledrive.presentation.navigation.AppNavHost
 import com.drdisagree.teledrive.presentation.navigation.BottomBarHeight
 import com.drdisagree.teledrive.presentation.navigation.LocalBottomBarHeight
 import com.drdisagree.teledrive.presentation.navigation.Route
+import com.drdisagree.teledrive.presentation.navigation.TabSwitch
 import com.drdisagree.teledrive.presentation.navigation.TopLevelDestination
+import com.drdisagree.teledrive.presentation.platform.LocalDocumentScanner
+import com.drdisagree.teledrive.presentation.platform.LocalMultiFilePicker
+import com.drdisagree.teledrive.presentation.playlist.LocalMiniPlayerHeight
+import com.drdisagree.teledrive.presentation.playlist.MiniPlayer
+import com.drdisagree.teledrive.presentation.playlist.MiniPlayerHeight
+import com.drdisagree.teledrive.presentation.playlist.NowPlayingSheet
+import com.drdisagree.teledrive.presentation.preview.PreviewSequence
+import com.drdisagree.teledrive.presentation.tools.FileToolRequest
+import com.drdisagree.teledrive.presentation.tools.LocalFileTools
+import com.drdisagree.teledrive.resources.Res
+import com.drdisagree.teledrive.resources.ai_answered
+import com.drdisagree.teledrive.resources.ai_view
+import com.drdisagree.teledrive.resources.link_bad
+import com.drdisagree.teledrive.resources.link_done
+import com.drdisagree.teledrive.resources.link_interrupted
+import com.drdisagree.teledrive.resources.link_no_space
+import com.drdisagree.teledrive.resources.link_page
+import com.drdisagree.teledrive.resources.link_refused
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import com.drdisagree.teledrive.presentation.DpRect
-import com.drdisagree.teledrive.presentation.navigateTopLevel
+import org.koin.compose.koinInject
 
 @Composable
 internal fun MainScaffold(
     pendingShare: PendingShare,
     onboardingComplete: Boolean,
+    startPage: StartPage,
     notificationDestination: String?,
     onDestinationHandled: () -> Unit,
     onUpdateRequested: () -> Unit,
@@ -96,6 +134,20 @@ internal fun MainScaffold(
 
     val startDestination: Route = if (onboardingComplete) Route.Home else Route.Onboarding
 
+    var startPageOpened by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(onboardingComplete) {
+        if (startPageOpened) return@LaunchedEffect
+        startPageOpened = true
+        val page = when (startPage) {
+            StartPage.HOME -> return@LaunchedEffect
+            StartPage.FILES -> TopLevelDestination.FILES
+            StartPage.GALLERY -> TopLevelDestination.GALLERY
+        }
+        if (!onboardingComplete || notificationDestination != null) return@LaunchedEffect
+        navController.currentBackStackEntryFlow.first()
+        navController.navigate(page.route) { launchSingleTop = true }
+    }
+
     LaunchedEffect(Unit) {
         driveMissing.collect {
             val graphReady = withTimeoutOrNull(NAV_READY_TIMEOUT_MS.milliseconds) {
@@ -105,6 +157,55 @@ internal fun MainScaffold(
             if (graphReady) navController.navigate(Route.Channels)
         }
     }
+
+    val assistant = koinInject<AssistantSession>()
+    val files = koinInject<FileRepository>()
+    LaunchedEffect(assistant) {
+        assistant.destinations.collect { destination ->
+            val route = destination.route(files)
+            if (navController.currentBackStackEntry != null) navController.navigate(route) { launchSingleTop = true }
+        }
+    }
+    val tools = LocalFileTools.current
+    LaunchedEffect(tools) { tools.routes.collect { navController.navigate(it) { launchSingleTop = true } } }
+    val notices = koinInject<UserNotices>()
+    LaunchedEffect(assistant) {
+        assistant.finished.collect { chatId ->
+            if (navController.currentDestination?.hasRoute(Route.Assistant::class) == true) return@collect
+            notices.offer(UiText.Resource(Res.string.ai_answered), UiText.Resource(Res.string.ai_view)) {
+                navController.navigate(Route.Assistant(chatId = chatId)) { launchSingleTop = true }
+            }
+        }
+    }
+    val links = koinInject<LinkDownloads>()
+    LaunchedEffect(links) {
+        links.results.collect { result ->
+            when (result) {
+                is LinkDownloads.Result.Done -> notices.offer(
+                    UiText.Resource(Res.string.link_done, result.name), UiText.Resource(Res.string.ai_view)
+                ) {
+                    navController.navigate(PreviewSequence().routeFor(result.fileId)) { launchSingleTop = true }
+                }
+
+                is LinkDownloads.Result.Failed -> notices.post(UiText.Resource(result.problem.textRes))
+            }
+        }
+    }
+    val folderLock = koinInject<FolderLock>()
+    LaunchedEffect(folderLock) {
+        folderLock.interrupted.collect { navController.popBackStack<Route.Files>(inclusive = false) }
+    }
+    LaunchedEffect(currentDestination?.route) {
+        // These list or show something else, so the user has left the locked folders.
+        if (currentDestination != null && LEAVES_LOCKED.any { currentDestination.hasRoute(it) }) folderLock.close()
+    }
+    val appData = koinInject<AppDataBackup>()
+    LaunchedEffect(onboardingComplete) {
+        if (onboardingComplete && appData.shouldOffer()) tools.open(FileToolRequest.RestoreAppData)
+    }
+    val queue = koinInject<AudioQueue>()
+    val audio by queue.state.collectAsStateWithLifecycle()
+    var nowPlayingOpen by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(onboardingComplete) {
         if (onboardingComplete) return@LaunchedEffect
@@ -119,6 +220,8 @@ internal fun MainScaffold(
         navController.navigate(Route.Onboarding) { popUpTo(0) { inclusive = true } }
     }
 
+    val uploadPicker = LocalMultiFilePicker.current
+    val scanner = LocalDocumentScanner.current
     LaunchedEffect(notificationDestination, onboardingComplete) {
         val target = notificationDestination ?: return@LaunchedEffect
         if (!onboardingComplete) return@LaunchedEffect
@@ -137,6 +240,21 @@ internal fun MainScaffold(
             )
 
             NotificationDestinations.UPDATE -> onUpdateRequested()
+            NotificationDestinations.PLAYLISTS -> navController.navigate(Route.Playlists)
+            NotificationDestinations.ASSISTANT -> navController.navigate(Route.Assistant())
+            NotificationDestinations.TALK -> navController.navigate(Route.Assistant(talk = true))
+            NotificationDestinations.REMINDERS -> navController.navigate(Route.Reminders)
+            NotificationDestinations.SEARCH -> navController.navigate(Route.Search())
+            // The files screen asks where whatever was picked should go.
+            NotificationDestinations.UPLOAD -> {
+                navController.navigate(Route.Files())
+                uploadPicker.pick(pendingShare::offer)
+            }
+
+            NotificationDestinations.SCAN -> {
+                navController.navigate(Route.Files())
+                scanner?.scan { tools.open(FileToolRequest.TidyScan(it, null)) }
+            }
 
             else -> Unit
         }
@@ -192,8 +310,14 @@ internal fun MainScaffold(
         ) {
             val navBackdrop = if (LocalLiquidGlass.current) rememberGlassBackdrop() else null
             val filesFab = remember { FilesFabState() }
+            val onPlaylists = currentDestination?.hasRoute(Route.Playlists::class) == true ||
+                currentDestination?.hasRoute(Route.Playlist::class) == true
+            val miniPlayerShown = audio.current != null && (isTopLevel || onPlaylists)
+            val miniPlayerHeight = if (audio.current != null) MiniPlayerHeight else 0.dp
+            val barHeight = if (!useRail && isTopLevel) BottomBarHeight else 0.dp
             CompositionLocalProvider(
-                LocalBottomBarHeight provides if (showRail) 0.dp else BottomBarHeight,
+                LocalBottomBarHeight provides (if (showRail) 0.dp else BottomBarHeight) + miniPlayerHeight,
+                LocalMiniPlayerHeight provides miniPlayerHeight,
                 LocalFilesFab provides filesFab
             ) {
                 AppNavHost(
@@ -246,8 +370,23 @@ internal fun MainScaffold(
                     )
                 }
             }
+            val miniPlayerLift by animateDpAsState(if (barHeight > 0.dp) barHeight - 4.dp else 8.dp, label = "miniPlayer")
+            androidx.compose.animation.AnimatedVisibility(
+                visible = miniPlayerShown,
+                enter = slideInVertically { it } + fadeIn(),
+                exit = slideOutVertically { it } + fadeOut(),
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .windowInsetsPadding(WindowInsets.navigationBars)
+                    .padding(bottom = miniPlayerLift)
+            ) {
+                MiniPlayer(state = audio, queue = queue, onOpen = { nowPlayingOpen = true })
+            }
+            if (nowPlayingOpen) {
+                NowPlayingSheet(state = audio, queue = queue, onDismiss = { nowPlayingOpen = false })
+            }
             NoticeHost(
-                bottomInset = if (!useRail && isTopLevel) BottomBarHeight else 0.dp,
+                bottomInset = barHeight + if (miniPlayerShown) miniPlayerHeight else 0.dp,
                 backdrop = navBackdrop,
                 modifier = Modifier.align(Alignment.BottomCenter)
             )
@@ -291,3 +430,17 @@ private const val BAR_SLIDE_MS = 450
 
 private const val NAV_READY_TIMEOUT_MS = 5_000L
 private const val NAV_READY_POLL_MS = 50L
+
+private val LinkDownloads.Problem.textRes: StringResource
+    get() = when (this) {
+        LinkDownloads.Problem.BAD_LINK -> Res.string.link_bad
+        LinkDownloads.Problem.WEB_PAGE -> Res.string.link_page
+        LinkDownloads.Problem.REFUSED -> Res.string.link_refused
+        LinkDownloads.Problem.NO_SPACE -> Res.string.link_no_space
+        LinkDownloads.Problem.INTERRUPTED -> Res.string.link_interrupted
+    }
+
+private val LEAVES_LOCKED = listOf(
+    Route.Home::class, Route.Gallery::class, Route.Transfers::class, Route.Settings::class, Route.Search::class,
+    Route.Trash::class, Route.Channels::class, Route.Reminders::class, Route.Activity::class, Route.Playlists::class
+)

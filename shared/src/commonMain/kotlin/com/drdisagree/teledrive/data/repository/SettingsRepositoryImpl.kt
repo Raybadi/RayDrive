@@ -118,6 +118,26 @@ class SettingsRepositoryImpl(
                 ?: ThemeColor.BLUE.takeIf { this[PreferenceKeys.DYNAMIC_COLOR] == false },
             themeStyle = enumOrDefault(this[PreferenceKeys.THEME_STYLE], defaults.themeStyle),
             pureBlack = this[PreferenceKeys.PURE_BLACK] ?: defaults.pureBlack,
+            colorfulDesign = this[PreferenceKeys.COLORFUL_DESIGN] ?: defaults.colorfulDesign,
+            entranceAnimations = this[PreferenceKeys.ENTRANCE_ANIMATIONS]
+                ?: defaults.entranceAnimations,
+            startPage = enumOrDefault(this[PreferenceKeys.START_PAGE], defaults.startPage),
+            cloudMirrorProviders = this[PreferenceKeys.CLOUD_MIRROR_PROVIDERS]
+                ?: defaults.cloudMirrorProviders,
+            showMemories = this[PreferenceKeys.SHOW_MEMORIES] ?: defaults.showMemories,
+            smartSearch = this[PreferenceKeys.SMART_SEARCH] ?: defaults.smartSearch,
+            readPhotoText = this[PreferenceKeys.READ_PHOTO_TEXT] ?: defaults.readPhotoText,
+            aiAutoApply = this[PreferenceKeys.AI_AUTO_APPLY] ?: defaults.aiAutoApply,
+            aiReadContents = this[PreferenceKeys.AI_READ_CONTENTS] ?: defaults.aiReadContents,
+            aiShortAnswers = this[PreferenceKeys.AI_SHORT_ANSWERS] ?: defaults.aiShortAnswers,
+            aiFavorites = this[PreferenceKeys.AI_FAVORITES]?.split('\n')?.filter { it.isNotEmpty() } ?: defaults.aiFavorites,
+            mapNoticeSeen = this[PreferenceKeys.MAP_NOTICE_SEEN] ?: defaults.mapNoticeSeen,
+            recognizePhotos = this[PreferenceKeys.RECOGNIZE_PHOTOS] ?: defaults.recognizePhotos,
+            appDataBackup = this[PreferenceKeys.APP_DATA_BACKUP] ?: defaults.appDataBackup,
+            appDataChats = this[PreferenceKeys.APP_DATA_CHATS] ?: defaults.appDataChats,
+            deviceId = this[PreferenceKeys.DEVICE_ID] ?: defaults.deviceId,
+            appDataOffered = this[PreferenceKeys.APP_DATA_OFFERED] ?: defaults.appDataOffered,
+            reportSeen = this[PreferenceKeys.REPORT_SEEN] ?: defaults.reportSeen,
             liquidGlass = this[PreferenceKeys.LIQUID_GLASS] ?: defaults.liquidGlass,
             liquidGlassBatterySaver = this[PreferenceKeys.LIQUID_GLASS_BATTERY_SAVER]
                 ?: defaults.liquidGlassBatterySaver,
@@ -243,6 +263,24 @@ class SettingsRepositoryImpl(
         remove(PreferenceKeys.DYNAMIC_COLOR)
         this[PreferenceKeys.THEME_STYLE] = prefs.themeStyle.name
         this[PreferenceKeys.PURE_BLACK] = prefs.pureBlack
+        this[PreferenceKeys.COLORFUL_DESIGN] = prefs.colorfulDesign
+        this[PreferenceKeys.ENTRANCE_ANIMATIONS] = prefs.entranceAnimations
+        this[PreferenceKeys.START_PAGE] = prefs.startPage.name
+        this[PreferenceKeys.CLOUD_MIRROR_PROVIDERS] = prefs.cloudMirrorProviders
+        this[PreferenceKeys.SHOW_MEMORIES] = prefs.showMemories
+        this[PreferenceKeys.SMART_SEARCH] = prefs.smartSearch
+        this[PreferenceKeys.READ_PHOTO_TEXT] = prefs.readPhotoText
+        this[PreferenceKeys.AI_AUTO_APPLY] = prefs.aiAutoApply
+        this[PreferenceKeys.AI_READ_CONTENTS] = prefs.aiReadContents
+        this[PreferenceKeys.AI_SHORT_ANSWERS] = prefs.aiShortAnswers
+        this[PreferenceKeys.AI_FAVORITES] = prefs.aiFavorites.joinToString("\n") { it.replace('\n', ' ') }
+        this[PreferenceKeys.MAP_NOTICE_SEEN] = prefs.mapNoticeSeen
+        this[PreferenceKeys.RECOGNIZE_PHOTOS] = prefs.recognizePhotos
+        this[PreferenceKeys.APP_DATA_BACKUP] = prefs.appDataBackup
+        this[PreferenceKeys.APP_DATA_CHATS] = prefs.appDataChats
+        this[PreferenceKeys.DEVICE_ID] = prefs.deviceId
+        this[PreferenceKeys.APP_DATA_OFFERED] = prefs.appDataOffered
+        this[PreferenceKeys.REPORT_SEEN] = prefs.reportSeen
         this[PreferenceKeys.LIQUID_GLASS] = prefs.liquidGlass
         this[PreferenceKeys.LIQUID_GLASS_BATTERY_SAVER] = prefs.liquidGlassBatterySaver
         this[PreferenceKeys.VIEW_MODE] = prefs.viewMode.name

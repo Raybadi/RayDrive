@@ -512,7 +512,6 @@
     <string name="preview_chevron">chevron</string>
     <string name="preview_confirm_trash_file_message">« %1$s » sera placé dans la corbeille. Vous pourrez le restaurer plus tard.</string>
     <string name="preview_download_view">Télécharger pour afficher</string>
-    <string name="preview_extraction_supported_yet_download">L'extraction n'est pas encore prise en charge. Téléchargez l'archive pour l'ouvrir.</string>
     <string name="preview_fetch_failed">Impossible de récupérer le fichier</string>
     <string name="preview_file_info">Infos sur le fichier</string>
     <string name="preview_forward_10_seconds">Avancer de 10 secondes</string>

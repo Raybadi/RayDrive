@@ -3,6 +3,7 @@ package com.drdisagree.teledrive.core.publish
 import com.drdisagree.teledrive.core.common.AppError
 import com.drdisagree.teledrive.core.common.AppResult
 import com.drdisagree.teledrive.core.common.SafeLog
+import com.drdisagree.teledrive.core.telegram.ReadOnlyDrives
 import com.drdisagree.teledrive.core.telegram.TelegramClient
 import com.drdisagree.teledrive.core.telegram.TelegramException
 import com.drdisagree.teledrive.data.local.dao.FileDao
@@ -82,9 +83,10 @@ class PublishOutboxDrainer(
                 return true
             }
             val before = folderSnapshot()
-            val pushed = runCatching { folderStateSynchronizer.push() }
-                .onFailure { SafeLog.w(TAG, "Folder state push failed", it) }
-                .isSuccess
+            val failure = runCatching { folderStateSynchronizer.push() }.exceptionOrNull()
+            // What a viewer changes in someone else's drive stays with them and is never sent.
+            val pushed = failure == null || (failure as? TelegramException)?.code == ReadOnlyDrives.REFUSED
+            if (!pushed) SafeLog.w(TAG, "Folder state push failed", failure)
             if (!pushed) return false
             database.inImmediateTransaction {
                 if (folderSnapshot() == before) {

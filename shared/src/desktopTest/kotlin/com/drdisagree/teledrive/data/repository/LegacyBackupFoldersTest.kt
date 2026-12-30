@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.data.repository
 
+import com.drdisagree.teledrive.core.common.AppResult
 import com.drdisagree.teledrive.core.files.AppStoragePaths
 import com.drdisagree.teledrive.core.media.ChannelPhotoPreparer
 import com.drdisagree.teledrive.core.telegram.TelegramClient
@@ -47,6 +48,8 @@ class LegacyBackupFoldersTest {
         exclusionRepository = unused<ExclusionRepository>(),
         photoPreparer = unused<ChannelPhotoPreparer>(),
         storagePaths = unused<AppStoragePaths>(),
-        driveKeys = harness.driveKeys
+        driveKeys = harness.driveKeys,
+        sharing = unused(),
+        clearAppData = { AppResult.Success(Unit) }
     )
 }

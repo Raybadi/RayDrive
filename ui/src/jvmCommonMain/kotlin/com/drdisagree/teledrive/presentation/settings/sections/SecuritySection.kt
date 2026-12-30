@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EnhancedEncryption
+import androidx.compose.material.icons.filled.FolderOff
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockClock
@@ -32,8 +33,13 @@ import com.drdisagree.teledrive.presentation.settings.SettingsSwitchRow
 import com.drdisagree.teledrive.presentation.settings.SettingsUiState
 import com.drdisagree.teledrive.presentation.settings.SettingsViewModel
 import com.drdisagree.teledrive.presentation.settings.components.KeyBackupWarning
+import com.drdisagree.teledrive.presentation.settings.labelFor
+import com.drdisagree.teledrive.presentation.tools.FileToolRequest
+import com.drdisagree.teledrive.presentation.tools.LocalFileTools
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.lock_timeout_labels
+import com.drdisagree.teledrive.resources.pin_change
+import com.drdisagree.teledrive.resources.pin_change_subtitle
 import com.drdisagree.teledrive.resources.settings_app_lock
 import com.drdisagree.teledrive.resources.settings_auto_lock
 import com.drdisagree.teledrive.resources.settings_block_screenshots
@@ -162,6 +168,7 @@ internal fun SecuritySection(state: SettingsUiState, viewModel: SettingsViewMode
     }
 
     val capabilities = LocalPlatformCapabilities.current
+    val tools = LocalFileTools.current
     SettingsGroup(stringResource(Res.string.settings_group_privacy)) {
         add(visible = capabilities.supportsAppLock) {
             SettingsSwitchRow(
@@ -192,6 +199,14 @@ internal fun SecuritySection(state: SettingsUiState, viewModel: SettingsViewMode
                 title = stringResource(Res.string.settings_auto_lock),
                 subtitle = lockTimeoutLabel(prefs.autoLockTimeoutMinutes),
                 onClick = { showLockTimeoutDialog = true }
+            )
+        }
+        add {
+            SettingsClickRow(
+                icon = Icons.Filled.FolderOff,
+                title = stringResource(Res.string.pin_change),
+                subtitle = stringResource(Res.string.pin_change_subtitle),
+                onClick = { tools.open(FileToolRequest.ChangeFolderPin) }
             )
         }
         add(visible = capabilities.supportsScreenCaptureBlocking) {

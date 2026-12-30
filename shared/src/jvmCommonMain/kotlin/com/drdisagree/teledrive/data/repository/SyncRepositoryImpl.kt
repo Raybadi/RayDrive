@@ -1,5 +1,7 @@
 package com.drdisagree.teledrive.data.repository
 
+import com.drdisagree.teledrive.data.local.dao.FileVersionDao
+import com.drdisagree.teledrive.domain.model.Tags
 import com.drdisagree.teledrive.core.common.AppError
 import com.drdisagree.teledrive.core.common.AppResult
 import com.drdisagree.teledrive.core.common.SafeLog
@@ -71,6 +73,8 @@ class SyncRepositoryImpl(
     private val noteStore: NoteStore,
     private val transferDao: TransferDao,
     private val captionOverrideDao: CaptionOverrideDao,
+    private val fileVersions: FileVersions,
+    private val fileVersionDao: FileVersionDao,
     private val database: TeleDriveDatabase
 ) : SyncRepository {
 
@@ -134,6 +138,7 @@ class SyncRepositoryImpl(
     private suspend fun forgetChat(chatId: Long) {
         val removed = fileDao.deleteRemoteOnlyInChat(chatId)
         val detached = fileDao.detachChat(chatId)
+        fileVersionDao.deleteInChat(chatId)
         SafeLog.d(TAG, "Storage chat changed: dropped $removed, detached $detached")
     }
 
@@ -159,6 +164,7 @@ class SyncRepositoryImpl(
             if (fileDao.fileCount(chatId) == 0) fromSnapshot = applySnapshot(chatId, quiet)
         }
 
+        fileVersions.publishPending(chatId)
         val scanStartedAt = System.currentTimeMillis()
         val pendingDeletes = pendingDeleteDao.messageIdsIn(chatId).toSet()
         val mappedBeforeScan = if (incremental) {
@@ -206,6 +212,7 @@ class SyncRepositoryImpl(
                     if (document.messageId in pendingDeletes) continue
                     if (indexSnapshot.isSnapshot(document)) snapshots += document
                     noteKeyScope(document)
+                    if (fileVersions.absorb(document)) continue
                     if (isInternalDocument(document)) continue
                     channelDocuments += document
                     if (manifestCodec.isLocked(document.caption, document.chatId)) {
@@ -249,6 +256,7 @@ class SyncRepositoryImpl(
         )
         if (!incremental && complete) {
             pruneOverrides(chatId, seenMessageIds, scanStartedAt)
+            fileVersions.forgetMissing(chatId, seenMessageIds, scanStartedAt)
             runCatching { indexSnapshot.refresh(chatId, channelDocuments, snapshots) }
                 .onFailure { SafeLog.w(TAG, "Index snapshot refresh failed", it) }
         }
@@ -265,6 +273,7 @@ class SyncRepositoryImpl(
             .map { it.withOverride(overrides) }
             .onEach { noteKeyScope(it) }
             .filter { !isInternalDocument(it) && !manifestCodec.isLocked(it.caption, it.chatId) }
+            .filterNot { fileVersions.absorb(it) }
         if (documents.isEmpty()) return 0
         val folderCache = mutableMapOf<String, String?>()
         var inserted = 0
@@ -365,7 +374,7 @@ class SyncRepositoryImpl(
             documents = documents.map { it.withOverride(overrides) }
 
             documents.forEach { noteKeyScope(it) }
-            val files = documents.filter {
+            val files = documents.filterNot { fileVersions.absorb(it) }.filter {
                 !isInternalDocument(it) && !manifestCodec.isLocked(it.caption, it.chatId)
             }
             if (files.isNotEmpty()) {
@@ -380,6 +389,7 @@ class SyncRepositoryImpl(
 
             val gone = deleted - pendingDeletes
             if (gone.isNotEmpty()) {
+                gone.chunked(SQL_BATCH).forEach { fileVersionDao.delete(chatId, it) }
                 detach(fileDao.filesWithRemote().filter { it.chatId == chatId && it.messageId in gone })
             }
         } catch (e: TelegramException) {
@@ -431,6 +441,7 @@ class SyncRepositoryImpl(
         document.fileName == RemoteFolderState.FILE_NAME ||
                 document.fileName == KeyBackupCodec.BACKUP_FILE_NAME ||
                 document.fileName == IndexSnapshotFile.FILE_NAME ||
+                AppDataBackup.isAppData(document) ||
                 document.caption.startsWith(RemoteFolderState.MARKER) ||
                 document.caption.startsWith(IndexSnapshotFile.MARKER) ||
                 document.caption.startsWith(KEY_BACKUP_MARKER) ||
@@ -641,7 +652,9 @@ class SyncRepositoryImpl(
             } else {
                 existing?.manifestExtra
             },
-            remoteBase = manifest?.let { FileBase.of(it).toText() } ?: existing?.remoteBase
+            remoteBase = manifest?.let { FileBase.of(it).toText() } ?: existing?.remoteBase,
+            tags = local?.tags?.takeIf { choice.keepsLocal { it.tags } }
+                ?: manifest?.let { Tags.pack(it.tags) } ?: existing?.tags.orEmpty()
         )
 
         if (laterPart) {
